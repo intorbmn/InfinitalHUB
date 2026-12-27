@@ -9,10 +9,10 @@ local player     = Players.LocalPlayer
 -- ================= CONSTANTS =================
 local PART_NAME = "HeadPlatform_" .. player.UserId
 local CONFIG = { maxWalkSpeed = 80, maxJumpPower = 200, checkInterval = 0.2 }
-local COL_ON  = Color3.fromRGB(0, 140, 60)
-local COL_OFF = Color3.fromRGB(60, 60, 60)
+local COL_ON  = Color3.fromRGB(13,126,110)
+local COL_OFF = Color3.fromRGB(40,57,78)
 local COL_TOKEN_ACTIVE = Color3.fromRGB(0, 120, 180)
-local COL_FIELD_ACTIVE = Color3.fromRGB(0, 150, 60)
+local COL_FIELD_ACTIVE = Color3.fromRGB(13,126,110)
 
 -- ================= STATE =================
 local state = {
@@ -21,41 +21,62 @@ local state = {
 	keepWalkSpeed = true, minimized = false, isAnimating = false,
 	autoFarm = false, activeTab = "main", farmPanel = "token",
 }
-local originalTransparency = {}
+
 
 -- ================= TOKEN DATA =================
 local ALL_TOKENS = {
+    {id="rbxassetid://1472425802", name="Bear Morph", emoji="", priority=false},
+    {id="rbxassetid://1442700745", name="Rage", emoji="", priority=false},
+    {id="rbxassetid://2499514197", name="Honey Mark", emoji="", priority=false},
+    {id="rbxassetid://2314214749", name="Stinger", emoji="", priority=false},
+    {id="rbxassetid://2863122826", name="Micro Converter", emoji="", priority=false},
+    {id="rbxassetid://2863468407", name="Field Dice", emoji="", priority=false},
+    {id="rbxassetid://8277898895", name="Whirligig", emoji="", priority=false},
+    {id="rbxassetid://2495936060", name="Blue Extract", emoji="", priority=false},
+    {id="rbxassetid://2545746569", name="Oil", emoji="", priority=false},
+    {id="rbxassetid://1952682401", name="Sunflower Seed", emoji="", priority=false},
+    {id="rbxassetid://2306224708", name="Moon Charm", emoji="", priority=false},
+    {id="rbxassetid://4483267595", name="Neonberry", emoji="", priority=false},
+    {id="rbxassetid://8058047989", name="Red Balloon", emoji="", priority=false},
+    {id="rbxassetid://2060626811", name="Ant Pass", emoji="", priority=false},
+    {id="rbxassetid://13369738621", name="Broken Drive", emoji="", priority=false},
+    {id="rbxassetid://1471848094", name="Silver Egg", emoji="", priority=false},
+    {id="rbxassetid://1471849394", name="Gold Egg", emoji="", priority=false},
+    {id="rbxassetid://1471850677", name="Diamond Egg", emoji="", priority=false},
+    {id="rbxassetid://102919124614648", name="Bloom Shaker", emoji="", priority=false},
+    {id="rbxassetid://109523888477729", name="ID 8477729", emoji="", priority=false},
+    {id="rbxassetid://104576490572761", name="ID 0572761", emoji="", priority=false},
 	-- ====== ITEMS TOKENs ======
 	{ id = "rbxassetid://183390139",  name = "Cog",             emoji = "⚙️", priority = false },
 	{ id = "rbxassetid://1674871631", name = "Ticket",          emoji = "🎫", priority = true },
 	{ id = "rbxassetid://1838129169", name = "Gumdrop",         emoji = "", priority = false },
 	{ id = "rbxassetid://3012679515", name = "Coconut",         emoji = "🥥", priority = false },
 	{ id = "rbxassetid://6087969886", name = "Snow Flake",      emoji = "❄️", priority = true },
-	--Micro Converter
+
 	{ id = "rbxassetid://8277901755", name = "Honey Suckle",    emoji = "", priority = false },
-	--Whirligig
-	--Field Dice
+
+
 	{ id = "rbxassetid://8054996680", name = "Smooth Dice",     emoji = "🎲", priority = false },
 	{ id = "rbxassetid://8055428094", name = "Loaded Dice",     emoji = "🎲", priority = false },
 	{ id = "rbxassetid://3080740120", name = "Jelly Bean",      emoji = "🫘", priority = false },
 	{ id = "rbxassetid://2495935291", name = "Red Extract",     emoji = "🧪", priority = false },
-	--Blue Extract
+
 	{ id = "rbxassetid://2542899798", name = "Glitter",         emoji = "✨", priority = false },
 	{ id = "rbxassetid://2504978518", name = "Glue",            emoji = "🧴", priority = false },
-	--Oil
+
 	{ id = "rbxassetid://2584584968", name = "Enzymes",         emoji = "🧪", priority = false },
 	--Tropical Drink
 	{ id = "rbxassetid://3030569073", name = "Cloud Vial",      emoji = "☁️", priority = false },
 	{ id = "rbxassetid://3036899811", name = "Robo Pass",       emoji = "🤖", priority = false },
 	{ id = "rbxassetid://2028574353", name = "Treat",           emoji = "🦴", priority = false },
-	--Sunflower Seed
+
 	{ id = "rbxassetid://1952740625", name = "Strawberry",      emoji = "🍓", priority = false },
 	{ id = "rbxassetid://1952796032", name = "Pineapple",       emoji = "🍍", priority = false },
-	{ id = "rbxassetid://2028453802", name = "Blue Berry",      emoji = "🫐", priority = true },
-	{ id = "rbxassetid://4483236276", name = "Blitterberry",    emoji = "🫐", priority = false },
-	--Moon Charm
+	{ id = "rbxassetid://2028453802", name = "Blueberry",      emoji = "🫐", priority = true },
+	{ id = "rbxassetid://4483236276", name = "Bitterberry",    emoji = "🫐", priority = false },
+
 	{ id = "rbxassetid://6077173317", name = "Gingerbread Bear",emoji = "🍪", priority = true },
-	--{ id = "rbxassetid://8058047989", name = "Red Balloon",     emoji = "🎈", priority = false },
+
 	{ id = "rbxassetid://1471882621", name = "Royal Jelly",     emoji = "🍯", priority = false },
 	{ id = "rbxassetid://2319943273", name = "Star Jelly",      emoji = "⭐", priority = true },
 	{ id = "rbxassetid://1472135114", name = "Honey",           emoji = "🍯", priority = false },
@@ -64,11 +85,11 @@ local ALL_TOKENS = {
 	{ id = "rbxassetid://1629547638", name = "Link",            emoji = "🔗", priority = true },
 	{ id = "rbxassetid://65867881",   name = "Haste",           emoji = "💨", priority = false },
 	{ id = "rbxassetid://1442859163", name = "Red Boost",       emoji = "🔴", priority = false },
-	{ id = "rbxassetid://1442863423", name = "Blue Boost",      emoji = "🔵", priority = true },
+	{ id = "rbxassetid://1442863423", name = "Blue Boost",      emoji = "🔵", priority = false },
 	{ id = "rbxassetid://1442725244", name = "Bomb",            emoji = "💣", priority = false },
 	{ id = "rbxassetid://1442764904", name = "Bomb Plus",       emoji = "💥", priority = false },
 	{ id = "rbxassetid://1472256444", name = "Baby's Love",     emoji = "💖", priority = false },
-	{ id = "rbxassetid://2499540966", name = "Mark",            emoji = "✏️", priority = false },
+	{ id = "rbxassetid://2499540966", name = "Pollen Mark",            emoji = "✏️", priority = false },
 	{ id = "rbxassetid://253828517",  name = "Melody",          emoji = "🎵", priority = false },
 	{ id = "rbxassetid://1629649299", name = "Focus",           emoji = "🔍", priority = false },
 	{ id = "rbxassetid://8173559749", name = "Target Practice", emoji = "🎯", priority = false },
@@ -101,6 +122,37 @@ local ALL_TOKENS = {
 -- Fix: dùng tokenPriorityMap[id] = true/nil thay vì true/false
 -- Chỉ insert vào map khi priority = true
 local tokenPriorityMap, tokenNameMap = {}, {}
+local catalog={byId={},extra={}}
+function catalog.texture(raw)
+    if type(raw)~="string" then return nil end
+    local n=raw:match("[?&]id=(%d+)") or raw:match("^rbxassetid://(%d+)$") or raw:match("^(%d+)$")
+    return n and n~="0" and "rbxassetid://"..n or nil
+end
+function catalog.insert(raw,name,priority,extra)
+    local id=catalog.texture(raw)
+    if not id then return end
+    if catalog.byId[id] then return catalog.byId[id] end
+    if extra and #ALL_TOKENS>=400 then return end
+    local t={id=id,name=name or ("ID "..id:sub(-7)),priority=priority==true,emoji=""}
+    table.insert(ALL_TOKENS,t)
+    catalog.byId[id]=t
+    if extra then catalog.extra[id]=t.name end
+    tokenPriorityMap[id]=t.priority or nil
+    if not extra then tokenNameMap[id]=t.name end
+    if catalog.draw then catalog.draw(t,#ALL_TOKENS) end
+    return t
+end
+function catalog.observe(x)
+    if not x or not x.Parent or x.Name~="C" then return end
+    local decal=x:FindFirstChild("FrontDecal") or x:FindFirstChild("BackDecal")
+    if not decal or not decal:IsA("Decal") then return end
+    local id=catalog.texture(decal.Texture)
+    if not id or catalog.byId[id] then return end
+    local kind=x:GetAttribute("TokenType")
+    if type(kind)~="string" or #kind>32 or kind=="" then kind=nil end
+    catalog.insert(id,kind,false,true)
+end
+
 for _, t in ipairs(ALL_TOKENS) do
 	if t.priority then
 		tokenPriorityMap[t.id] = true  -- chỉ mark token ưu tiên, nil = không ưu tiên
@@ -146,106 +198,54 @@ local fieldNameList = {
 	"Mixed Brick Field", "Blue Brick Field", "Red Brick Field", "White Brick Field",
 }
 
--- ================= GAME REFERENCES =================
-local CollectedFolder = workspace:WaitForChild("Collectibles")
-local ToysFolder = workspace:WaitForChild("Toys")
-local npcBee     = workspace:WaitForChild("NPCBees")
-local sticker    = workspace:WaitForChild("HiddenStickers")
+-- ================= SERVICES =================
 local WTsFolder  = workspace:WaitForChild("Particles"):WaitForChild("WTs")
+local npcBee     = workspace:WaitForChild("NPCBees")
 local monsters   = workspace:WaitForChild("Monsters")
+local sticker    = workspace:WaitForChild("HiddenStickers")
+local Collectibles = workspace:WaitForChild("Collectibles")
 
-local function isInField(pos, field)
-	local xDist = math.abs(pos.X - field.pos.X)
-	local zDist = math.abs(pos.Z - field.pos.Z)
-	return xDist <= field.sizeX / 2 and zDist <= field.sizeZ / 2
+-- ================= UI HELPERS =================
+local function createUICorner(parent, r)
+	local c = Instance.new("UICorner", parent)
+	c.CornerRadius = UDim.new(0, r or 5)
+	return c
 end
 
-local function getCurrentField(hrp)
-	local pos = hrp.Position
-	for name, data in pairs(FIELDS) do
-		if isInField(pos, data) then return name, data end
-	end
-	return nil, nil
+local function applyStyle(e, bgColor)
+	e.BackgroundColor3 = bgColor or Color3.fromRGB(40,57,78)
+	e.TextColor3 = Color3.new(1,1,1)
+	e.Font = Enum.Font.Gotham
+	e.TextSize = 14
+	if e:IsA("TextLabel") then e.BackgroundTransparency = 1 end
+	createUICorner(e)
 end
 
-local function getAnyCurrentField(hrp)
-	local n, _ = getCurrentField(hrp)
-	return n
-end
-
--- ===== CHECK IF IN HIVE =====
-local function isInHive(pos)
-	local hivePlatforms = workspace:WaitForChild("HivePlatforms")
-	for _, platform in ipairs(hivePlatforms) do
-		if platform:IsA("Part") then
-			local size = platform.Size
-			local pPos = platform.Position
-			local xDist = math.abs(pos.X - pPos.X)
-			local zDist = math.abs(pos.Z - pPos.Z)
-			local yDist = math.abs(pos.Y - pPos.Y)
-			if xDist <= size.X/2 and zDist <= size.Z/2 and yDist <= size.Y/2 + 10 then
-				return true
-			end
-		end
-	end
-	return false
-end
-
--- ================= PLACEMENTS DATA =================
-local SPRINKLER_POSITIONS = {
-	["Sunflower Field"]   = Vector3.new(-212.69, 4.49, 182.31),
-	["Dandelion Field"]   = Vector3.new(-117.69, 4.49, 225.31),
-	["Mushroom Field"]    = Vector3.new(-14.69, 4.49, 301.31),
-	["Blue Flower Field"] = Vector3.new(88.31, 4.49, 88.31),
-	["Clover Field"]      = Vector3.new(-41.69, 33.49, 189.81),
-	["Spider Field"]      = Vector3.new(-73.69, 20.49, 21.31),
-	["Strawberry Field"]  = Vector3.new(-180.69, 20.49, -0.69),
-	["Bamboo Field"]      = Vector3.new(99.81, 20.49, -1.69),
-	["Pineapple Patch"]   = Vector3.new(265.31, 68.49, -193.19),
-	["Stump Field"]       = Vector3.new(310.81, 96.49, -144.69),
-	["Cactus Field"]      = Vector3.new(-201.69, 68.49, -104.69),
-	["Pumpkin Patch"]     = Vector3.new(-191.69, 68.49, -193.19),
-	["Pine Tree Forest"]  = Vector3.new(-313.69, 68.49, -145.19),
-	["Rose Field"]        = Vector3.new(-317.69, 20.49, 124.31),
-	["Mountain Top Field"]= Vector3.new(71.31, 176.49, -190.69),
-	["Coconut Field"]     = Vector3.new(-151.69, 72.49, 541.31),
-	["Pepper Patch"]      = Vector3.new(-491.69, 124.49, 515.31),
-	["Ant Field"]         = Vector3.new(149.81, 32.99, 499.31),
-}
-
-local DISPENSERS = { "Strawberry Dispenser", "Blueberry Dispenser", "Treat Dispenser", "Coconut Dispenser", "Royal Jelly Dispenser", "Honey Dispenser", "Glue Dispenser" }
-
--- ================= STYLING HELPERS =================
-local function applyStyle(e)
-	e.BackgroundColor3 = Color3.fromRGB(55,55,55); e.BorderSizePixel = 0
-	e.Font = Enum.Font.Gotham; e.TextColor3 = Color3.new(1,1,1); e.TextSize = 14
-end
-
-local function createUICorner(e, r)
-	local c = Instance.new("UICorner", e); c.CornerRadius = UDim.new(0, r or 6); return c
-end
-
+-- BUG FIX 2: makeBoolBtn signature cũ có param "knobPosX" thừa gây nhầm lẫn khi gọi.
+-- Xóa knobPosX, dùng AnchorPoint để định vị knob chính xác (như bool_btn_v2).
 local function makeBoolBtn(parent, pos, size, defaultValue, onChange)
 	local container = Instance.new("Frame")
-	container.Size = size
 	container.Position = pos
+	container.Size = size
 	container.BackgroundTransparency = 1
 	container.Parent = parent
 
 	local track = Instance.new("Frame")
 	track.Size = UDim2.new(1, 0, 1, 0)
-	track.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+	track.Position = UDim2.new(0, 0, 0, 0)
 	track.BorderSizePixel = 0
+	track.BackgroundColor3 = defaultValue and Color3.fromRGB(13,126,110) or Color3.fromRGB(40,57,78)
 	track.Parent = container
-	createUICorner(track, 999)
+	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
 
 	local knob = Instance.new("Frame")
-	knob.Size = UDim2.new(1, -4, 1, -4)
-	knob.BackgroundColor3 = Color3.new(1, 1, 1)
-	knob.BorderSizePixel = 0
+	-- AnchorPoint luôn là (0, 0.5), KHÔNG thay đổi
 	knob.AnchorPoint = Vector2.new(0, 0.5)
+	knob.Size = UDim2.new(0, 0, 1, -4)
+	knob.BorderSizePixel = 0
+	knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	knob.Parent = track
-	createUICorner(knob, 999)
+	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
 
 	local arc = Instance.new("UIAspectRatioConstraint", knob)
 	arc.AspectRatio = 1
@@ -271,7 +271,7 @@ local function makeBoolBtn(parent, pos, size, defaultValue, onChange)
 	local function setToggle(on, animate)
 		value = on
 		local knobPos  = getKnobPos(on)
-		local trackColor = on and Color3.fromRGB(0, 180, 80) or Color3.fromRGB(80, 80, 80)
+		local trackColor = on and Color3.fromRGB(13,126,110) or Color3.fromRGB(40,57,78)
 
 		if animate then
 			local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -321,7 +321,7 @@ local function makeLabel(parent, pos, size, text)
 	local l = Instance.new("TextLabel", parent)
 	l.Position, l.Size, l.Text = pos, size, text
 	l.TextColor3 = Color3.new(1,1,1)
-	l.BackgroundColor3 = Color3.fromRGB(25,25,25)
+	l.BackgroundColor3 = Color3.fromRGB(12,22,37)
 	l.Font = Enum.Font.GothamBold
 	l.TextSize = 14
 	l.TextXAlignment = Enum.TextXAlignment.Center
@@ -331,7 +331,7 @@ end
 local function makeBeeFrame(parent, beeName)
 	local frame = Instance.new("Frame", parent)
 	frame.Size = UDim2.new(0,144,0,72)
-	frame.BackgroundColor3 = Color3.fromRGB(65,65,65)
+	frame.BackgroundColor3 = Color3.fromRGB(40,57,78)
 	frame.BorderSizePixel = 0
 	frame.BackgroundTransparency = 0.5
 	createUICorner(frame)
@@ -360,9 +360,10 @@ frame0.BackgroundTransparency = 1
 
 local title = Instance.new("TextLabel", frame0)
 title.Size = UDim2.new(1,0,0,35); title.Position = UDim2.new(0,0,0,0)
-title.BackgroundColor3 = Color3.fromRGB(30,30,30)
-title.Text = "fnnguyen's Script - Bee Swarm Simulator"
+title.BackgroundColor3 = Color3.fromRGB(13,24,39)
+title.Text = "   BEE   /   Field Assistant       ·       2.3"
 title.TextColor3 = Color3.new(1,1,1); title.Font = Enum.Font.GothamBold
+title.TextColor3=Color3.fromRGB(255,204,111)
 title.TextSize = 16; title.TextTransparency = 0.2
 title.TextXAlignment = Enum.TextXAlignment.Left
 createUICorner(title)
@@ -375,36 +376,36 @@ minimizeBtn.BackgroundColor3 = Color3.fromRGB(100,100,100); minimizeBtn.Font = E
 
 local tabRow = Instance.new("Frame", frame0)
 tabRow.Size = UDim2.new(1,0,0,30); tabRow.Position = UDim2.new(0,0,0,35)
-tabRow.BackgroundColor3 = Color3.fromRGB(25,25,25); tabRow.BorderSizePixel = 0
+tabRow.BackgroundColor3 = Color3.fromRGB(12,22,37); tabRow.BorderSizePixel = 0
 
 local tabMainBtn = Instance.new("TextButton", tabRow)
 tabMainBtn.Size = UDim2.new(0.25,0,1,0); tabMainBtn.Position = UDim2.new(0,0,0,0)
 tabMainBtn.Text = "⚙ Main"; tabMainBtn.Font = Enum.Font.GothamBold
 tabMainBtn.TextSize = 13; tabMainBtn.TextColor3 = Color3.new(1,1,1)
-tabMainBtn.BackgroundColor3 = Color3.fromRGB(60,60,60); tabMainBtn.BorderSizePixel = 0
+tabMainBtn.BackgroundColor3 = Color3.fromRGB(35,99,112); tabMainBtn.BorderSizePixel = 0
 
 local tabFarmBtn = Instance.new("TextButton", tabRow)
 tabFarmBtn.Size = UDim2.new(0.25,0,1,0); tabFarmBtn.Position = UDim2.new(0.25,0,0,0)
 tabFarmBtn.Text = "🍯 Farm"; tabFarmBtn.Font = Enum.Font.GothamBold
 tabFarmBtn.TextSize = 13; tabFarmBtn.TextColor3 = Color3.new(1,1,1)
-tabFarmBtn.BackgroundColor3 = Color3.fromRGB(40,40,40); tabFarmBtn.BorderSizePixel = 0
+tabFarmBtn.BackgroundColor3 = Color3.fromRGB(19,31,47); tabFarmBtn.BorderSizePixel = 0
 
 local tabMiscBtn = Instance.new("TextButton", tabRow)
 tabMiscBtn.Size = UDim2.new(0.25,0,1,0); tabMiscBtn.Position = UDim2.new(0.5,0,0,0)
 tabMiscBtn.Text = "Misc"; tabMiscBtn.Font = Enum.Font.GothamBold
 tabMiscBtn.TextSize = 13; tabMiscBtn.TextColor3 = Color3.new(1,1,1)
-tabMiscBtn.BackgroundColor3 = Color3.fromRGB(40,40,40); tabMiscBtn.BorderSizePixel = 0
+tabMiscBtn.BackgroundColor3 = Color3.fromRGB(19,31,47); tabMiscBtn.BorderSizePixel = 0
 
 local tabSettingBtn = Instance.new("TextButton", tabRow)
 tabSettingBtn.Size = UDim2.new(0.25,0,1,0); tabSettingBtn.Position = UDim2.new(0.75,0,0,0)
-tabSettingBtn.Text = "Setting"; tabSettingBtn.Font = Enum.Font.GothamBold
+tabSettingBtn.Text = "Cấu hình"; tabSettingBtn.Font = Enum.Font.GothamBold
 tabSettingBtn.TextSize = 13; tabSettingBtn.TextColor3 = Color3.new(1,1,1)
-tabSettingBtn.BackgroundColor3 = Color3.fromRGB(40,40,40); tabSettingBtn.BorderSizePixel = 0
+tabSettingBtn.BackgroundColor3 = Color3.fromRGB(19,31,47); tabSettingBtn.BorderSizePixel = 0
 
 local contentFrame = Instance.new("Frame", frame0)
 contentFrame.Size = UDim2.new(1,0,0,270); contentFrame.Position = UDim2.new(0,0,0,65)
-contentFrame.BackgroundColor3 = Color3.fromRGB(40,40,40); contentFrame.BorderSizePixel = 0
-contentFrame.BackgroundTransparency = 0.2; createUICorner(contentFrame)
+contentFrame.BackgroundColor3 = Color3.fromRGB(19,31,47); contentFrame.BorderSizePixel = 0
+contentFrame.BackgroundTransparency = 0.03; createUICorner(contentFrame)
 
 -- ===== MAIN TAB =====
 local mainTab = Instance.new("Frame", contentFrame)
@@ -419,12 +420,12 @@ beeList.Padding = UDim.new(0,8); beeList.HorizontalAlignment = Enum.HorizontalAl
 beeList.SortOrder = Enum.SortOrder.LayoutOrder
 
 local wsBox  = makeBox(mainTab, UDim2.new(0,20,0,15),  UDim2.new(0,180,0,35), "WalkSpeed (max 80)")
-local wsBtn  = makeBtn(mainTab, UDim2.new(0,205,0,15), UDim2.new(0,40,0,35),  "Apply")
+local wsBtn  = makeBtn(mainTab, UDim2.new(0,205,0,15), UDim2.new(0,40,0,35),  "OK")
 local jpBox  = makeBox(mainTab, UDim2.new(0,20,0,55),  UDim2.new(0,180,0,35), "JumpPower (max 200)")
-local jpBtn  = makeBtn(mainTab, UDim2.new(0,205,0,55), UDim2.new(0,40,0,35),  "Apply")
-makeLabel(mainTab, UDim2.new(0,20,0,100), UDim2.new(0,225,0,35), "Create Part")
+local jpBtn  = makeBtn(mainTab, UDim2.new(0,205,0,55), UDim2.new(0,40,0,35),  "OK")
+makeLabel(mainTab, UDim2.new(0,20,0,100), UDim2.new(0,225,0,35), "Bệ đứng  /  Độ cao")
 local kcBox  = makeBox(mainTab, UDim2.new(0,20,0,140), UDim2.new(0,180,0,35), "Khoảng Cách")
-local kcBtn  = makeBtn(mainTab, UDim2.new(0,205,0,140),UDim2.new(0,40,0,35),  "Apply")
+local kcBtn  = makeBtn(mainTab, UDim2.new(0,205,0,140),UDim2.new(0,40,0,35),  "OK")
 local createPartBtn = makeBtn(mainTab, UDim2.new(0,20,0,185), UDim2.new(0,220,0,30), "Tạo/TP")
 local deletePartBtn = makeBtn(mainTab, UDim2.new(0,20,0,225), UDim2.new(0,220,0,30), "Xóa Part")
 
@@ -438,7 +439,7 @@ farmTab.Size = UDim2.new(1,0,1,0); farmTab.BackgroundTransparency = 1; farmTab.V
 
 local farmStatusFrame = Instance.new("Frame", farmTab)
 farmStatusFrame.Position = UDim2.new(0,253,0,10); farmStatusFrame.Size = UDim2.new(0.514,-20,0,40)
-farmStatusFrame.BackgroundColor3 = Color3.fromRGB(65,65,65); farmStatusFrame.BorderSizePixel = 0
+farmStatusFrame.BackgroundColor3 = Color3.fromRGB(40,57,78); farmStatusFrame.BorderSizePixel = 0
 farmStatusFrame.BackgroundTransparency = 0.3; createUICorner(farmStatusFrame)
 
 local farmLbl = Instance.new("TextLabel", farmStatusFrame)
@@ -449,321 +450,403 @@ farmLbl.TextSize = 14; farmLbl.TextXAlignment = Enum.TextXAlignment.Left
 
 local farmStatusBadge = Instance.new("TextLabel", farmStatusFrame)
 farmStatusBadge.Position = UDim2.new(1,-80,0,5); farmStatusBadge.Size = UDim2.new(0,70,0,30)
-farmStatusBadge.Text = "False"; farmStatusBadge.TextColor3 = Color3.new(1,1,1)
+farmStatusBadge.Text = "TẮT"; farmStatusBadge.TextColor3 = Color3.new(1,1,1)
 farmStatusBadge.Font = Enum.Font.GothamBold; farmStatusBadge.TextSize = 13
-farmStatusBadge.BackgroundColor3 = Color3.fromRGB(200,0,0); farmStatusBadge.BorderSizePixel = 0
-createUICorner(farmStatusBadge)
+farmStatusBadge.BackgroundColor3 = Color3.fromRGB(200,0,0); createUICorner(farmStatusBadge)
 
-local toggleFarmBtn = makeBtn(farmTab, UDim2.new(0,253,0,60), UDim2.new(0.514,-20,0,35), "▶ Bật Auto Farm")
-toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(55,55,55)
+local toggleFarmBtn = makeBtn(farmTab, UDim2.new(0,10,0,15), UDim2.new(0.51,-20,0,30), "▶ Bật Auto Farm")
+toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(40,57,78); toggleFarmBtn.Font = Enum.Font.GothamBold
+
+local chooseTokenBtn = Instance.new("TextButton", farmTab)
+chooseTokenBtn.Position = UDim2.new(0,10,0,60); chooseTokenBtn.Size = UDim2.new(0.5,-14,0,26)
+chooseTokenBtn.Text = "🍀 Token"; chooseTokenBtn.Font = Enum.Font.GothamBold
+chooseTokenBtn.TextSize = 12; chooseTokenBtn.TextColor3 = Color3.new(1,1,1)
+chooseTokenBtn.BackgroundColor3 = COL_TOKEN_ACTIVE; chooseTokenBtn.BorderSizePixel = 0
+createUICorner(chooseTokenBtn, 5)
+
+local chooseFieldBtn = Instance.new("TextButton", farmTab)
+chooseFieldBtn.Position = UDim2.new(0.5,4,0,60); chooseFieldBtn.Size = UDim2.new(0.5,-14,0,26)
+chooseFieldBtn.Text = "🌿 Field (0)"; chooseFieldBtn.Font = Enum.Font.GothamBold
+chooseFieldBtn.TextSize = 12; chooseFieldBtn.TextColor3 = Color3.new(1,1,1)
+chooseFieldBtn.BackgroundColor3 = COL_OFF; chooseFieldBtn.BorderSizePixel = 0
+createUICorner(chooseFieldBtn, 5)
 
 local targetLabel = Instance.new("TextLabel", farmTab)
-targetLabel.Position = UDim2.new(0,253,0,100); targetLabel.Size = UDim2.new(0.514,-20,0,25)
-targetLabel.BackgroundColor3 = Color3.fromRGB(50,50,50); targetLabel.Text = "Mục tiêu: --"
-targetLabel.TextColor3 = Color3.new(1,1,1); targetLabel.Font = Enum.Font.Gotham; targetLabel.TextSize = 12
-createUICorner(targetLabel)
+targetLabel.Position = UDim2.new(0,10,0,92); targetLabel.Size = UDim2.new(1,-20,0,22)
+targetLabel.BackgroundColor3 = Color3.fromRGB(13,24,39); targetLabel.BackgroundTransparency = 0.3
+targetLabel.TextColor3 = Color3.fromRGB(180,180,180); targetLabel.Font = Enum.Font.Gotham
+targetLabel.TextSize = 12; targetLabel.Text = "Mục tiêu: --"
+targetLabel.TextXAlignment = Enum.TextXAlignment.Left; createUICorner(targetLabel)
 
-local leftColumn = Instance.new("Frame", farmTab)
-leftColumn.Size = UDim2.new(0.486,0,1,0); leftColumn.BackgroundTransparency = 1
+local hotkeyHint = Instance.new("TextLabel", farmTab)
+hotkeyHint.Position = UDim2.new(0,10,1,-20); hotkeyHint.Size = UDim2.new(1,-20,0,16)
+hotkeyHint.BackgroundTransparency = 1; hotkeyHint.TextColor3 = Color3.fromRGB(169,192,211)
+hotkeyHint.Font = Enum.Font.Gotham; hotkeyHint.TextSize = 11
+hotkeyHint.Text = "Phím tắt: [T] Bật/Tắt Auto Farm"
+hotkeyHint.TextXAlignment = Enum.TextXAlignment.Center
 
-local topToggleRow = Instance.new("Frame", leftColumn)
-topToggleRow.Size = UDim2.new(1,0,0,30); topToggleRow.Position = UDim2.new(0,10,0,10)
-topToggleRow.BackgroundTransparency = 1
+local PANEL_POS  = UDim2.new(0,10,0,120)
+local PANEL_SIZE = UDim2.new(1,-20,0,128)
 
-local tokenPanelBtn = Instance.new("TextButton", topToggleRow)
-tokenPanelBtn.Size = UDim2.new(0.5,-5,1,0); tokenPanelBtn.Position = UDim2.new(0,0,0,0)
-tokenPanelBtn.BackgroundColor3 = COL_TOKEN_ACTIVE; tokenPanelBtn.BorderSizePixel = 0
-tokenPanelBtn.Text = "Token"; tokenPanelBtn.Font = Enum.Font.GothamBold
-tokenPanelBtn.TextSize = 13; tokenPanelBtn.TextColor3 = Color3.new(1,1,1)
-createUICorner(tokenPanelBtn, 6)
+-- ===== TOKEN PANEL =====
+local tokenPanel = Instance.new("Frame", farmTab)
+tokenPanel.Position = PANEL_POS; tokenPanel.Size = PANEL_SIZE
+tokenPanel.BackgroundTransparency = 1; tokenPanel.Visible = true
 
-local fieldPanelBtn = Instance.new("TextButton", topToggleRow)
-fieldPanelBtn.Size = UDim2.new(0.5,-5,1,0); fieldPanelBtn.Position = UDim2.new(0.5,5,0,0)
-fieldPanelBtn.BackgroundColor3 = COL_OFF; fieldPanelBtn.BorderSizePixel = 0
-fieldPanelBtn.Text = "Field"; fieldPanelBtn.Font = Enum.Font.GothamBold
-fieldPanelBtn.TextSize = 13; fieldPanelBtn.TextColor3 = Color3.new(1,1,1)
-createUICorner(fieldPanelBtn, 6)
+local tpTitle = Instance.new("TextLabel", tokenPanel)
+tpTitle.Size = UDim2.new(1,0,0,16); tpTitle.BackgroundTransparency = 1
+tpTitle.TextColor3 = Color3.fromRGB(255,200,50); tpTitle.Font = Enum.Font.GothamBold
+tpTitle.TextSize = 11; tpTitle.TextXAlignment = Enum.TextXAlignment.Left
+tpTitle.Text = "⭐ Token ưu tiên — xanh = ưu tiên"
 
-local tokenScroll = Instance.new("ScrollingFrame", leftColumn)
-tokenScroll.Size = UDim2.new(1,-20,0,210); tokenScroll.Position = UDim2.new(0,10,0,50)
-tokenScroll.BackgroundColor3 = Color3.fromRGB(35,35,35); tokenScroll.BorderSizePixel = 0
-tokenScroll.ScrollBarThickness = 6; tokenScroll.CanvasSize = UDim2.new(0,0,0,0)
+local tokenScroll = Instance.new("ScrollingFrame", tokenPanel)
+tokenScroll.Position = UDim2.new(0,0,0,18); tokenScroll.Size = UDim2.new(1,0,0,110)
+tokenScroll.BackgroundColor3 = Color3.fromRGB(13,24,39); tokenScroll.BackgroundTransparency = 0.3
+tokenScroll.BorderSizePixel = 0; tokenScroll.ScrollBarThickness = 4
+tokenScroll.ScrollBarImageColor3 = Color3.fromRGB(100,100,100)
 createUICorner(tokenScroll)
-local tokenGrid = Instance.new("UIGridLayout", tokenScroll)
-tokenGrid.CellSize = UDim2.new(0,210,0,26)
-tokenGrid.CellPadding = UDim2.new(0,4,0,4)
-tokenGrid.HorizontalAlignment = Enum.HorizontalAlignment.Left
-tokenGrid.SortOrder = Enum.SortOrder.LayoutOrder
+
+local tGrid = Instance.new("UIGridLayout", tokenScroll)
+tGrid.CellSize = UDim2.new(0,150,0,28); tGrid.CellPadding = UDim2.new(0,4,0,4)
+tGrid.HorizontalAlignment = Enum.HorizontalAlignment.Left
+tGrid.SortOrder = Enum.SortOrder.LayoutOrder
 local tPad = Instance.new("UIPadding", tokenScroll)
 tPad.PaddingLeft = UDim.new(0,5); tPad.PaddingTop = UDim.new(0,4)
 
-local fieldScroll = Instance.new("ScrollingFrame", leftColumn)
-fieldScroll.Size = UDim2.new(1,-20,0,210); fieldScroll.Position = UDim2.new(0,10,0,50)
-fieldScroll.BackgroundColor3 = Color3.fromRGB(35,35,35); fieldScroll.BorderSizePixel = 0
-fieldScroll.ScrollBarThickness = 6; fieldScroll.CanvasSize = UDim2.new(0,0,0,0)
-fieldScroll.Visible = false
+do
+    local function titleCount()
+        local count=0
+        for _,t in ipairs(ALL_TOKENS) do if t.priority then count+=1 end end
+        tpTitle.Text=string.format("Ưu tiên %d / %d    •    Chọn để bật hoặc tắt    •    Token mới ở cuối",count,#ALL_TOKENS)
+    end
+    catalog.refresh=titleCount
+    function catalog.draw(t,i)
+        local btn=Instance.new("TextButton",tokenScroll)
+        btn.Name=t.name;btn.Text="";btn.LayoutOrder=i;btn.BorderSizePixel=0
+        btn.BackgroundColor3=t.priority and COL_ON or COL_OFF
+        createUICorner(btn,5)
+        local image=Instance.new("ImageLabel",btn)
+        image.BackgroundTransparency=1;image.Position=UDim2.fromOffset(4,3)
+        image.Size=UDim2.fromOffset(22,22);image.Image=t.id
+        local label=Instance.new("TextLabel",btn)
+        label.BackgroundTransparency=1;label.Position=UDim2.fromOffset(30,0)
+        label.Size=UDim2.new(1,-34,1,0);label.Text=t.name
+        label.Font=Enum.Font.GothamMedium;label.TextSize=11
+        label.TextColor3=Color3.new(1,1,1);label.TextXAlignment=Enum.TextXAlignment.Left
+        label.TextTruncate=Enum.TextTruncate.AtEnd
+        btn.Activated:Connect(function()
+            t.priority=not t.priority
+            tokenPriorityMap[t.id]=t.priority or nil
+            btn.BackgroundColor3=t.priority and COL_ON or COL_OFF
+            titleCount()
+        end)
+        btn.MouseEnter:Connect(function() tpTitle.Text=t.name.."   •   "..t.id.."   •   "..(t.priority and "Ưu tiên" or "Thường") end)
+        btn.MouseLeave:Connect(titleCount)
+        if i==#ALL_TOKENS then titleCount() end
+    end
+    local function resize()
+        tokenScroll.CanvasSize=UDim2.fromOffset(0,math.ceil(#ALL_TOKENS/3)*32+6)
+    end
+    tGrid.FillDirectionMaxCells=3
+    tGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(resize)
+    for i,t in ipairs(ALL_TOKENS) do catalog.byId[t.id]=t;catalog.draw(t,i) end
+    resize()
+    local observed=Collectibles.DescendantAdded:Connect(function(x)
+        if x.Name=="FrontDecal" or x.Name=="BackDecal" then
+            local token=x.Parent
+            task.defer(catalog.observe,token)
+        elseif x.Name=="C" then task.defer(catalog.observe,x) end
+    end)
+    gui.Destroying:Connect(function() observed:Disconnect() end)
+    for _,x in ipairs(Collectibles:GetChildren()) do catalog.observe(x) end
+end
+
+-- ===== FIELD PANEL =====
+local fieldPanel = Instance.new("Frame", farmTab)
+fieldPanel.Position = PANEL_POS; fieldPanel.Size = PANEL_SIZE
+fieldPanel.BackgroundTransparency = 1; fieldPanel.Visible = false
+
+local fpTitle = Instance.new("TextLabel", fieldPanel)
+fpTitle.Size = UDim2.new(1,0,0,16); fpTitle.BackgroundTransparency = 1
+fpTitle.TextColor3 = Color3.fromRGB(100,220,100); fpTitle.Font = Enum.Font.GothamBold
+fpTitle.TextSize = 11; fpTitle.TextXAlignment = Enum.TextXAlignment.Left
+fpTitle.Text = "🌿 Chọn field farm — xanh = đang chọn"
+
+local fieldScroll = Instance.new("ScrollingFrame", fieldPanel)
+fieldScroll.Position = UDim2.new(0,0,0,18); fieldScroll.Size = UDim2.new(1,0,0,110)
+fieldScroll.BackgroundColor3 = Color3.fromRGB(13,24,39); fieldScroll.BackgroundTransparency = 0.3
+fieldScroll.BorderSizePixel = 0; fieldScroll.ScrollBarThickness = 4
+fieldScroll.ScrollBarImageColor3 = Color3.fromRGB(100,100,100)
 createUICorner(fieldScroll)
-local fieldGrid = Instance.new("UIGridLayout", fieldScroll)  -- đổi sang UIGridLayout
-fieldGrid.CellSize = UDim2.new(0,210,0,32)  -- cao hơn token 1 chút cho dễ bấm
-fieldGrid.CellPadding = UDim2.new(0,4,0,4)
-fieldGrid.HorizontalAlignment = Enum.HorizontalAlignment.Left
-fieldGrid.SortOrder = Enum.SortOrder.LayoutOrder
+
+local fGrid = Instance.new("UIGridLayout", fieldScroll)
+fGrid.CellSize = UDim2.new(0,150,0,26); fGrid.CellPadding = UDim2.new(0,4,0,4)
+fGrid.HorizontalAlignment = Enum.HorizontalAlignment.Left
+fGrid.SortOrder = Enum.SortOrder.LayoutOrder
 local fPad = Instance.new("UIPadding", fieldScroll)
 fPad.PaddingLeft = UDim.new(0,5); fPad.PaddingTop = UDim.new(0,4)
 
-for i, t in ipairs(ALL_TOKENS) do
-	local btn = Instance.new("TextButton", tokenScroll)
-	btn.BackgroundColor3 = t.priority and COL_ON or COL_OFF
-	btn.BorderSizePixel = 0
-	btn.Text = t.emoji .. " " .. t.name
-	btn.Font = Enum.Font.Gotham
-	btn.TextSize = 11
-	btn.TextColor3 = Color3.new(1,1,1)
-	btn.TextXAlignment = Enum.TextXAlignment.Left
-	btn.LayoutOrder = i
-	createUICorner(btn, 4)
-	local tPadBtn = Instance.new("UIPadding", btn)
-	tPadBtn.PaddingLeft = UDim.new(0,4)
-	btn.MouseButton1Click:Connect(function()
-		t.priority = not t.priority
-		tokenPriorityMap[t.id] = t.priority or nil
-		btn.BackgroundColor3 = t.priority and COL_ON or COL_OFF
-	end)
-end
-tokenGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-	tokenScroll.CanvasSize = UDim2.new(0,0,0, tokenGrid.AbsoluteContentSize.Y + 10)
-end)
-
-local selectedFields = {}
-local fieldNameList = {
-	"Sunflower Field", "Dandelion Field", "Mushroom Field", "Blue Flower Field",
-	"Clover Field", "Spider Field", "Strawberry Field", "Bamboo Field",
-	"Pineapple Patch", "Cactus Field", "Pumpkin Patch", "Pine Tree Forest",
-	"Rose Field", "Mountain Top Field", "Stump Field", "Coconut Field",
-	"Pepper Patch", "Ant Field", "Hub Field",
-	"Mixed Brick Field", "Blue Brick Field", "Red Brick Field", "White Brick Field",
-}
 local fieldBtnMap = {}
+
+local function updateFieldTabLabel()
+	chooseFieldBtn.Text = "🌿 Field (" .. #selectedFields .. ")"
+end
+
 local function isFieldSelected(name)
 	for _, n in ipairs(selectedFields) do
 		if n == name then return true end
 	end
 	return false
 end
-for i, n in ipairs(fieldNameList) do
-	local fb = Instance.new("TextButton", fieldScroll)
-	fb.BorderSizePixel = 0
-	fb.Text = n
-	fb.Font = Enum.Font.Gotham
-	fb.TextSize = 12
-	fb.TextColor3 = Color3.new(1,1,1)
-	fb.TextXAlignment = Enum.TextXAlignment.Left
-	fb.BackgroundColor3 = COL_OFF
-	fb.LayoutOrder = i
-	createUICorner(fb, 4)
-	local fbPad = Instance.new("UIPadding", fb)
-	fbPad.PaddingLeft = UDim.new(0,6)
-	fieldBtnMap[n] = fb
-	fb.MouseButton1Click:Connect(function()
-		if isFieldSelected(n) then
-			-- Đang chọn → bỏ chọn
-			table.clear(selectedFields)
-			fb.BackgroundColor3 = COL_OFF
-		else
-			-- Chọn field mới
-			table.clear(selectedFields)
-			table.insert(selectedFields, n)
-			for name, btn in pairs(fieldBtnMap) do
-				btn.BackgroundColor3 = name == n and COL_FIELD_ACTIVE or COL_OFF
-			end
-		end
-	end)
 
+for i, name in ipairs(fieldNameList) do
+	local btn = Instance.new("TextButton", fieldScroll)
+	btn.Size = UDim2.new(0,150,0,26); btn.Font = Enum.Font.Gotham; btn.TextSize = 11
+	btn.TextColor3 = Color3.new(1,1,1); btn.BorderSizePixel = 0
+	btn.Text = name; btn.LayoutOrder = i
+	btn.BackgroundColor3 = COL_OFF
+	createUICorner(btn, 4)
+	fieldBtnMap[name] = btn
+
+	btn.MouseButton1Click:Connect(function()
+		if isFieldSelected(name) then
+			table.clear(selectedFields)
+			btn.BackgroundColor3 = COL_OFF
+		else
+			for _, otherBtn in pairs(fieldBtnMap) do
+				otherBtn.BackgroundColor3 = COL_OFF
+			end
+			table.clear(selectedFields)
+			table.insert(selectedFields, name)
+			btn.BackgroundColor3 = COL_ON
+		end
+		updateFieldTabLabel()
+	end)
 end
 
-fieldGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-	fieldScroll.CanvasSize = UDim2.new(0,0,0, fieldGrid.AbsoluteContentSize.Y + 10)
+task.defer(function()
+	fieldScroll.CanvasSize = UDim2.new(0,0,0, fGrid.AbsoluteContentSize.Y + 8)
 end)
 
-tokenPanelBtn.MouseButton1Click:Connect(function()
-	state.farmPanel = "token"
-	tokenScroll.Visible = true; fieldScroll.Visible = false
-	tokenPanelBtn.BackgroundColor3 = COL_TOKEN_ACTIVE
-	fieldPanelBtn.BackgroundColor3 = COL_OFF
-end)
+local function setFarmPanel(panel)
+	state.farmPanel = panel
+	tokenPanel.Visible = panel == "token"
+	fieldPanel.Visible = panel == "field"
+	chooseTokenBtn.BackgroundColor3 = panel == "token" and COL_TOKEN_ACTIVE or COL_OFF
+	chooseFieldBtn.BackgroundColor3 = panel == "field" and COL_FIELD_ACTIVE or COL_OFF
+end
 
-fieldPanelBtn.MouseButton1Click:Connect(function()
-	state.farmPanel = "field"
-	tokenScroll.Visible = false; fieldScroll.Visible = true
-	tokenPanelBtn.BackgroundColor3 = COL_OFF
-	fieldPanelBtn.BackgroundColor3 = COL_FIELD_ACTIVE
-end)
+chooseTokenBtn.MouseButton1Click:Connect(function() setFarmPanel("token") end)
+chooseFieldBtn.MouseButton1Click:Connect(function() setFarmPanel("field") end)
 
 -- ===== MISC TAB =====
 local miscTab = Instance.new("Frame", contentFrame)
 miscTab.Size = UDim2.new(1,0,1,0); miscTab.BackgroundTransparency = 1; miscTab.Visible = false
+local opt = {balloon=false,standalone=false,petal=false, precise=false, bubble=false, mobs=false, red=false, gap=16, radius=65, delay=0.2}
+local ui = {set={}, boxes={}}
+local function caption(parent,x,y,w,h,txt,accent)
+    local l=makeLabel(parent,UDim2.fromOffset(x,y),UDim2.fromOffset(w,h),txt)
+    l.TextXAlignment=Enum.TextXAlignment.Left
+    l.Font=accent and Enum.Font.GothamBold or Enum.Font.GothamMedium
+    l.TextSize=accent and 12 or 13
+    l.TextColor3=accent and Color3.fromRGB(255,202,108) or Color3.fromRGB(223,234,246)
+    return l
+end
+do
+    local u=UDim2.fromOffset
+    caption(miscTab,16,7,215,24,"NHẶT TRONG RUỘNG",true)
+    caption(miscTab,260,7,216,24,"DI CHUYỂN",true)
+    local function row(x,y,key,name)
+        local card=Instance.new("Frame",miscTab)
+        card.Position=u(x,y); card.Size=u(230,36); card.BorderSizePixel=0
+        card.BackgroundColor3=COL_OFF; createUICorner(card,7)
+        caption(card,10,0,165,36,name)
+        if key then
+            local _,set=makeBoolBtn(card,u(178,8),u(40,20),false,function(v) opt[key]=v end)
+            ui.set[key]=set
+        end
+    end
+    row(12,34,"petal","Nhặt Petal")
+    row(12,76,"precise","Precise Bee · 3 ô")
+    row(12,118,"bubble","Chạm Bubble")
+    row(256,34,"mobs","Giữ khoảng cách quái")
+    row(256,76,"red","Né vùng đỏ")
+    row(256,118,nil,"")
+    row(12,160,nil,"Vòi phun tự động")
+    local function number(key,x,y,name,lo,hi)
+        caption(miscTab,x+10,y,155,36,name)
+        local box=makeBox(miscTab,u(x+160,y+4),u(60,28),"")
+        box.BackgroundColor3=Color3.fromRGB(14,25,41)
+        local function commit(value)
+            local n=tonumber(value)
+            if n and n==n then opt[key]=math.clamp(n,lo,hi) end
+            box.Text=tostring(opt[key])
+        end
+        ui.boxes[key]=commit
+        commit(opt[key])
+        box.FocusLost:Connect(function() commit(box.Text) end)
+    end
+    number("gap",256,118,"Cách quái (stud)",6,36)
+    number("radius",256,160,"Tầm nhặt (stud)",12,150)
+    row(256,199,"balloon","Nộp cả Balloon")
+    ui.live=caption(miscTab,16,235,470,17,"Chờ Auto Farm",true)
+    ui.hint=caption(miscTab,16,251,470,17,"Để nhận diện Petal dạng token, trỏ chuột vào nó và nhấn P.")
+end
 
---local function useAllDispensers()
---	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
---	if not hrp then return end
---	for _, toy in ipairs(ToysFolder:GetDescendants()) do
---		if toy:IsA("Model") and table.find(DISPENSERS, toy.Name) then
---			local platform = toy:FindFirstChild("Platform")
---			if platform and (platform.Position - hrp.Position).Magnitude <= 20 then
---				if getDisCooldown(toy) == 0 then
---					Events.ClientCall("ToyEvent", toy.Name)
---				end
---			end
---		end
---	end
---end
-
-local useDisBtn = makeBtn(miscTab, UDim2.new(0,10,0,15), UDim2.new(0,150,0,30), "Use all dispensers")
---useDisBtn.MouseButton1Click:Connect(useAllDispensers)
-
-local autoDisLabel = Instance.new("TextLabel", miscTab)
-autoDisLabel.Size = UDim2.new(0,100,0,15); autoDisLabel.Position = UDim2.new(0,10,0,50)
-autoDisLabel.BackgroundTransparency = 1; autoDisLabel.Text = "Auto use dispenser"
-autoDisLabel.TextColor3 = Color3.new(1,1,1); autoDisLabel.TextSize = 9
-autoDisLabel.TextXAlignment = Enum.TextXAlignment.Left
-
--- BUG FIX 2 (call site): xóa tham số knobPosX thừa (false trước function)
-local autoUseDisToggle, setUseDisToggle = makeBoolBtn(
-	miscTab,
-	UDim2.new(0, 120, 0, 50),
-	UDim2.new(0, 36, 0, 18),
-	false,
-	function(val)
-		--		autoDisRunning = val
-		--		if val then
-		--			task.spawn(function()
-		--				while autoDisRunning do
-		--					useAllDispensers()
-		--					local waitTime = getNextCooldown()
-		--					for i = 1, waitTime do
-		--						if not autoDisRunning then break end
-		--						task.wait(1)
-		--					end
-		--				end
-		--			end)
-		--		end
-	end
-)
-
-local nw = Instance.new("TextLabel", miscTab)
-nw.Size = UDim2.new(0,150,0,15); nw.Position = UDim2.new(0,15,0,30); nw.Rotation = -15
-nw.BackgroundTransparency = 1; nw.Text = "This shit not working!"
-nw.TextColor3 = Color3.new(1,0,0); nw.TextSize = 10; nw.TextWrapped = false
-
-local autoSpLabel = Instance.new("TextLabel", miscTab)
-autoSpLabel.Size = UDim2.new(0,100,0,15); autoSpLabel.Position = UDim2.new(0,10,0,75)
-autoSpLabel.BackgroundTransparency = 1; autoSpLabel.Text = "Auto sprinkler"
-autoSpLabel.TextColor3 = Color3.new(1,1,1); autoSpLabel.TextSize = 9
-autoSpLabel.TextXAlignment = Enum.TextXAlignment.Left 
 
 local autoSp = false
-local autoUseSpToggle, setUseSpToggle = makeBoolBtn(
+local mySprinklers             = {} -- [fieldName] = { instance, ... }
+local sprinklerRetryAt         = {} -- [fieldName] = os.clock() + cooldown
+local sprinklerAttempts        = {} -- [fieldName] = số lần đặt thất bại liên tiếp
+local MAX_SPRINKLER_ATTEMPTS   = 3
+local SPRINKLER_RETRY_COOLDOWN = 8
+
+local _, setUseSpToggle = makeBoolBtn(
 	miscTab,
-	UDim2.new(0, 120, 0, 75),
+	UDim2.fromOffset(190,168),
 	UDim2.new(0, 36, 0, 18),
 	false,
 	function(val)
 		autoSp = val
-	end
-)
-
-local autoDigLabel = Instance.new("TextLabel", miscTab)
-autoDigLabel.Size = UDim2.new(0,100,0,15); autoDigLabel.Position = UDim2.new(0,10,0,100)
-autoDigLabel.BackgroundTransparency = 1; autoDigLabel.Text = "Auto Dig = Auto Click"
-autoDigLabel.TextColor3 = Color3.new(1,1,1); autoDigLabel.TextSize = 9
-autoDigLabel.TextXAlignment = Enum.TextXAlignment.Left 
-
-local startAutoDig, stopAutoDig
-local autoDig        = false
-local autoDigThread  = nil
-
-local autoDigToggle, setDigToggle = makeBoolBtn(
-	miscTab,
-	UDim2.new(0, 120, 0, 100),
-	UDim2.new(0, 36, 0, 18),
-	false,
-	function(val)
-		autoDig = val
 		if val then
-			startAutoDig(0.15)
-		else
-			stopAutoDig()
+			table.clear(sprinklerRetryAt)
+			table.clear(sprinklerAttempts)
 		end
 	end
 )
 
-startAutoDig = function(interval)
-	if autoDigThread then return end
-	interval = interval or 0.1
-
-	local function doClick()
-		if mouse1press then
-			mouse1press()
-			task.wait(0.05)
-			mouse1release()
-		elseif click then
-			click()
-		else
-			pcall(function()
-				VIM:SendMouseButtonEvent(0, 0, Enum.UserInputType.MouseButton1, true,  game, 0)
-				task.wait(0.05)
-				VIM:SendMouseButtonEvent(0, 0, Enum.UserInputType.MouseButton1, false, game, 0)
-			end)
-		end
-	end
-
-	autoDigThread = task.spawn(function()
-		for i = 3, 1, -1 do
-			if not autoDig then
-				autoDigThread = nil
-				autoDigLabel.Text = "Auto Dig = Auto Click"
-				return
-			end
-			autoDigLabel.Text = "Auto Dig (" .. i .. "s)..."
-			task.wait(1)
-		end
-		autoDigLabel.Text = "Auto Dig ✅"
-
-		while autoDig do
-			doClick()
-			task.wait(interval)
-		end
-
-		autoDigThread = nil
-		autoDigLabel.Text = "Auto Dig = Auto Click"
-	end)
+do
+    local collectorName = "Petal Wand"
+    local label = Instance.new("TextLabel", miscTab)
+    label.Size = UDim2.fromOffset(170,24)
+    label.Position = UDim2.fromOffset(12,204)
+    label.BackgroundTransparency = 1
+    label.TextColor3 = Color3.new(1,1,1)
+    label.TextSize = 12
+    local function status(value)
+        local title = "Auto Dig · " .. value
+        if label.Text ~= title then label.Text = title end
+    end
+    local worker, release
+    local function finishPress()
+        local up = release
+        if not up then return true end
+        local ok = pcall(up)
+        if ok then release = nil end
+        return ok
+    end
+    local function stop()
+        local old = worker
+        worker = nil
+        if old and old ~= coroutine.running() then pcall(task.cancel, old) end
+        if not finishPress() then warn("Auto Dig: không nhả được input") end
+        if label.Parent then status("Tắt") end
+    end
+    -- Read the live zone geometry, including rotated fields.
+    local lastZone
+    local function inside(zone, position)
+        local offset = zone.CFrame:PointToObjectSpace(position)
+        local half = zone.Size * 0.5
+        return math.abs(offset.X) <= half.X and math.abs(offset.Z) <= half.Z
+            and offset.Y >= -half.Y - 3 and offset.Y <= half.Y + 12
+    end
+    local function inFlowerZone(char)
+        local root = char:FindFirstChild("HumanoidRootPart")
+        local zones = workspace:FindFirstChild("FlowerZones")
+        if not root or not zones then status("Chờ vùng hoa") return false end
+        local pos = root.Position
+        if lastZone and lastZone.Parent == zones and inside(lastZone, pos) then return true end
+        lastZone = nil
+        for _, zone in ipairs(zones:GetChildren()) do
+            if zone:IsA("BasePart") and inside(zone, pos) then
+                lastZone = zone
+                return true
+            end
+        end
+        status("Ngoài ruộng")
+        return false
+    end
+    local function dig()
+        if not finishPress() then error("Input release failed") end
+        local char = player.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if not hum or hum.Health <= 0 then status("Chờ hồi sinh") return end
+        if not inFlowerZone(char) then return end
+        if UIS:GetFocusedTextBox() or game:GetService("GuiService").MenuIsOpen
+            or UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+            status("Tạm dừng")
+            return
+        end
+        local wand = char:FindFirstChild(collectorName)
+        if not wand then status("Chờ gậy") return end
+        local held = char:FindFirstChildOfClass("Tool")
+        if held and held ~= wand then status("Tool khác") return end
+        if wand:IsA("Tool") then
+            if not wand.Enabled then status("Chờ Tool") return end
+            status("Tool")
+            release = function() wand:Deactivate() end
+            wand:Activate()
+        elseif wand:IsA("Accessory") then
+            if iswindowactive and not iswindowactive() then status("Tạm dừng") return end
+            local pos = UIS:GetMouseLocation()
+            local pg = player:FindFirstChildOfClass("PlayerGui")
+            if not pg then return end
+            for _, obj in ipairs(pg:GetGuiObjectsAtPosition(pos.X,pos.Y)) do
+                if obj.Active or obj:IsA("GuiButton") or obj:IsDescendantOf(gui) then
+                    status("Trỏ ra ngoài UI")
+                    return
+                end
+            end
+            status("Petal Click")
+            if mouse1click then mouse1click() return end
+            if mouse1press and mouse1release then
+                release = mouse1release
+                mouse1press()
+            elseif click then
+                click()
+                return
+            else
+                release = function() VIM:SendMouseButtonEvent(pos.X,pos.Y,0,false,game,0) end
+                VIM:SendMouseButtonEvent(pos.X,pos.Y,0,true,game,0)
+            end
+        else
+            status("Sai loại gậy")
+            return
+        end
+        task.wait(0.05)
+        if not finishPress() then error("Input release failed") end
+    end
+    local function toggle(enabled)
+        state.digEnabled=enabled
+        stop()
+        if not enabled or not state.scriptEnabled then return end
+        status("Chuẩn bị")
+        worker = task.defer(function()
+            task.wait(0.4)
+            while worker == coroutine.running() and state.scriptEnabled and gui.Parent do
+                local started = os.clock()
+                local ok = pcall(dig)
+                if not ok then
+                    finishPress()
+                    status("Lỗi input")
+                    task.wait(1)
+                else
+                    task.wait(math.max(0.03, opt.delay - (os.clock() - started)))
+                end
+            end
+            if worker == coroutine.running() then stop() end
+        end)
+    end
+    status("Tắt")
+    state.stopDig = stop
+    gui.Destroying:Connect(function()
+        state.scriptEnabled = false
+        state.autoFarm = false
+        stop()
+    end)
+    local _,setDig=makeBoolBtn(miscTab, UDim2.fromOffset(190,206), UDim2.fromOffset(40,20), false, toggle)
+    ui.dig=setDig
 end
-
-stopAutoDig = function()
-	autoDig = false
-	if autoDigThread then
-		task.cancel(autoDigThread)
-		autoDigThread = nil
-	end
-	autoDigLabel.Text = "Auto Dig = Auto Click"
-end
-
-local convertBalloonLabel = Instance.new("TextLabel", miscTab)
-convertBalloonLabel.Size = UDim2.new(0,100,0,15); convertBalloonLabel.Position = UDim2.new(0,10,0,125)
-convertBalloonLabel.BackgroundTransparency = 1; convertBalloonLabel.Text = "Convert Balloon"
-convertBalloonLabel.TextColor3 = Color3.new(1,1,1); convertBalloonLabel.TextSize = 9
-convertBalloonLabel.TextXAlignment = Enum.TextXAlignment.Left
-
-local convertBalloon = false
-local convertBalloonToggle, setConvertBalloonToggle = makeBoolBtn(
-	miscTab,
-	UDim2.new(0, 120, 0, 125),
-	UDim2.new(0, 36, 0, 18),
-	false,
-	function(val)
-		convertBalloon = val
-	end
-)
 
 -- ===== SETTING TAB =====
 local settingTab = Instance.new("Frame", contentFrame)
@@ -776,26 +859,16 @@ local function setActiveTab(tabName)
 	farmTab.Visible    = tabName == "farm"
 	miscTab.Visible    = tabName == "misc"
 	settingTab.Visible = tabName == "setting"
-	tabMainBtn.BackgroundColor3    = tabName == "main"    and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
-	tabFarmBtn.BackgroundColor3    = tabName == "farm"    and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
-	tabMiscBtn.BackgroundColor3    = tabName == "misc"    and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
-	tabSettingBtn.BackgroundColor3 = tabName == "setting" and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
+	tabMainBtn.BackgroundColor3    = tabName == "main"    and Color3.fromRGB(35,99,112) or Color3.fromRGB(19,31,47)
+	tabFarmBtn.BackgroundColor3    = tabName == "farm"    and Color3.fromRGB(35,99,112) or Color3.fromRGB(19,31,47)
+	tabMiscBtn.BackgroundColor3    = tabName == "misc"    and Color3.fromRGB(35,99,112) or Color3.fromRGB(19,31,47)
+	tabSettingBtn.BackgroundColor3 = tabName == "setting" and Color3.fromRGB(35,99,112) or Color3.fromRGB(19,31,47)
 end
 
 tabMainBtn.MouseButton1Click:Connect(function() setActiveTab("main") end)
 tabFarmBtn.MouseButton1Click:Connect(function() setActiveTab("farm") end)
 tabMiscBtn.MouseButton1Click:Connect(function() setActiveTab("misc") end)
 tabSettingBtn.MouseButton1Click:Connect(function() setActiveTab("setting") end)
-
--- ================= TRANSPARENCY =================
-local function saveTransparency(e)
-	if e:IsA("GuiObject") and not e:IsA("UICorner") and not e:IsA("UIListLayout")
-		and not e:IsA("UIGridLayout") and not e:IsA("UIPadding") then
-		originalTransparency[e] = e.BackgroundTransparency
-		for _, c in ipairs(e:GetChildren()) do saveTransparency(c) end
-	end
-end
-saveTransparency(contentFrame)
 
 -- ================= DRAG =================
 local dragging, dragStart, startPos
@@ -821,8 +894,8 @@ local function getHumanoid()
 end
 
 local function updateBeeStatus(lbl, exists)
-	lbl.Text = exists and "True" or "False"
-	lbl.BackgroundColor3 = exists and Color3.fromRGB(0,200,0) or Color3.fromRGB(200,0,0)
+	lbl.Text = exists and "BẬT" or "TẮT"
+	lbl.BackgroundColor3 = exists and Color3.fromRGB(13,126,110) or Color3.fromRGB(200,0,0)
 end
 
 local function checkViciousMob()
@@ -873,7 +946,7 @@ local function createLocate(parent, text, color)
 	local ind = Instance.new("Frame", sg)
 	ind.Name = "Indicator_"..tostring(parent)
 	ind.Size = UDim2.new(0,150,0,50)
-	ind.BackgroundColor3 = Color3.fromRGB(30,30,30); ind.BackgroundTransparency = 0.3
+	ind.BackgroundColor3 = Color3.fromRGB(13,24,39); ind.BackgroundTransparency = 0.3
 	ind.BorderSizePixel = 0; createUICorner(ind, 8)
 	local stroke = Instance.new("UIStroke", ind); stroke.Color = color or Color3.fromRGB(255,0,0); stroke.Thickness = 2
 	local arrow = Instance.new("TextLabel", ind)
@@ -962,7 +1035,7 @@ local function updateStickerStatus()
 	local count = 0
 	for _, c in ipairs(sticker:GetChildren()) do if c.Name == "HiddenStickerPart" then count += 1 end end
 	stickerTF.Text = count > 0 and tostring(count) or "0"
-	stickerTF.BackgroundColor3 = count > 0 and Color3.fromRGB(0,200,0) or Color3.fromRGB(200,0,0)
+	stickerTF.BackgroundColor3 = count > 0 and Color3.fromRGB(13,126,110) or Color3.fromRGB(200,0,0)
 end
 updateStickerStatus()
 
@@ -1010,24 +1083,17 @@ task.spawn(function()
 end)
 
 -- ================= AUTO FARM =================
-local function getTexture(child)
-	local f = child:FindFirstChild("FrontDecal")
-	return f and f.Texture or nil
-end
-
 local function updateFarmStatus(on)
 	if on then
-		farmStatusBadge.Text = "True"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(0,200,0)
-		toggleFarmBtn.Text = "⏹ Tắt Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(0,130,50)
+		farmStatusBadge.Text = "BẬT"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(13,126,110)
+		toggleFarmBtn.Text = "⏹ Tắt Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(13,126,110)
 	else
-		farmStatusBadge.Text = "False"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(200,0,0)
-		toggleFarmBtn.Text = "▶ Bật Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(55,55,55)
+		farmStatusBadge.Text = "TẮT"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(200,0,0)
+		toggleFarmBtn.Text = "▶ Bật Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(40,57,78)
 		targetLabel.Text = "Mục tiêu: --"
 	end
 end
 
-local collectedTokens = {}
-local COLLECT_TIMEOUT = 2.5
 local capFull = false
 local WAYPOINT_SKIP_DIST = 30
 local UNSET_POS = Vector3.new(0, -100000, 0)
@@ -1037,44 +1103,15 @@ local coreStats   = player:WaitForChild("CoreStats")
 local pollenVal   = coreStats:WaitForChild("Pollen")
 local capacityVal = coreStats:WaitForChild("Capacity")
 
--- ActivateButton đỏ (201,39,28) = đang ở trong hive đang convert
--- Nếu convertBalloon bật VÀ nút đỏ → skip update capFull
-local activateBtn = nil
-pcall(function()
-	activateBtn = player.PlayerGui:WaitForChild("ScreenGui", 10) and
-		player.PlayerGui.ScreenGui:FindFirstChild("ActivateButton")
-end)
-
 local function checkCapacity()
-	local check = false
-
-	if convertBalloon == true and activateBtn then
-
-		local isRed = activateBtn.BackgroundColor3 == Color3.fromRGB(201,39,28)
-		local isBlue = activateBtn.BackgroundColor3 == Color3.fromRGB(50,131,255)
-		local hasText = activateBtn.Text == "To Make Honey, Collect Pollen From Flower Fields"
-
-		if isRed then
-			check = true
-		elseif isBlue or hasText then
-			check = false
-		end
-	end
-
-	-- Logic capFull
-	if pollenVal.Value >= capacityVal.Value then
+	if capacityVal.Value > 0 and pollenVal.Value >= capacityVal.Value then
 		capFull = true
-
-	elseif pollenVal.Value == 0 then
-		-- Nếu pollen = 0 mà nút vẫn đỏ → vẫn full
-		if check == true then
-			capFull = true
-		else
-			capFull = false
-		end
+	elseif pollenVal.Value <= 0 then
+		capFull = false
 	end
 end
 pollenVal:GetPropertyChangedSignal("Value"):Connect(checkCapacity)
+capacityVal:GetPropertyChangedSignal("Value"):Connect(checkCapacity)
 checkCapacity()
 
 -- =================================================================================
@@ -1089,7 +1126,8 @@ local WP = {
 	dau_cong_5                  = Vector3.new(-1.170,    4.052,    164.780),
 	cong_5                      = Vector3.new(-1.28,     20,       12.3),
 	chan_cau_thang_10           = Vector3.new(205.141,   20.006,   -21.036),
-	giua_cau_thang_10           = Vector3.new(215.324,   41.280,   54.562),
+	giua_cau_thang_10           = Vector3.new(205.324,   41.280,   54.562),
+	giua_cau_thang_10_2         = Vector3.new(230.166,   41.280,   53.612),
 	cong_10                     = Vector3.new(231.594,   67.999,   -92.190),
 	dau_cau_thang_strawberry    = Vector3.new(-140.49,   19.999,   56),
 	giua_cau_thang_strawberry   = Vector3.new(-236,      34.53,    56),
@@ -1118,27 +1156,31 @@ local FIELD_TO_FIELD_PATHS = {
 	["Sunflower Field -> Blue Flower Field"]   = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.dau_blue_flower_field },
 	["Sunflower Field -> Spider Field"]        = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5 },
 	["Sunflower Field -> Bamboo Field"]        = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5 },
-	["Sunflower Field -> Pineapple Patch"]     = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Sunflower Field -> Pineapple Patch"]     = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 	["Dandelion Field -> Blue Flower Field"]   = { WP.dau_cong_5, WP.dau_blue_flower_field },
 	["Dandelion Field -> Spider Field"]        = { WP.dau_cong_5, WP.cong_5 },
 	["Dandelion Field -> Bamboo Field"]        = { WP.dau_cong_5, WP.cong_5 },
-	["Dandelion Field -> Pineapple Patch"]     = { WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Dandelion Field -> Pineapple Patch"]     = { WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 	["Mushroom Field -> Blue Flower Field"]    = { WP.dau_cong_5, WP.dau_blue_flower_field },
 	["Mushroom Field -> Spider Field"]         = { WP.dau_cong_5, WP.cong_5 },
 	["Mushroom Field -> Bamboo Field"]         = { WP.dau_cong_5, WP.cong_5 },
-	["Mushroom Field -> Pineapple Patch"]      = { WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Mushroom Field -> Pineapple Patch"]      = { WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 
 	["Blue Flower Field -> Spider Field"]      = { WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5 },
 	["Blue Flower Field -> Bamboo Field"]      = { WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5 },
-	["Blue Flower Field -> Pineapple Patch"]   = { WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Blue Flower Field -> Pineapple Patch"]   = { WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 	["Spider Field -> Bamboo Field"]           = {},
-	["Spider Field -> Pineapple Patch"]        = { FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
-	["Bamboo Field -> Pineapple Patch"]        = { WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Spider Field -> Pineapple Patch"]        = { FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
+	["Bamboo Field -> Pineapple Patch"]        = { WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 
 	["Blue Flower Field -> Strawberry Field"]  = { WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5 },
 	["Spider Field -> Strawberry Field"]       = {},
 	["Bamboo Field -> Strawberry Field"]       = {},
-	["Pineapple Patch -> Strawberry Field"]    = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Pineapple Patch -> Strawberry Field"]    = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+
+	["Strawberry Field -> Cactus Field"]       = { WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
+	["Strawberry Field -> Pumpkin Patch"]      = { WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
+	["Strawberry Field -> Pine Tree Forest"]   = { WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
 	["Strawberry Field -> Mountain Top Field"] = { WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15, WP.chan_doc_mountain, WP.giua_doc_mountain, WP.giua_doc_mountain_2, WP.giua_doc_mountain_3, WP.giua_doc_mountain_4, WP.truoc_cong_25, WP.sau_cong_25 },
 
 	["Cactus Field -> Pumpkin Patch"]          = {},
@@ -1154,7 +1196,7 @@ local FIELD_TO_FIELD_PATHS = {
 	["Rose Field -> Blue Flower Field"]        = { WP.goc_rose_field, WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.dau_blue_flower_field },
 	["Rose Field -> Spider Field"]             = { WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry },
 	["Rose Field -> Bamboo Field"]             = { WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry },
-	["Rose Field -> Pineapple Patch"]          = { WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Rose Field -> Pineapple Patch"]          = { WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 	["Rose Field -> Strawberry Field"]         = { WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry },
 	["Rose Field -> Cactus Field"]             = { WP.chan_doc_rose, WP.truoc_shop_badge },
 	["Rose Field -> Pumpkin Patch"]            = { WP.chan_doc_rose, WP.truoc_shop_badge },
@@ -1175,25 +1217,25 @@ local FIELD_TO_FIELD_PATHS = {
 	["Dandelion Field -> Strawberry Field"]    = { WP.dau_cong_5, WP.cong_5 },
 	["Mushroom Field -> Strawberry Field"]     = { WP.dau_cong_5, WP.cong_5 },
 
-	["Pineapple Patch -> Cactus Field"]        = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
-	["Pineapple Patch -> Pumpkin Patch"]       = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
-	["Pineapple Patch -> Pine Tree Forest"]    = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
+	["Pineapple Patch -> Cactus Field"]        = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
+	["Pineapple Patch -> Pumpkin Patch"]       = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
+	["Pineapple Patch -> Pine Tree Forest"]    = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
 
-	["Stump Field -> Sunflower Field"]         = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Dandelion Field"]         = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Mushroom Field"]          = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Blue Flower Field"]       = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Spider Field"]            = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Bamboo Field"]            = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Strawberry Field"]        = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Sunflower Field"]         = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Dandelion Field"]         = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Mushroom Field"]          = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Blue Flower Field"]       = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Spider Field"]            = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Bamboo Field"]            = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Strawberry Field"]        = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
 	["Stump Field -> Pineapple Patch"]         = {},
-	["Stump Field -> Cactus Field"]            = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Pumpkin Patch"]           = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Pine Tree Forest"]        = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Rose Field"]              = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Mountain Top Field"]      = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Coconut Field"]           = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
-	["Stump Field -> Pepper Patch"]            = { WP.cong_10, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Cactus Field"]            = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Pumpkin Patch"]           = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Pine Tree Forest"]        = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Rose Field"]              = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Mountain Top Field"]      = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Coconut Field"]           = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
+	["Stump Field -> Pepper Patch"]            = { WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, FIELDS["Bamboo Field"].pos },
 
 	["Coconut Field -> Pepper Patch"]          = {},
 	["Sunflower Field -> Coconut Field"]       = {},
@@ -1216,14 +1258,14 @@ local FIELD_PATHS = {
 	["Spider Field"]      = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5 },
 	["Strawberry Field"]  = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5 },
 	["Bamboo Field"]      = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5 },
-	["Pineapple Patch"]   = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Pineapple Patch"]   = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 	["Blue Flower Field"] = { WP.gan_spawn_chung, WP.dau_cong_5, WP.dau_blue_flower_field },
 	["Cactus Field"]      = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
 	["Pumpkin Patch"]     = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
 	["Pine Tree Forest"]  = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },
 	["Rose Field"]        = { WP.cong_1_sunflower, WP.goc_rose_field },
 	["Mountain Top Field"]= { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15, WP.chan_doc_mountain, WP.giua_doc_mountain, WP.giua_doc_mountain_2, WP.giua_doc_mountain_3, WP.giua_doc_mountain_4, WP.truoc_cong_25, WP.sau_cong_25 },
-	["Stump Field"]       = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.cong_10 },
+	["Stump Field"]       = { WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, FIELDS["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 	["Coconut Field"]     = {},
 	["Pepper Patch"]      = {},
 	["Ant Field"]         = {},
@@ -1239,18 +1281,11 @@ local function findNearestWaypointIndex(wps, currentPos, destPos)
 	local bestDist = math.huge
 	for i, pos in ipairs(wps) do
 		local d = (pos - currentPos).Magnitude
-
-		-- Bỏ qua waypoint nếu chênh lệch Y >= 3
-		if math.abs(pos.Y - currentPos.Y) >= 2.5 then
-			continue
-		end
-
 		if d < bestDist then
 			bestDist = d
 			bestIdx  = i
 		end
 	end
-
 	-- Nếu dest gần hơn wp gần nhất -> không cần đi qua wp nào nữa
 	local distToDest = (currentPos - destPos).Magnitude
 	if distToDest < bestDist then
@@ -1319,13 +1354,18 @@ local function moveWithJump(hum, hrp, destPos, interruptCheck)
 	hum:MoveTo(destPos)
 	local lastPos = hrp.Position
 	local stuckTimer = 0
-	while task.wait(0.05) do
+    local dodging=false
+    while state.scriptEnabled and task.wait(0.05) do
+        if not hrp.Parent or hum.Health <= 0 then return false end
 		if interruptCheck and interruptCheck() then return false end
-		if (hrp.Position - destPos).Magnitude < 6 then return true end
+		if not state.autoFarm then return false end
+        if state.avoidDuringMove and state.avoidDuringMove(hum,hrp) then dodging=true; continue end
+        if dodging then hum:MoveTo(destPos); dodging=false end
+        if (hrp.Position - destPos).Magnitude < 6 then return true end
 		local moved = (hrp.Position - lastPos).Magnitude
 		if moved < 0.5 then
 			stuckTimer += 0.05
-			if stuckTimer >= 0.5 then
+			if stuckTimer >= 0.8 then
 				hum.Jump = true; task.wait(0.1)
 				hum:MoveTo(destPos); stuckTimer = 0
 			end
@@ -1346,8 +1386,43 @@ local function moveThroughPath(hum, hrp, pathPoints, destPos, label, interruptCh
 	end
 	if interruptCheck and interruptCheck() then return false end
 	targetLabel.Text = label
-	moveWithJump(hum, hrp, destPos, interruptCheck)
-	return true
+	return moveWithJump(hum, hrp, destPos, interruptCheck)
+end
+
+-- ================= FIELD HELPERS =================
+do
+    local zones=workspace:FindFirstChild("FlowerZones")
+    if zones then
+        for _,zone in ipairs(zones:GetChildren()) do
+            local f=FIELDS[zone.Name]
+            if f and zone:IsA("BasePart") then f.zone=zone; f.pos=zone.Position end
+        end
+    end
+end
+local function isInField(pos, data)
+	if not data then return false end
+	if data.zone and data.zone.Parent then
+        local zone=data.zone
+        local p=zone.CFrame:PointToObjectSpace(pos)
+        return math.abs(p.X)<=zone.Size.X/2 and math.abs(p.Z)<=zone.Size.Z/2 and math.abs(p.Y)<18
+    end
+    local rel = pos - data.pos
+	return math.abs(rel.X) <= data.sizeX/2 and math.abs(rel.Z) <= data.sizeZ/2
+end
+
+local function getAnyCurrentField(hrp)
+	for name, data in pairs(FIELDS) do
+		if isInField(hrp.Position, data) then return name, data end
+	end
+	return nil, nil
+end
+
+local function getCurrentField(hrp)
+	if #selectedFields == 0 then return nil, nil end
+	local name = selectedFields[1]
+	local data = FIELDS[name]
+	if data and isInField(hrp.Position, data) then return name, data end
+	return nil, nil
 end
 
 local function getSelectedFieldData()
@@ -1356,25 +1431,23 @@ local function getSelectedFieldData()
 	return name, FIELDS[name]
 end
 
-local function cleanCollected()
-	for token in pairs(collectedTokens) do
-		if not token.Parent then collectedTokens[token] = nil end
-	end
-end
-
--- Cách 2: dùng VirtualInputManager của Roblox (không cần executor API)
 local function pressE()
 	VIM:SendKeyEvent(true,  Enum.KeyCode.E, false, game)
 	task.wait(0.1)
 	VIM:SendKeyEvent(false, Enum.KeyCode.E, false, game)
 end
 
+-- Cách 3: mouse1click vào prompt trên screen nếu biết vị trí
+-- (ít dùng vì cần tính toán WorldToViewport)
+
+-- ================= DÙNG TRONG CLAIM HIVE / NỘP POLLEN =================
+-- Di chuyển đến vị trí -> đợi dừng -> pressE
+-- Không cần tìm ProximityPrompt nữa, chỉ cần đứng đúng chỗ
+
 local function pressEWithRetry(times, interval)
-	local btn = player:WaitForChild("PlayerGui"):WaitForChild("ScreenGui"):WaitForChild("ActivateButton")
 	times    = times    or 3
 	interval = interval or 0.3
 	for i = 1, times do
-		if btn.BackgroundColor3 == Color3.fromRGB(201, 39, 28) then break end
 		pressE()
 		task.wait(interval)
 	end
@@ -1389,6 +1462,7 @@ local function claimHive(hum, hrp)
 	local HivePlatforms = workspace:WaitForChild("HivePlatforms")
 
 	for _, platform in ipairs(HivePlatforms:GetChildren()) do
+        if not state.autoFarm then return end
 		local playerRef = platform:FindFirstChild("PlayerRef")
 
 		if playerRef and playerRef.Value == player.Name then
@@ -1404,7 +1478,8 @@ local function claimHive(hum, hrp)
 
 		moveWithJump(hum, hrp, plat.Position, nil)
 		task.wait(0.5)
-		pressEWithRetry(1, 1)
+        if not state.autoFarm then return end
+		pressEWithRetry(1, 0.3)
 
 		if (spawnPos.Value.Position - UNSET_POS).Magnitude > 0.1 then
 			print("✅ Claimed:", platform.Name); return
@@ -1417,112 +1492,601 @@ local function claimHive(hum, hrp)
 end
 
 -- ================= SPRINKLER =================
-local function hasSprinklerInField(fieldData)
+local function getGadgetPos(obj)
+	if obj:IsA("BasePart") then return obj.Position end
+	if obj:IsA("Model") then
+		if obj.PrimaryPart then return obj.PrimaryPart.Position end
+		local bp = obj:FindFirstChildWhichIsA("BasePart", true)
+		if bp then return bp.Position end
+		local ok, pivot = pcall(function() return obj:GetPivot().Position end)
+		return ok and pivot or nil
+	end
+	return nil
+end
+
+local function isOwnedByPlayer(obj)
+	local ownerVal = obj:FindFirstChild("Owner") or obj:FindFirstChild("Player")
+	if ownerVal then
+		if ownerVal:IsA("ObjectValue") then return ownerVal.Value == player end
+		if ownerVal:IsA("StringValue") then return ownerVal.Value == player.Name end
+		if ownerVal:IsA("IntValue") or ownerVal:IsA("NumberValue") then return ownerVal.Value == player.UserId end
+	end
+	local attrOwner = obj:GetAttribute("Owner") or obj:GetAttribute("UserId")
+	if attrOwner ~= nil then
+		return attrOwner == player.Name or attrOwner == player.UserId
+	end
+	return nil -- không rõ chủ sở hữu
+end
+
+local function hasMySprinklerInField(fieldData, fieldName)
 	local gadgets = workspace:FindFirstChild("Gadgets")
 	if not gadgets then return false end
-	for _, s in ipairs(gadgets:GetChildren()) do
-		local pos = s:IsA("BasePart") and s.Position
-			or (s:IsA("Model") and s.PrimaryPart and s.PrimaryPart.Position)
-		if pos and isInField(pos, fieldData) then
-			return true
-		end
-	end
-	return false
-end
 
-local sprinklerPlacedFields = {} -- tránh đặt lại liên tục mỗi tick
-
-local function placeSprinkler(hum, hrp, fieldData, fieldName)
-	if not autoSp then return end
-	if sprinklerPlacedFields[fieldName] then return end  -- đã thử đặt rồi
-	if hasSprinklerInField(fieldData) then
-		sprinklerPlacedFields[fieldName] = true
-		return
-	end
-	local center = fieldData.pos
-	if (hrp.Position - center).Magnitude > 8 then
-		moveWithJump(hum, hrp, center, nil)
-	end
-	VIM:SendKeyEvent(true,  Enum.KeyCode.One, false, game)
-	task.wait(0.1)
-	VIM:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-	task.wait(0.3)
-	-- Đánh dấu đã đặt nếu có sprinkler xuất hiện
-	if hasSprinklerInField(fieldData) then
-		sprinklerPlacedFields[fieldName] = true
-	end
-end
-
--- ================= COLLECTIBLES CACHE =================
-local tokenCache      = {}
-local tokenCacheDirty = true
-local lastSelectedField = nil
-
-local tokenNameMap = {}
-for _, t in ipairs(ALL_TOKENS) do
-	tokenNameMap[t.id] = t.name
-end
-
-local Collectibles = CollectedFolder
-
-local function rebuildTokenCache()
-	tokenCache = {}
-	local fieldName = selectedFields[1]
-	if not fieldName then return end
-	local fieldData = FIELDS[fieldName]
-	if not fieldData then return end
-	for _, child in ipairs(Collectibles:GetChildren()) do
-		if child.Name == "C" and isInField(child.Position, fieldData) then
-			tokenCache[child] = true
-		end
-	end
-	tokenCacheDirty = false
-end
-
-Collectibles.ChildAdded:Connect(function(child)
-	if child.Name ~= "C" then return end
-	local fieldName = selectedFields[1]
-	if not fieldName then return end
-	local fieldData = FIELDS[fieldName]
-	if fieldData and isInField(child.Position, fieldData) then
-		tokenCache[child] = true
-	end
-end)
-
-Collectibles.ChildRemoved:Connect(function(child)
-	tokenCache[child] = nil
-	collectedTokens[child] = nil
-end)
-
-local function findBestTokenFast(hrp, fieldData, excludeToken)
-	if tokenCacheDirty then rebuildTokenCache() end
-	local bPri, bPriD = nil, math.huge
-	local bNor, bNorD = nil, math.huge
-	for child in pairs(tokenCache) do
-		if child ~= excludeToken and not collectedTokens[child]
-			and child.Parent and isInField(child.Position, fieldData) then
-			local ok, dist = pcall(function() return (hrp.Position - child.Position).Magnitude end)
-			if ok then
-				local tex = getTexture(child)
-				if tex and tokenPriorityMap[tex] then
-					if dist < bPriD then bPri, bPriD = child, dist end
-				else
-					if dist < bNorD then bNor, bNorD = child, dist end
+	-- 1) Kiểm tra các instance do script đã đặt vẫn còn tồn tại trong field
+	local tracked = mySprinklers[fieldName]
+	if tracked then
+		for i = #tracked, 1, -1 do
+			local inst = tracked[i]
+			if not inst or not inst.Parent or inst.Parent ~= gadgets then
+				table.remove(tracked, i)
+			else
+				local pos = getGadgetPos(inst)
+				if pos and isInField(pos, fieldData) then
+					return true
 				end
 			end
 		end
+		if #tracked == 0 then mySprinklers[fieldName] = nil end
 	end
-	if bPri then local t = getTexture(bPri); return bPri, (t and tokenNameMap[t] or "⭐"), true end
-	if bNor then local t = getTexture(bNor); return bNor, (t and tokenNameMap[t] or "🍯"), false end
-	return nil, nil, false
+
+	-- 2) Nếu game gắn Owner khớp player thì nhận diện luôn (kể cả khi tự đặt tay)
+	for _, s in ipairs(gadgets:GetChildren()) do
+		if isOwnedByPlayer(s) == true then
+			local pos = getGadgetPos(s)
+			if pos and isInField(pos, fieldData) then
+				mySprinklers[fieldName] = mySprinklers[fieldName] or {}
+				if not table.find(mySprinklers[fieldName], s) then
+					table.insert(mySprinklers[fieldName], s)
+				end
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+local function placeSprinkler(hum, hrp, fieldData, fieldName)
+	if not autoSp then return end
+
+	if hasMySprinklerInField(fieldData, fieldName) then
+		sprinklerAttempts[fieldName] = 0
+		sprinklerRetryAt[fieldName]  = nil
+		return
+	end
+
+	if (sprinklerAttempts[fieldName] or 0) >= MAX_SPRINKLER_ATTEMPTS then return end
+	local nextTry = sprinklerRetryAt[fieldName]
+	if nextTry and os.clock() < nextTry then return end
+
+	local gadgets = workspace:FindFirstChild("Gadgets")
+	if not gadgets then return end
+
+	local center = fieldData.pos
+	if (hrp.Position - center).Magnitude > 8 then
+		local arrived = moveWithJump(hum, hrp, center, function()
+			return not state.autoFarm or not autoSp or capFull or hum.Health <= 0
+		end)
+		if not arrived then return end
+	end
+
+	-- Chụp snapshot trước khi bấm phím 1
+	local before = {}
+	for _, obj in ipairs(gadgets:GetChildren()) do
+		before[obj] = true
+	end
+
+	VIM:SendKeyEvent(true, Enum.KeyCode.One, false, game)
+	task.wait(0.1)
+	VIM:SendKeyEvent(false, Enum.KeyCode.One, false, game)
+
+	-- Chờ tối đa 1.0s để nhận gadget mới xuất hiện gần nhân vật
+	local placed = {}
+	local deadline = os.clock() + 1.0
+	while os.clock() < deadline do
+		task.wait(0.1)
+		if not hrp or not hrp.Parent or not state.autoFarm then break end
+        if state.avoidDuringMove and state.avoidDuringMove(hum,hrp) then break end
+		for _, obj in ipairs(gadgets:GetChildren()) do
+			if not before[obj] and isOwnedByPlayer(obj) ~= false then
+				local pos = getGadgetPos(obj)
+				if pos and isInField(pos, fieldData) and (pos - hrp.Position).Magnitude <= 18 then
+					table.insert(placed, obj)
+				end
+			end
+		end
+		if #placed > 0 then break end
+	end
+
+	if #placed > 0 then
+		mySprinklers[fieldName]      = placed
+		sprinklerAttempts[fieldName] = 0
+		sprinklerRetryAt[fieldName]  = nil
+	else
+		sprinklerAttempts[fieldName] = (sprinklerAttempts[fieldName] or 0) + 1
+		sprinklerRetryAt[fieldName]  = os.clock() + SPRINKLER_RETRY_COOLDOWN
+	end
+end
+
+local lastSelectedField
+local nav={}
+do
+    local items,blocked,hazards={}, {}, {}
+    local particles=workspace:WaitForChild("Particles")
+    local current,progress,best,lastMove,lastGoal,visited,count,round=nil,0,math.huge,0,nil,{},0,0
+    local nextScan,nextSp=0,0
+    local function flat(p) return Vector3.new(p.X,0,p.Z) end
+    local function dist(a,b) return flat(a-b).Magnitude end
+    local born,bursts,plants,nearAt={},{},{},{}
+    local owner=setmetatable({},{__mode="k"})
+    local active,interlude,patrol,previous
+    local tokenGoal,tokenObject
+    local function burst(p,now,plant)
+        for _,b in ipairs(bursts) do
+            if plant and b.plant==plant then return b end
+        end
+        local b={p=p,t=now,plant=plant,seen={},total=0}
+        table.insert(bursts,b)
+        return b
+    end
+    local function groupFor(x,p,explicit,now)
+        if owner[x] then return owner[x] end
+        local t=born[x] or now
+        local nearest,score=nil,math.huge
+        for _,b in ipairs(bursts) do
+            if not explicit and not b.plant then continue end
+            local d=dist(p,b.p)
+            if t>=b.t-1.5 and t<=b.t+3.5 and d<=(b.plant and 45 or 22)
+                and math.abs(p.Y-b.p.Y)<20 and d<score then
+                nearest,score=b,d
+            end
+        end
+        if explicit and not nearest then nearest=burst(p,now,nil) end
+        owner[x]=nearest
+        return nearest
+    end
+    local petals=setmetatable({},{__mode="k"})
+    local nextBloomScan=0
+    local function detached(now)
+        for x,source in pairs(petals) do
+            local origin=source.origin
+            if not x.Parent then
+                petals[x]=nil
+            elseif dist(x.Position,origin)>3.5 then
+                items[x]="petal"
+                born[x]=now
+                petals[x]=nil
+                owner[x]=burst(source.center,now,source.plant)
+            end
+        end
+    end
+
+    local function observeBlooms(now)
+        if now<nextBloomScan then return end
+        nextBloomScan=now+0.10
+        detached(now)
+        for i=#bursts,1,-1 do
+            if now-bursts[i].t>12 then table.remove(bursts,i) end
+        end
+        local happenings=workspace:FindFirstChild("Happenings")
+        local group=happenings and happenings:FindFirstChild("PoppablePlants")
+        if not group then return end
+        for _,plant in ipairs(group:GetChildren()) do
+            if plant.Name=="Bloom" then
+                local center=plant:FindFirstChild("Pistil") or plant:FindFirstChild("Stem")
+                if center and center:IsA("BasePart") then
+                    plants[plant]=center.Position
+                    for _,part in ipairs(plant:GetChildren()) do
+                        if part.Name=="Petal" and part:IsA("BasePart") and not petals[part] and not items[part] then
+                            petals[part]={origin=part.Position,center=center.Position,plant=plant}
+                        end
+                    end
+                end
+            end
+        end
+        for plant,p in pairs(plants) do
+            if plant.Parent~=group or not (plant:FindFirstChild("Pistil") or plant:FindFirstChild("Stem")) then
+                burst(p,now,plant)
+                plants[plant]=nil
+            end
+        end
+    end
+    local function classify(x)
+        if not x:IsA("BasePart") then return end
+        local n=x.Name:lower():gsub("[%s_%-]","")
+        if n=="c" and (x.Parent==Collectibles or x:IsDescendantOf(Collectibles)) then return "token" end
+        if n=="crosshair" or n=="precisetarget" or n=="targetpractice" then return "precise" end
+        if n=="bubble" or n=="bubblepart" then return "bubble" end
+        if n=="petal" or n=="petaltoken" or n:find("bloompetal",1,true) or n=="petaldrop" then return "petal" end
+        if x:IsDescendantOf(particles) or (x.Parent and x.Parent.Name=="Warnings") then return "effect" end
+    end
+    local function add(x)
+        local k=classify(x)
+        if k then items[x]=k; born[x]=os.clock() end
+    end
+    local function remove(x)
+        owner[x]=nil;items[x]=nil; blocked[x]=nil; visited[x]=nil; born[x]=nil; nearAt[x]=nil
+    end
+    local connections={}
+    local function watch(root)
+        if not root then return end
+        table.insert(connections,root.DescendantAdded:Connect(add))
+        table.insert(connections,root.DescendantRemoving:Connect(remove))
+        for _,x in ipairs(root:GetDescendants()) do add(x) end
+    end
+    watch(Collectibles); watch(particles)
+    for _,name in ipairs({"Bubbles","Crosshairs","Petals","Warnings"}) do
+        watch(workspace:FindFirstChild(name))
+    end
+    local happenings=workspace:FindFirstChild("Happenings")
+    if happenings then
+        local function loose(x)
+            if not x:IsA("BasePart") then return end
+            local parent=x.Parent
+            while parent and parent~=happenings do
+                if parent.Name=="Bloom" then return end
+                parent=parent.Parent
+            end
+            add(x)
+        end
+        table.insert(connections,happenings.DescendantAdded:Connect(loose))
+        table.insert(connections,happenings.DescendantRemoving:Connect(remove))
+        for _,x in ipairs(happenings:GetDescendants()) do loose(x) end
+    end
+    table.insert(connections,workspace.ChildAdded:Connect(function(x)
+        if table.find({"Bubbles","Crosshairs","Petals","Warnings"},x.Name) then watch(x)
+        elseif x:IsA("BasePart") then add(x) end
+    end))
+    table.insert(connections,workspace.ChildRemoved:Connect(remove))
+    for _,x in ipairs(workspace:GetChildren()) do if x:IsA("BasePart") then add(x) end end
+    gui.Destroying:Connect(function()
+        for _,c in ipairs(connections) do c:Disconnect() end
+        table.clear(items)
+    end)
+    local function learn()
+        local cam=workspace.CurrentCamera
+        if not cam then return end
+        local mouse=UIS:GetMouseLocation()
+        local nearest,distance=nil,45
+        for x,k in pairs(items) do
+            if k=="token" and x.Parent then
+                local decal=x:FindFirstChild("FrontDecal")
+                local id=decal and decal.Texture:match("%d+")
+                if id and decal.Transparency<0.95 then
+                    local p,onScreen=cam:WorldToViewportPoint(x.Position)
+                    local d=(mouse-Vector2.new(p.X,p.Y)).Magnitude
+                    if onScreen and d<distance then nearest,distance=id,d end
+                end
+            end
+        end
+        if nearest then
+            local ids=opt.petalIds or {}
+            ids[nearest]=not ids[nearest] or nil
+            opt.petalIds=ids
+            ui.hint.Text=(ids[nearest] and "Đã thêm Petal " or "Đã bỏ Petal ")..nearest.."   •   P để đổi"
+        else
+            ui.hint.Text="Chưa thấy token dưới chuột. Trỏ vào token rồi nhấn P."
+        end
+    end
+    table.insert(connections,UIS.InputBegan:Connect(function(input,processed)
+        if not processed and input.KeyCode==Enum.KeyCode.P and not UIS:GetFocusedTextBox()
+            and state.activeTab=="misc" and not state.minimized then learn() end
+    end))
+
+    local function danger(p,r)
+        table.insert(hazards,{p=flat(p),r=r})
+    end
+    local function scan(pos,now)
+        if now<nextScan then return end
+        nextScan=now+0.075
+        table.clear(hazards)
+        if opt.mobs then
+            for _,m in ipairs(monsters:GetChildren()) do
+                local part=m:IsA("BasePart") and m or getBeePartFromModel(m)
+                local h=m:FindFirstChildOfClass("Humanoid")
+                if part and (not h or h.Health>0) and math.abs(part.Position.Y-pos.Y)<20 and dist(part.Position,pos)<170 then
+                    danger(part.Position,opt.gap+1.5)
+                end
+            end
+        end
+        if opt.red then
+            for x,k in pairs(items) do
+                if k~="effect" or not x.Parent or x.Transparency>=0.99 then continue end
+                local c,s=x.Color,x.Size
+                local width=math.max(s.X,s.Z)
+                local height=math.abs(x.CFrame.RightVector.Y)*s.X+math.abs(x.CFrame.UpVector.Y)*s.Y+math.abs(x.CFrame.LookVector.Y)*s.Z
+                if width>=3 and height<=3 and math.abs(x.Position.Y-pos.Y)<9 and c.R>0.55 and c.G<c.R*0.56 and c.B<c.R*0.56 then
+                    danger(x.Position,width/2+2.5)
+                end
+            end
+        end
+    end
+    local function margin(p)
+        local v=math.huge
+        for _,h in ipairs(hazards) do v=math.min(v,dist(p,h.p)-h.r) end
+        return v
+    end
+    local function clear(a,b)
+        local v=flat(b-a)
+        local d=math.max(v:Dot(v),0.001)
+        for _,h in ipairs(hazards) do
+            local t=math.clamp(flat(h.p-a):Dot(v)/d,0,1)
+            if dist(a+v*t,h.p)<h.r then return false end
+        end
+        return true
+    end
+    local function inside(p,f)
+        if not f then return true end
+        return math.abs(p.Y-f.pos.Y)<16 and isInField(p,f)
+    end
+    local function go(h,p,now)
+        if not lastGoal or dist(lastGoal,p)>0.8 or now-lastMove>0.32 then
+            h:MoveTo(p); lastMove=now; lastGoal=p
+        end
+    end
+    state.avoidDuringMove=function(h,r)
+        if not opt.mobs and not opt.red then return false end
+        local _,f=getAnyCurrentField(r)
+        return nav.escape(h,r,f)
+    end
+    function nav.reset()
+        current=nil; lastGoal=nil; nextSp=0; nextScan=0
+        active=nil;interlude=nil;previous=nil;patrol=nil;tokenGoal=nil;tokenObject=nil;table.clear(blocked)
+    end
+    function nav.escape(h,root,f)
+        local now,pos=os.clock(),root.Position
+        scan(pos,now)
+        if margin(pos)>=0 then return false end
+        local choice,score=pos,margin(pos)
+        for _,r in ipairs({6,12,20,30,42}) do
+            for i=0,15 do
+                local a=i*math.pi/8
+                local p=pos+Vector3.new(math.cos(a)*r,0,math.sin(a)*r)
+                if inside(p,f) then
+                    local m=math.min(4,margin(p))-r*0.06
+                    if m>score and margin(pos:Lerp(p,0.5))>=margin(pos)-0.1 then choice,score=p,m end
+                end
+            end
+            if score>1 then break end
+        end
+        current=nil; go(h,choice,now)
+        targetLabel.Text="Né nguy hiểm"
+        ui.live.Text="Đang né  ·  "..#hazards.." vùng"
+        return true
+    end
+    local function tokenInfo(x)
+        local d=x:FindFirstChild("FrontDecal") or x:FindFirstChild("BackDecal")
+        if (d and d.Transparency>=0.95) or (not d and x.Transparency>=0.95) then return end
+        local tex=d and catalog.texture(d.Texture) or ""
+        local id=tex:match("%d+")
+        if id and not catalog.byId[tex] then catalog.observe(x) end
+        local name=tokenNameMap[tex] or "Token"
+        if opt.petal and ((id and opt.petalIds and opt.petalIds[id]) or name:lower():find("petal") or tostring(x:GetAttribute("TokenType") or ""):lower():find("petal")) then return "petal","Petal" end
+        return tokenPriorityMap[tex] and "priority" or "token",name
+    end
+    local rank={precise=0,bubble=1,priority=2,token=3}
+    local labels={precise="Precise",petal="Petal",bubble="Bubble"}
+    local function travel(h,pos,goal,f,now)
+        local delta=flat(goal-pos)
+        local d=delta.Magnitude
+        if d>0.1 and d<8 then
+            local through=goal+delta*(3/d)
+            if inside(through,f) and clear(pos,through) then goal=through end
+        end
+        go(h,goal,now)
+    end
+    local function roam(h,pos,f,now)
+        if not patrol or dist(pos,patrol)<5 or not inside(patrol,f) or not clear(pos,patrol) then
+            patrol=nil
+            local bestScore=-math.huge
+            local direction=lastGoal and flat(lastGoal-pos) or Vector3.new(1,0,0)
+            for i=0,11 do
+                local a=i*math.pi/6
+                local dir=Vector3.new(math.cos(a),0,math.sin(a))
+                for _,length in ipairs({15,7}) do
+                    local p=pos+dir*length
+                    if not inside(p,f) or not inside(p+dir*3,f) or not clear(pos,p) then continue end
+                    local score=length+6*dir:Dot(direction)/math.max(1,direction.Magnitude)-dist(p,f.pos)*0.15
+                    if score>bestScore then bestScore=score; patrol=p end
+                end
+            end
+        end
+        if patrol then go(h,patrol,now)
+        elseif lastGoal then h:MoveTo(pos);lastGoal=nil end
+    end
+    function nav.step(h,root,f,field)
+        local now,pos=os.clock(),root.Position
+        if opt.petal then observeBlooms(now) else active=nil; interlude=nil end
+        if nav.escape(h,root,f) then previous=nil;patrol=nil;return end
+        local prev=previous or pos
+        previous=pos
+        local segment=flat(pos-prev)
+        local len2=segment:Dot(segment)
+        local function passed(p,r)
+            if math.abs(pos.Y-p.Y)>5 then return false end
+            if len2<0.01 or len2>100 then return dist(pos,p)<=r end
+            local t=math.clamp(flat(p-prev):Dot(segment)/len2,0,1)
+            return dist(prev+segment*t,p)<=r
+        end
+        if count>0 and now-round>5 then table.clear(visited);count=0 end
+        if interlude and tokenGoal and passed(tokenGoal,2.4) then
+            interlude=nil; tokenGoal=nil; tokenObject=nil
+        end
+        local misc,token,petal,other
+        local pending,bubbles,available=0,0,0
+        local function better(old,x,p,label,k,cost,b)
+            if old and old.cost<=cost then return old end
+            return {x=x,p=p,label=label,k=k,cost=cost,b=b}
+        end
+        for x,k in pairs(items) do
+            if k=="effect" or not x.Parent then continue end
+            local p=x.Position
+            if not inside(p,f) then continue end
+            local d=dist(pos,p)
+            local label=labels[k]
+            if k=="token" then
+                k,label=tokenInfo(x)
+                if not k then continue end
+            elseif not opt[k] or (x.Transparency>=0.99 and not x:FindFirstChildOfClass("Decal") and not x:FindFirstChildOfClass("SurfaceGui")) then
+                continue
+            end
+            local b
+            if opt.petal and (k=="petal" or k=="token" and label=="Token") then
+                b=groupFor(x,p,k=="petal",now)
+                if b then
+                    k,label="petal","Petal"
+                    if not b.seen[x] then b.seen[x]=true;b.total+=1 end
+                    if active==b then pending+=1 end
+                end
+            end
+            if math.abs(pos.Y-p.Y)>10 or (blocked[x] or 0)>now then continue end
+            if k=="petal" then
+                if p.Y-pos.Y>3 then continue end
+                if passed(p,1.65) then
+                    -- Keep this petal in the batch until it disappears. Retry if still visible.
+                    blocked[x]=now+0.38
+                    continue
+                end
+            else
+                if k=="precise" and (visited[x] or (x.Color.G>x.Color.R*1.4 and x.Color.G>x.Color.B*1.4)) then continue end
+                if (k=="precise" or k=="bubble") and d>opt.radius then continue end
+                if k=="bubble" then bubbles+=1 end
+                if passed(p,k=="precise" and 1.8 or 2.2) then
+                    if k=="precise" then
+                        if count==3 then count=0 end
+                        visited[x]=true; count+=1;round=now
+                    elseif interlude and (k=="priority" or k=="token") and d<=2.2 then
+                        interlude=nil;tokenGoal=nil;tokenObject=nil
+                    end
+                    blocked[x]=now+0.65
+                    continue
+                end
+            end
+            if x==current and now-progress>1.15 and d>=best-0.6 then
+                blocked[x]=now+1.2; current=nil;continue
+            end
+            if not clear(pos,p) then continue end
+            local cost=d-(x==current and 4 or 0)
+            if k=="petal" then
+                available+=1
+                if active and b==active then petal=better(petal,x,p,label,k,cost,b)
+                else other=better(other,x,p,label,k,cost,b) end
+            elseif k=="precise" or k=="bubble" then
+                misc=better(misc,x,p,label,k,rank[k]*250+cost)
+            else
+                token=better(token,x,p,label,k,rank[k]*250+cost-(tokenObject==x and 1000 or 0))
+            end
+        end
+        if active then
+            if pending>0 then active.empty=nil else active.empty=active.empty or now end
+            if active.empty and (active.total>=3 or now-active.empty>=0.48) then
+                active=nil;interlude=now;tokenGoal=nil;tokenObject=nil
+            end
+        end
+        if interlude and not token and now-interlude>1.2 then interlude=nil;tokenGoal=nil;tokenObject=nil end
+        local pick
+        if active then
+            pick=petal
+        elseif misc and misc.k=="precise" then pick=misc
+        elseif other and not interlude then
+            pick=other;active=other.b;active.empty=nil;pending=available
+        elseif misc then pick=misc
+        elseif token then
+            pick=token
+            if interlude then tokenGoal=token.p; tokenObject=token.x end
+        end
+        ui.live.Text=string.format("Petal %d   •   Ô %d/3   •   Bubble %d",active and pending or available,count,bubbles)
+        if autoSp and now>=nextSp and not active and not misc and not interlude and clear(pos,f.pos) then
+            nextSp=now+2
+            local before=os.clock()
+            placeSprinkler(h,root,f,field)
+            if os.clock()-before>0.03 then previous=nil;lastGoal=nil;return end
+        end
+        if not pick then
+            current=nil
+            targetLabel.Text=active and "Đang theo dõi Petal cùng cây" or "Di chuyển trong ruộng"
+            roam(h,pos,f,now)
+            return
+        end
+        patrol=nil
+        local d=dist(pos,pick.p)
+        if current~=pick.x or d<best-0.6 then current=pick.x;best=d;progress=now end
+        targetLabel.Text=field.."  ·  "..pick.label.."  ·  "..math.floor(d).." stud"
+        travel(h,pos,pick.p,f,now)
+    end
 end
 
 -- ================= AUTO FARM LOOP =================
+-- BUG FIX: capFull block chạy trong task.spawn riêng để không bị
+-- "continue" của vòng lặp chính bỏ qua khi đang giữa hành trình về hive
+local function hiveAmount(dest)
+    local all=workspace:FindFirstChild("Balloons")
+    local folder=all and all:FindFirstChild("HiveBalloons")
+    if not folder then return nil end
+    local sum,unresolved=0,false
+    for _,b in ipairs(folder:GetChildren()) do
+        local root=b:FindFirstChild("BalloonRoot") or b:FindFirstChild("BalloonBody")
+        if not root then unresolved=true; continue end
+        local delta=root.Position-dest
+        -- Adjacent hive lanes in this map are 36.6 studs apart.
+        if math.abs(delta.X)>14 or math.abs(delta.Z)>28 then continue end
+        local label=b
+        for _,name in ipairs({"BalloonBody","GuiAttach","Gui","Bar","TextLabel"}) do
+            label=label:FindFirstChild(name)
+            if not label then return nil end
+        end
+        local raw=label.Text:gsub("<.->",""):match("^[^/]+") or ""
+        local digits=raw:match("[%d%.,]+")
+        if not digits then return nil end
+        local amount=tonumber((digits:gsub("%D","")))
+        if not amount then return nil end
+        sum+=amount
+    end
+    if unresolved and sum==0 then return nil end
+    return sum
+end
+
+local function doneConverting(pollen,enabled,amount,now,since)
+    if pollen>0 then return false,nil end
+    if not enabled then return true,nil end
+    if amount~=0 then return false,nil end
+    since=since or now
+    return now-since>=3,since
+end
+local function hivePrompt()
+    local pg=player:FindFirstChildOfClass("PlayerGui")
+    local screen=pg and pg:FindFirstChild("ScreenGui")
+    local button=screen and screen:FindFirstChild("ActivateButton")
+    local box=button and button:FindFirstChild("TextBox")
+    if not box or not button.Visible then return nil end
+    local text=box.Text:lower()
+    if text:find("stop making honey",1,true) then return "running" end
+    if text:find("make honey",1,true) then return "start" end
+end
+
 local returningToHive = false
+local trip=0
 local hiveChecked = false
 
 local function toggleFarm()
 	state.autoFarm = not state.autoFarm
+    trip+=1
+    nav.reset()
+    if not state.autoFarm then
+        local h=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+        if h then h:Move(Vector3.zero) end
+        ui.live.Text="Chờ Auto Farm"
+    end
 	if state.autoFarm then
 		hiveChecked = false  -- cho phép check lại khi bật
 	end
@@ -1530,13 +2094,21 @@ local function toggleFarm()
 end
 
 task.spawn(function()
-	while true do
-		task.wait(0.05)
-		if not state.autoFarm then
-			returningToHive = false
-			continue
-		end
-
+    while state.scriptEnabled do
+        task.wait((state.autoFarm or opt.standalone) and 0.03 or 0.3)
+        if not state.scriptEnabled then break end
+        if not state.autoFarm then
+            if opt.standalone and (opt.red or opt.mobs) and not returningToHive then
+                local c=player.Character
+                local h=c and c:FindFirstChildOfClass("Humanoid")
+                local r=c and c:FindFirstChild("HumanoidRootPart")
+                if h and r and h.Health>0 and not UIS:GetFocusedTextBox() then
+                    local _,f=getAnyCurrentField(r)
+                    if not nav.escape(h,r,f) then ui.live.Text="Đang canh nguy hiểm" end
+                end
+            end
+            continue
+        end
 		local char = player.Character
 		if not char then continue end
 		local hrp = char:FindFirstChild("HumanoidRootPart")
@@ -1553,117 +2125,150 @@ task.spawn(function()
 		if capFull then
 			if returningToHive then continue end
 			returningToHive = true
+            local ticket=trip
 
 			task.spawn(function()
-				local spawnPos = player:FindFirstChild("SpawnPos")
-				if not spawnPos then returningToHive = false; return end
+				local ok, err = pcall(function()
+					local c2 = player.Character
+					local h2 = c2 and c2:FindFirstChild("HumanoidRootPart")
+					local hum2 = c2 and c2:FindFirstChild("Humanoid")
+					if not h2 or not hum2 or hum2.Health <= 0 then return end
 
-				local dest = spawnPos.Value.Position
-
-				local function buildHivePath()
-					local c = player.Character
-					local h = c and c:FindFirstChild("HumanoidRootPart")
-					if not h then return {} end
-					if (h.Position - dest).Magnitude <= 50 then return {} end
-					local curFieldName = #selectedFields > 0 and selectedFields[1] or nil
-					return curFieldName and getPathToHive(curFieldName, h.Position) or {}
-				end
-
-				local c2 = player.Character
-				local h2 = c2 and c2:FindFirstChild("HumanoidRootPart")
-				local hum2 = c2 and c2:FindFirstChild("Humanoid")
-				if not h2 or not hum2 then returningToHive = false; return end
-
-				-- ① Di chuyển về hive theo path
-				moveThroughPath(hum2, h2, buildHivePath(), dest, "🍯 Full → về hive", function()
-					return not state.autoFarm
-				end)
-
-				if not state.autoFarm then returningToHive = false; return end
-
-				-- ② Đợi player thực sự đứng sát hive (< 8 studs) rồi mới bấm E
-				targetLabel.Text = "🍯 Đang tiến đến hive..."
-				local HIVE_DIST   = 8    -- khoảng cách đủ gần để bấm E
-				local MAX_WAIT    = 10   -- giây chờ tối đa trước khi thử lại MoveTo
-				local waitTimer   = 0
-
-				while task.wait(0.1) do
-					if not state.autoFarm or not capFull then break end
-
-					local c3 = player.Character
-					local h3 = c3 and c3:FindFirstChild("HumanoidRootPart")
-					local hum3 = c3 and c3:FindFirstChild("Humanoid")
-					if not h3 or not hum3 then break end
-
-					local dist = (h3.Position - dest).Magnitude
-
-					if dist <= HIVE_DIST then
-						-- ✅ Đã đứng sát hive → dừng di chuyển, bấm E
-						hum3:MoveTo(h3.Position)
-						break
-					end
-
-					-- Vẫn còn xa → tiếp tục di chuyển + jump nếu bị kẹt
-					hum3:MoveTo(dest)
-					waitTimer += 0.1
-					if waitTimer >= MAX_WAIT then
-						-- Thử jump để thoát kẹt rồi reset timer
-						hum3.Jump = true
-						task.wait(0.15)
-						hum3:MoveTo(dest)
-						waitTimer = 0
-					end
-				end
-
-				if not state.autoFarm or not capFull then
-					returningToHive = false
-					return
-				end
-
-				-- ③ Đã sát hive → bấm E, retry đến khi pollen về 0
-				targetLabel.Text = "🍯 Đang nộp pollen..."
-				local MAX_RETRY  = 3  -- số lần bấm E tối đa
-				local RETRY_WAIT = 0.5  -- giây giữa mỗi lần retry
-
-				for i = 1, MAX_RETRY do
-					if not state.autoFarm then break end
-					if not capFull then break end   -- pollen đã nộp xong
-
-					-- Nếu bị đẩy ra xa thì đi vào lại trước khi bấm
-					local c4 = player.Character
-					local h4 = c4 and c4:FindFirstChild("HumanoidRootPart")
-					local hum4 = c4 and c4:FindFirstChild("Humanoid")
-					if not h4 or not hum4 then break end
-
-					if (h4.Position - dest).Magnitude > HIVE_DIST then
-						-- Bị đẩy ra → đi lại gần
-						moveWithJump(hum4, h4, dest, function()
-							return not state.autoFarm or not capFull
-						end)
-						if not capFull then break end
-					end
-
-					pressEWithRetry(MAX_RETRY,MAX_WAIT)
-					task.wait(RETRY_WAIT)
-				end
-
-				-- ④ Xong
-				if not capFull then
-					targetLabel.Text = "✅ Đã nộp xong, quay lại farm..."
-				else
-					local check = false
-					if convertBalloon == true then
-						if activateBtn and activateBtn.BackgroundColor3 == Color3.fromRGB(201,39,28) then
-							check = true
-						else check = false
+					local spawnPos = player:FindFirstChild("SpawnPos")
+					if not spawnPos or (spawnPos.Value.Position - UNSET_POS).Magnitude < 1 then
+						claimHive(hum2, h2)
+						spawnPos = player:FindFirstChild("SpawnPos")
+						if not spawnPos or (spawnPos.Value.Position - UNSET_POS).Magnitude < 1 then
+							targetLabel.Text = "⚠️ Chưa nhận được hive"
+							task.wait(1.5)
+							return
 						end
 					end
-					if pollenVal.Value >= capacityVal.Value then targetLabel.Text = "Đang Convert Pollen" 
-					elseif pollenVal.Value == 0 and check == false then end
-					targetLabel.Text = "⚠️ Nộp pollen thất bại, thử lại..."
-				end
 
-				task.wait(1.5)
+					local dest = spawnPos.Value.Position
+					local function stopReturn()
+						local c = player.Character
+						local hum = c and c:FindFirstChild("Humanoid")
+						return ticket~=trip or not state.autoFarm or not state.scriptEnabled or (not capFull and not opt.balloon) or c~=c2 or not hum or hum.Health <= 0
+					end
+
+					local function buildHivePath()
+						local c = player.Character
+						local h = c and c:FindFirstChild("HumanoidRootPart")
+						if not h then return {} end
+						if (h.Position - dest).Magnitude <= 50 then return {} end
+						local curFieldName = getAnyCurrentField(h) or (#selectedFields > 0 and selectedFields[1] or nil)
+						return curFieldName and getPathToHive(curFieldName, h.Position) or {}
+					end
+
+					-- ① Di chuyển về hive theo waypoint (dừng sớm nếu tắt farm, chết hoặc hết đầy phấn)
+					moveThroughPath(hum2, h2, buildHivePath(), dest, "🍯 Full → về hive", stopReturn)
+					if stopReturn() then return end
+
+					-- ② Áp sát hive (< 8 studs), nhảy mỗi 0.8s nếu bị kẹt
+					local HIVE_DIST = 8
+					targetLabel.Text = "🍯 Đang tiến đến hive..."
+					local stuckTimer, totalWait = 0, 0
+					local lastPos = h2.Position
+
+					while task.wait(0.1) do
+						if stopReturn() then break end
+						local c3 = player.Character
+						local h3 = c3 and c3:FindFirstChild("HumanoidRootPart")
+						local hum3 = c3 and c3:FindFirstChild("Humanoid")
+						if not h3 or not hum3 or hum3.Health <= 0 then return end
+
+						if (h3.Position - dest).Magnitude <= HIVE_DIST then
+							hum3:MoveTo(h3.Position)
+							break
+						end
+
+						hum3:MoveTo(dest)
+						totalWait += 0.1
+						if (h3.Position - lastPos).Magnitude < 0.5 then
+							stuckTimer += 0.1
+							if stuckTimer >= 0.8 then
+								hum3.Jump = true
+								stuckTimer = 0
+							end
+						else
+							stuckTimer = 0
+						end
+						lastPos = h3.Position
+
+						if totalWait >= 15 then
+							targetLabel.Text = "⚠️ Không tiếp cận được hive, thử lại..."
+							task.wait(1)
+							return
+						end
+					end
+
+					if stopReturn() then return end
+
+					-- ③ Bấm E 1 lần rồi theo dõi Pollen giảm thay vì spam E
+					local INITIAL_WAIT  = 8 -- thời gian chờ ong bay từ field về tổ lần đầu
+					local STALL_TIMEOUT = 6 -- thời gian chờ tối đa nếu pollen ngừng giảm
+					local MAX_RETRY     = 3
+
+					local lastPollen = pollenVal.Value
+					local stallTimer = 0
+					local waitLimit  = INITIAL_WAIT
+					local retries    = 0
+
+					targetLabel.Text = "Đang nộp phấn..."
+                    task.wait(0.25)
+                    if stopReturn() then return end
+                    if hivePrompt()~="running" then pressE() end
+                    local emptySince,previous
+                    local lastPress=os.clock()
+                    while task.wait(0.25) do
+                        if ticket~=trip or not state.scriptEnabled or not state.autoFarm or player.Character~=c2
+                            or not h2.Parent or hum2.Health<=0 then return end
+                        if (h2.Position-dest).Magnitude>HIVE_DIST+2 then
+                            emptySince=nil
+                            hum2:MoveTo(dest)
+                            targetLabel.Text="Quay lại tổ để nộp tiếp"
+                            continue
+                        end
+                        local now=os.clock()
+                        local pollen=pollenVal.Value
+                        local amount
+                        if opt.balloon then amount=hiveAmount(dest) end
+                        local done
+                        done,emptySince=doneConverting(pollen,opt.balloon,amount,now,emptySince)
+                        if done then
+                            capFull=false
+                            targetLabel.Text="Đã nộp xong • Quay lại ruộng"
+                            break
+                        end
+                        local progress=pollen<lastPollen or (amount and previous and amount<previous)
+                        lastPollen,previous=pollen,amount
+                        if progress then
+                            stallTimer=0; retries=0; waitLimit=STALL_TIMEOUT
+                        else
+                            stallTimer+=0.25
+                        end
+                        local label="Phấn "..math.floor(pollen)
+                        if opt.balloon then
+                            label..="  •  Balloon "..(amount and tostring(amount) or "chưa đọc được")
+                            if emptySince then label..="  •  Xác nhận hết" end
+                        end
+                        targetLabel.Text=label
+                        if not emptySince and stallTimer>=waitLimit and now-lastPress>=8 then
+                            local prompt=hivePrompt()
+                            if prompt=="start" or (pollen>0 and prompt==nil and retries<MAX_RETRY) then
+                                pressE(); lastPress=now; retries+=1; stallTimer=0
+                            elseif prompt~="running" then
+                                targetLabel.Text=label.."  •  Kiểm tra nút E"
+                            end
+                        end
+                    end
+
+				end)
+
+				if not ok then
+					warn("❌ Lỗi khi nộp phấn:", err)
+				end
 				returningToHive = false
 			end)
 
@@ -1681,305 +2286,168 @@ task.spawn(function()
 
 		if selectedFields[1] ~= lastSelectedField then
 			lastSelectedField = selectedFields[1]
-			tokenCacheDirty = true
-			sprinklerPlacedFields = {}
+            nav.reset()
+			table.clear(sprinklerRetryAt)
+			table.clear(sprinklerAttempts)
 		end
-
-		cleanCollected()
 
 		local fieldName, fieldData = getCurrentField(hrp)
-		local targetFieldName, targetFieldData = getSelectedFieldData()
 
-		if not targetFieldName then
-			targetLabel.Text = "Không tìm thấy field"
-			continue
-		end
-
-		-- ❗ Nếu không ở field nào HOẶC đang ở field khác
-		if not fieldName or fieldName ~= targetFieldName then
-
-			-- Nếu đã ở đúng field rồi thì bỏ qua
-			if isInField(hrp.Position, targetFieldData) then
-				fieldName = targetFieldName
-				fieldData = targetFieldData
-			else
-				local destPos   = targetFieldData.pos
-				local interrupt = function() 
-					return not state.autoFarm or capFull 
-				end
-				local path = nil
-
-				-- Nếu đang ở 1 field khác thì dùng field-to-field path
-				if fieldName and fieldName ~= targetFieldName then
-					path = getFieldToFieldPath(fieldName, targetFieldName, hrp.Position)
-				end
-
-				-- Fallback
-				if not path then
-					path = getPathToField(targetFieldName, hrp.Position)
-				end
-
-				moveThroughPath(
-					hum, hrp, path, destPos,
-					"→ Đến field: " .. targetFieldName,
-					interrupt
-				)
-
+		if not fieldName then
+			local targetFieldName, targetFieldData = getSelectedFieldData()
+			if not targetFieldName then
+				targetLabel.Text = "Không tìm thấy field"
 				continue
 			end
-		end
 
-		placeSprinkler(hum, hrp, fieldData, fieldName)
+			if isInField(hrp.Position, targetFieldData) then continue end
 
-		local target, name, isP = findBestTokenFast(hrp, fieldData, nil)
-		if not target then
-			targetLabel.Text = "[" .. fieldName .. "] Không có token"
-			hum:MoveTo(hrp.Position)
+			local destPos   = targetFieldData.pos
+			local interrupt = function() return not state.autoFarm or capFull or selectedFields[1]~=targetFieldName end
+			local path      = nil
+
+			-- Ưu tiên dùng field-to-field path nếu đang đứng trong field khác
+			local fromField = getAnyCurrentField(hrp)
+			if fromField and fromField ~= targetFieldName then
+				path = getFieldToFieldPath(fromField, targetFieldName, hrp.Position)
+			end
+
+			-- Fallback: dùng FIELD_PATHS từ spawn, bắt đầu từ waypoint gần nhất
+			if not path then
+				path = getPathToField(targetFieldName, hrp.Position)
+			end
+
+			moveThroughPath(hum, hrp, path, destPos,
+				"→ Đến field: " .. targetFieldName, interrupt)
 			continue
 		end
-
-		local nxtT, nxtN, nxtP = findBestTokenFast(hrp, fieldData, target)
-		collectedTokens[target] = true
-		targetLabel.Text = "[" .. fieldName .. "] " .. name .. (isP and " ⭐" or "")
-		hum:MoveTo(target.Position)
-
-		local timeout = 0
-
-		while task.wait(0.05) do
-			if not state.autoFarm then break end
-			if capFull then break end
-
-			local curName, curData = getCurrentField(hrp)
-
-			if not target.Parent then
-				if nxtT and nxtT.Parent and not collectedTokens[nxtT]
-					and curData and isInField(nxtT.Position, curData) then
-					target, name, isP = nxtT, nxtN, nxtP
-					nxtT, nxtN, nxtP = findBestTokenFast(hrp, curData, target)
-					collectedTokens[target] = true
-					targetLabel.Text = "[" .. (curName or fieldName) .. "] " .. name .. (isP and " ⭐" or "")
-					hum:MoveTo(target.Position)
-					timeout = 0; continue
-				end
-				break
-			end
-
-			if not curData or not isInField(target.Position, curData) then
-				collectedTokens[target] = nil
-				targetLabel.Text = "Bỏ qua: ngoài field"
-				break
-			end
-
-			local ok, d = pcall(function() return (hrp.Position - target.Position).Magnitude end)
-			if not ok or d < 4 then break end
-
-			if not nxtT or not nxtT.Parent or collectedTokens[nxtT]
-				or (curData and not isInField(nxtT.Position, curData)) then
-				nxtT, nxtN, nxtP = findBestTokenFast(hrp, curData, target)
-			end
-
-			if not isP and nxtP and nxtT then
-				collectedTokens[target] = nil
-				target, name, isP = nxtT, nxtN, nxtP
-				nxtT, nxtN, nxtP = findBestTokenFast(hrp, curData, target)
-				collectedTokens[target] = true
-				targetLabel.Text = "[" .. (curName or fieldName) .. "] " .. name .. " ⭐"
-				hum:MoveTo(target.Position)
-				timeout = 0; continue
-			end
-
-			timeout += 0.05
-			if timeout > COLLECT_TIMEOUT then
-				collectedTokens[target] = nil
-				targetLabel.Text = "Bỏ qua: timeout"
-				break
-			end
-		end
+        nav.step(hum,hrp,fieldData,fieldName)
 	end
 end)
 
 toggleFarmBtn.MouseButton1Click:Connect(toggleFarm)
 UIS.InputBegan:Connect(function(i, gp)
-	if not gp and i.KeyCode == Enum.KeyCode.T then toggleFarm() end
+	if state.scriptEnabled and not gp and i.KeyCode == Enum.KeyCode.T then toggleFarm() end
 end)
 
--- ================= SETTINGS =================
-local SETTINGS_FILE = "bss_settings.json"
-
+local SETTINGS_FILE="bss_field_v2.json"
 local function saveSettings()
-	local data = {
-		walkSpeed      = state.walkSpeed,
-		jumpPower      = state.jumpPower,
-		khoangcachpart = state.khoangcachpart,
-		autoSp         = autoSp or false,
-		selectedField  = selectedFields and selectedFields[1] or nil,
-		convertBalloon = convertBalloon or false, -- ===== ADDED =====
-		tokenPriority  = {},
-	}
-	if ALL_TOKENS then
-		for _, t in ipairs(ALL_TOKENS) do
-			data.tokenPriority[t.id] = t.priority
-		end
-	end
-	local ok, err = pcall(function()
-		writefile(SETTINGS_FILE, HttpService:JSONEncode(data))
-	end)
-	if not ok then warn("❌ Lưu settings thất bại:", err) end
+    if not writefile then return false end
+    local data={version=2,walkSpeed=state.walkSpeed,jumpPower=state.jumpPower,
+        khoangcachpart=state.khoangcachpart,autoSp=autoSp,autoDig=state.digEnabled,
+        selectedField=selectedFields[1],discovered=table.clone(catalog.extra),tokenPriority={},misc=table.clone(opt),panel=state.farmPanel}
+    for _,t in ipairs(ALL_TOKENS) do data.tokenPriority[t.id]=t.priority end
+    local ok,err=pcall(function()
+        local raw=HttpService:JSONEncode(data)
+        if readfile and isfile and isfile(SETTINGS_FILE) and readfile(SETTINGS_FILE)==raw then return end
+        writefile(SETTINGS_FILE,raw)
+    end)
+    if not ok then warn(err) end
+    return ok
 end
-
 local function loadSettings()
-	if not isfile(SETTINGS_FILE) then return nil end
-	local ok, data = pcall(function()
-		return HttpService:JSONDecode(readfile(SETTINGS_FILE))
-	end)
-	if not ok or type(data) ~= "table" then
-		warn("❌ Đọc settings thất bại, dùng mặc định")
-		return nil
-	end
-	print("✅ Đã load settings")
-	return data
+    if not readfile or not isfile then return nil end
+    local ok,data=pcall(function()
+        local path=isfile(SETTINGS_FILE) and SETTINGS_FILE or "bss_settings.json"
+        if isfile(path) then return HttpService:JSONDecode(readfile(path)) end
+    end)
+    if ok and type(data)=="table" then return data end
 end
-
 local function applySettings(data)
-	if not data then return end
-
-	if data.walkSpeed      then state.walkSpeed      = data.walkSpeed      end
-	if data.jumpPower      then state.jumpPower      = data.jumpPower      end
-	if data.khoangcachpart then state.khoangcachpart = data.khoangcachpart end
-
-	if wsBox then wsBox.Text = tostring(state.walkSpeed) end
-	if jpBox then jpBox.Text = tostring(state.jumpPower) end
-	if kcBox then kcBox.Text = tostring(state.khoangcachpart) end
-
-	if data.autoSp ~= nil and setUseSpToggle then
-		autoSp = data.autoSp
-		setUseSpToggle(autoSp)
-	end
-
-	-- ===== ADDED: Load convertBalloon setting =====
-	if data.convertBalloon ~= nil and setConvertBalloonToggle then
-		convertBalloon = data.convertBalloon
-		setConvertBalloonToggle(convertBalloon)
-	end
-
-	if data.selectedField and FIELDS and FIELDS[data.selectedField] then
-		table.clear(selectedFields)
-		table.insert(selectedFields, data.selectedField)
-		if fieldBtnMap then
-			for name, btn in pairs(fieldBtnMap) do
-				btn.BackgroundColor3 = name == data.selectedField and COL_ON or COL_OFF
-			end
-		end
-	end
-
-	if type(data.tokenPriority) == "table" and ALL_TOKENS then
-		for _, t in ipairs(ALL_TOKENS) do
-			local saved = data.tokenPriority[t.id]
-			if saved ~= nil then
-				t.priority = saved
-				if tokenPriorityMap then
-					tokenPriorityMap[t.id] = saved or false
-				end
-			end
-		end
-		if tokenScroll then
-			for _, btn in ipairs(tokenScroll:GetChildren()) do
-				if btn:IsA("TextButton") then
-					local t = ALL_TOKENS[btn.LayoutOrder]
-					if t then
-						btn.BackgroundColor3 = t.priority and COL_ON or COL_OFF
-					end
-				end
-			end
-		end
-	end
-
-	local char = player.Character
-	if char then
-		local hum = char:FindFirstChild("Humanoid")
-		if hum then
-			hum.WalkSpeed    = state.walkSpeed
-			hum.UseJumpPower = true
-			hum.JumpPower    = state.jumpPower
-		end
-	end
+    if not data then return false end
+    local function num(x,old,max)
+        return type(x)=="number" and math.clamp(x,1,max) or old
+    end
+    state.walkSpeed=num(data.walkSpeed,state.walkSpeed,CONFIG.maxWalkSpeed)
+    state.jumpPower=num(data.jumpPower,state.jumpPower,CONFIG.maxJumpPower)
+    state.khoangcachpart=num(data.khoangcachpart,state.khoangcachpart,50)
+    wsBox.Text=tostring(state.walkSpeed); jpBox.Text=tostring(state.jumpPower); kcBox.Text=tostring(state.khoangcachpart)
+    local hum=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.UseJumpPower=true; hum.JumpPower=state.jumpPower; hum.WalkSpeed=state.walkSpeed end
+    local misc=type(data.misc)=="table" and data.misc or {}
+    opt.petalIds={}
+    if type(misc.petalIds)=="table" then
+        for id,v in pairs(misc.petalIds) do
+            if type(id)=="string" and id:match("^%d+$") and v==true then opt.petalIds[id]=true end
+        end
+    end
+    for k,set in pairs(ui.set) do set(misc[k]==true) end
+    for k,commit in pairs(ui.boxes) do commit(misc[k]) end
+    setUseSpToggle(data.autoSp==true)
+    ui.dig(data.autoDig==true)
+    table.clear(selectedFields)
+    if FIELDS[data.selectedField] then table.insert(selectedFields,data.selectedField) end
+    for name,b in pairs(fieldBtnMap) do b.BackgroundColor3=name==selectedFields[1] and COL_ON or COL_OFF end
+    updateFieldTabLabel()
+    if type(data.discovered)=="table" then
+        for id,name in pairs(data.discovered) do
+            if type(name)=="string" and #name<=32 then catalog.insert(id,name,false,true) end
+        end
+    end
+    if type(data.tokenPriority)=="table" then
+        for _,b in ipairs(tokenScroll:GetChildren()) do
+            if not b:IsA("TextButton") then continue end
+            local t=ALL_TOKENS[b.LayoutOrder]
+            if t and type(data.tokenPriority[t.id])=="boolean" then
+                t.priority=data.tokenPriority[t.id]
+                tokenPriorityMap[t.id]=t.priority or nil
+                b.BackgroundColor3=t.priority and COL_ON or COL_OFF
+            end
+        end
+    end
+    catalog.refresh()
+    setFarmPanel(data.panel=="token" and "token" or "field")
+    nav.reset()
+    return true
 end
-
--- Auto save mỗi 30 giây
-task.spawn(function()
-	while true do
-		task.wait(30)
-		if state.scriptEnabled then saveSettings() end
-	end
-end)
-
--- ================= MINIMIZE =================
-local function fadeElement(e, t, dur)
-	local ti = TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	if e:IsA("TextButton") or e:IsA("TextLabel") or e:IsA("TextBox") then
-		local bg = (t == 0 and originalTransparency[e]) or t
-		TweenService:Create(e, ti, {TextTransparency=t, BackgroundTransparency=bg}):Play()
-	elseif e:IsA("Frame") or e:IsA("ScrollingFrame") then
-		local bg = (t == 0 and originalTransparency[e]) or t
-		TweenService:Create(e, ti, {BackgroundTransparency=bg}):Play()
-		for _, c in ipairs(e:GetChildren()) do
-			if c:IsA("GuiObject") and not c:IsA("UICorner") and not c:IsA("UIListLayout")
-				and not c:IsA("UIGridLayout") and not c:IsA("UIPadding") then
-				fadeElement(c, t, dur)
-			end
-		end
-	end
+do
+    local u=UDim2.fromOffset
+    caption(settingTab,18,10,460,24,"CẤU HÌNH  /  LƯU TRÊN MÁY",true)
+    caption(settingTab,18,40,460,24,"Chu kỳ Auto Dig (giây)     0.12 – 1.00")
+    local _,stand=makeBoolBtn(settingTab,u(435,225),u(40,20),false,function(v) opt.standalone=v end)
+    ui.set.standalone=stand
+    local delay=makeBox(settingTab,u(372,38),u(106,28),"0.20")
+    ui.boxes.delay=function(v)
+        opt.delay=math.clamp(tonumber(v) or opt.delay,0.12,1)
+        delay.Text=string.format("%.2f",opt.delay)
+    end
+    ui.boxes.delay(opt.delay)
+    delay.FocusLost:Connect(function() ui.boxes.delay(delay.Text) end)
+    caption(settingTab,18,77,468,22,"Lưu ruộng, token, di chuyển, Auto Dig và các tùy chọn Misc.")
+    caption(settingTab,18,101,468,22,"Tự lưu mỗi 30 giây. Bật Auto Farm thủ công bằng phím T.")
+    local save=makeBtn(settingTab,u(18,140),u(222,38),"Lưu cấu hình")
+    save.BackgroundColor3=COL_ON
+    local restore=makeBtn(settingTab,u(254,140),u(224,38),"Áp dụng bản đã lưu")
+    local info=caption(settingTab,18,192,466,25,"",true)
+    caption(settingTab,18,223,404,22,"Cho phép né khi tắt Auto Farm")
+    local function restoreNow()
+        local data=loadSettings()
+        if data and state.autoFarm then toggleFarm() end
+        info.Text=applySettings(data) and "Đã áp dụng cấu hình" or "Chưa đọc được cấu hình • Dùng mặc định"
+    end
+    save.Activated:Connect(function() info.Text=saveSettings() and "Đã lưu cấu hình" or "Không ghi được tệp" end)
+    restore.Activated:Connect(restoreNow)
+    setActiveTab("farm"); setFarmPanel("field"); updateFarmStatus(false)
+    restoreNow()
+    task.spawn(function()
+        while state.scriptEnabled do
+            task.wait(30)
+            if state.scriptEnabled and not saveSettings() then info.Text="Tự lưu thất bại" end
+        end
+    end)
 end
-
-minimizeBtn.MouseButton1Click:Connect(function()
-	if state.isAnimating then return end
-	state.isAnimating = true
-	state.minimized = not state.minimized
-	if state.minimized then
-		for _, c in ipairs(contentFrame:GetChildren()) do
-			if c:IsA("GuiObject") then
-				if c:IsA("TextBox") then c.TextEditable = false end
-				if c:IsA("TextButton") then c.Active = false; c.AutoButtonColor = false end
-				fadeElement(c, 1, 0.2)
-			end
-		end
-		for _, c in ipairs(tabRow:GetChildren()) do
-			if c:IsA("TextButton") then c.Active = false; c.AutoButtonColor = false end
-			if c:IsA("GuiObject") then fadeElement(c, 1, 0.2) end
-		end
-		task.wait(0.2)
-		TweenService:Create(contentFrame, TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,0)}):Play()
-		TweenService:Create(tabRow,       TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,0)}):Play()
-		minimizeBtn.Text = "+"
-		task.wait(0.3)
-		contentFrame.Visible = false; tabRow.Visible = false
-		frame0.Size = UDim2.new(0,500,0,35)
-	else
-		contentFrame.Visible = true; tabRow.Visible = true
-		TweenService:Create(tabRow,       TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,30)}):Play()
-		TweenService:Create(contentFrame, TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,270)}):Play()
-		minimizeBtn.Text = "-"
-		task.wait(0.3)
-		for _, c in ipairs(contentFrame:GetChildren()) do
-			if c:IsA("GuiObject") then
-				if c:IsA("TextBox") then c.TextEditable = true end
-				if c:IsA("TextButton") then c.Active = true; c.AutoButtonColor = true end
-				fadeElement(c, 0, 0.2)
-			end
-		end
-		for _, c in ipairs(tabRow:GetChildren()) do
-			if c:IsA("TextButton") then c.Active = true; c.AutoButtonColor = true end
-			if c:IsA("GuiObject") then fadeElement(c, 0, 0.2) end
-		end
-		task.wait(0.2)
-		frame0.Size = UDim2.new(0,500,0,335)
-	end
-	state.isAnimating = false
+minimizeBtn.Activated:Connect(function()
+    state.minimized=not state.minimized
+    contentFrame.Visible=not state.minimized
+    tabRow.Visible=not state.minimized
+    minimizeBtn.Text=state.minimized and "+" or "–"
+    frame0.Size=UDim2.fromOffset(500,state.minimized and 35 or 335)
 end)
 
 -- ================= BUTTON HANDLERS =================
 closeBtn.MouseButton1Click:Connect(function()
-	saveSettings()
+    state.stopDig()
+    saveSettings()
 	state.scriptEnabled = false; state.keepWalkSpeed = false; state.autoFarm = false
 	local p = workspace:FindFirstChild(PART_NAME); if p then p:Destroy() end
 	gui:Destroy()
@@ -2061,7 +2529,7 @@ stickerTF:GetPropertyChangedSignal("Text"):Connect(function()
 	end
 end)
 vicBeeTF:GetPropertyChangedSignal("Text"):Connect(function()
-	if vicBeeTF.Text ~= "True" then
+	if vicBeeTF.Text ~= "BẬT" then
 		local wt = WTsFolder:FindFirstChild("WaitingThorn"); if wt then removeLocate(wt) end
 		for _, c in ipairs(monsters:GetChildren()) do
 			if c:IsA("Model") and string.find(string.lower(c.Name),"vicious") then
@@ -2071,7 +2539,7 @@ vicBeeTF:GetPropertyChangedSignal("Text"):Connect(function()
 	end
 end)
 windyBeeTF:GetPropertyChangedSignal("Text"):Connect(function()
-	if windyBeeTF.Text ~= "True" then
+	if windyBeeTF.Text ~= "BẬT" then
 		local wp = npcBee:FindFirstChild("Windy"); if wp and wp:IsA("BasePart") then removeLocate(wp) end
 	end
 end)
@@ -2103,11 +2571,3 @@ deletePartBtn.MouseButton1Click:Connect(function()
 	if state.minimized then return end
 	local p = workspace:FindFirstChild(PART_NAME); if p then p:Destroy() end
 end)
-
--- ================= LOAD AND APPLY SETTINGS =================
-local savedData = loadSettings()
-if savedData then
-	applySettings(savedData)
-end
-
-print("✅ BSS Script loaded successfully!")
