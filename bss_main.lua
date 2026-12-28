@@ -143,6 +143,7 @@ function catalog.insert(raw,name,priority,extra)
     return t
 end
 function catalog.observe(x)
+    if not state.scriptEnabled then return end
     if not x or not x.Parent or x.Name~="C" then return end
     local decal=x:FindFirstChild("FrontDecal") or x:FindFirstChild("BackDecal")
     if not decal or not decal:IsA("Decal") then return end
@@ -352,6 +353,29 @@ end
 -- ================= GUI =================
 local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
 gui.Name = "PlayerControlUI"; gui.ResetOnSpawn = false
+do
+    local listeners,markers={},{}
+    state.markers=markers
+    function state.connect(event,callback)
+        table.insert(listeners,event:Connect(callback))
+    end
+    local function shutdown()
+        if state.closed then return end
+        state.closed=true;state.autoFarm=false;state.scriptEnabled=false;state.keepWalkSpeed=false
+        if state.stopDig then state.stopDig() end
+        for _,c in ipairs(listeners) do c:Disconnect() end
+        table.clear(listeners)
+        for bb,record in pairs(markers) do
+            record.conn:Disconnect();record.ind:Destroy();bb:Destroy()
+        end
+        table.clear(markers)
+    end
+    gui.Destroying:Connect(shutdown)
+    gui:SetAttribute("BeeFieldManaged",true)
+    for _,old in ipairs(gui.Parent:GetChildren()) do
+        if old~=gui and old.Name==gui.Name and old:GetAttribute("BeeFieldManaged")==true then old:Destroy() end
+    end
+end
 
 local frame0 = Instance.new("Frame", gui)
 frame0.Size = UDim2.new(0,500,0,335)
@@ -361,7 +385,7 @@ frame0.BackgroundTransparency = 1
 local title = Instance.new("TextLabel", frame0)
 title.Size = UDim2.new(1,0,0,35); title.Position = UDim2.new(0,0,0,0)
 title.BackgroundColor3 = Color3.fromRGB(13,24,39)
-title.Text = "   BEE   /   Field Assistant       ·       2.3"
+title.Text = "   BEE   /   Field Assistant       ·       2.7"
 title.TextColor3 = Color3.new(1,1,1); title.Font = Enum.Font.GothamBold
 title.TextColor3=Color3.fromRGB(255,204,111)
 title.TextSize = 16; title.TextTransparency = 0.2
@@ -642,7 +666,7 @@ chooseFieldBtn.MouseButton1Click:Connect(function() setFarmPanel("field") end)
 -- ===== MISC TAB =====
 local miscTab = Instance.new("Frame", contentFrame)
 miscTab.Size = UDim2.new(1,0,1,0); miscTab.BackgroundTransparency = 1; miscTab.Visible = false
-local opt = {balloon=false,standalone=false,petal=false, precise=false, bubble=false, mobs=false, red=false, gap=16, radius=65, delay=0.2}
+local opt = {hold=0.18,air=true,balloon=false,standalone=false,petal=false, precise=false, bubble=false, mobs=false, red=false, gap=16, radius=65, delay=0.2}
 local ui = {set={}, boxes={}}
 local function caption(parent,x,y,w,h,txt,accent)
     local l=makeLabel(parent,UDim2.fromOffset(x,y),UDim2.fromOffset(w,h),txt)
@@ -880,7 +904,7 @@ end)
 title.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
 end)
-UIS.InputChanged:Connect(function(i)
+state.connect(UIS.InputChanged,function(i)
 	if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
 		local d = i.Position - dragStart
 		frame0.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset+d.X, startPos.Y.Scale, startPos.Y.Offset+d.Y)
@@ -966,8 +990,15 @@ local function createLocate(parent, text, color)
 	dl.TextXAlignment = Enum.TextXAlignment.Left
 
 	local conn
-	conn = RunService.RenderStepped:Connect(function()
-		if not parent or not parent.Parent then ind:Destroy(); conn:Disconnect(); return end
+	local updated=0
+    conn = RunService.RenderStepped:Connect(function()
+        local now=os.clock()
+        if now-updated<0.08 then return end
+        updated=now
+        if not bb.Parent or not state.scriptEnabled then
+            conn:Disconnect();state.markers[bb]=nil;ind:Destroy();return
+        end
+		if not parent or not parent.Parent then state.markers[bb]=nil;ind:Destroy();conn:Disconnect();bb:Destroy();return end
 		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 		if not hrp then return end
 		dl.Text = string.format("%.1f studs", (parent.Position-hrp.Position).Magnitude)
@@ -983,7 +1014,9 @@ local function createLocate(parent, text, color)
 			arrow.Text = "➤"; arrow.Rotation = math.deg(a); stroke.Color = color or Color3.fromRGB(255,0,0)
 		end
 	end)
-	bb.AncestryChanged:Connect(function() if not bb.Parent then ind:Destroy(); conn:Disconnect() end end)
+	state.markers[bb]={conn=conn,ind=ind}
+    bb.Destroying:Connect(function() conn:Disconnect();state.markers[bb]=nil;ind:Destroy() end)
+    bb.AncestryChanged:Connect(function() if not bb.Parent then state.markers[bb]=nil;ind:Destroy();conn:Disconnect() end end)
 end
 
 local function getWindyInfoFromMonsters()
@@ -1039,11 +1072,11 @@ local function updateStickerStatus()
 end
 updateStickerStatus()
 
-sticker.ChildAdded:Connect(function(c) if state.scriptEnabled and c.Name=="HiddenStickerPart" then updateStickerStatus() end end)
-sticker.ChildRemoved:Connect(function(c) if state.scriptEnabled and c.Name=="HiddenStickerPart" then updateStickerStatus(); removeLocate(c) end end)
-WTsFolder.ChildAdded:Connect(function(c) if state.scriptEnabled and c.Name=="WaitingThorn" then updateBeeStatus(vicBeeTF,true) end end)
-WTsFolder.ChildRemoved:Connect(function(c) if state.scriptEnabled and c.Name=="WaitingThorn" then removeLocate(c); updateBeeStatus(vicBeeTF,checkViciousMob()) end end)
-monsters.ChildAdded:Connect(function(c)
+state.connect(sticker.ChildAdded,function(c) if state.scriptEnabled and c.Name=="HiddenStickerPart" then updateStickerStatus() end end)
+state.connect(sticker.ChildRemoved,function(c) if state.scriptEnabled and c.Name=="HiddenStickerPart" then updateStickerStatus(); removeLocate(c) end end)
+state.connect(WTsFolder.ChildAdded,function(c) if state.scriptEnabled and c.Name=="WaitingThorn" then updateBeeStatus(vicBeeTF,true) end end)
+state.connect(WTsFolder.ChildRemoved,function(c) if state.scriptEnabled and c.Name=="WaitingThorn" then removeLocate(c); updateBeeStatus(vicBeeTF,checkViciousMob()) end end)
+state.connect(monsters.ChildAdded,function(c)
 	if not state.scriptEnabled then return end
 	if c:IsA("Model") then
 		local ln = string.lower(c.Name)
@@ -1051,7 +1084,7 @@ monsters.ChildAdded:Connect(function(c)
 		if string.find(ln,"windy") then updateWindyLocate() end
 	end
 end)
-monsters.ChildRemoved:Connect(function(c)
+state.connect(monsters.ChildRemoved,function(c)
 	if not state.scriptEnabled then return end
 	if c:IsA("Model") then
 		local ln = string.lower(c.Name)
@@ -1062,8 +1095,8 @@ monsters.ChildRemoved:Connect(function(c)
 		if string.find(ln,"windy") then updateWindyLocate() end
 	end
 end)
-npcBee.ChildAdded:Connect(function(c) if state.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then updateBeeStatus(windyBeeTF,true) end end)
-npcBee.ChildRemoved:Connect(function(c) if state.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then removeLocate(c); updateBeeStatus(windyBeeTF,false) end end)
+state.connect(npcBee.ChildAdded,function(c) if state.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then updateBeeStatus(windyBeeTF,true) end end)
+state.connect(npcBee.ChildRemoved,function(c) if state.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then removeLocate(c); updateBeeStatus(windyBeeTF,false) end end)
 
 -- ================= WALKSPEED KEEPER =================
 task.spawn(function()
@@ -1110,8 +1143,8 @@ local function checkCapacity()
 		capFull = false
 	end
 end
-pollenVal:GetPropertyChangedSignal("Value"):Connect(checkCapacity)
-capacityVal:GetPropertyChangedSignal("Value"):Connect(checkCapacity)
+state.connect(pollenVal:GetPropertyChangedSignal("Value"),checkCapacity)
+state.connect(capacityVal:GetPropertyChangedSignal("Value"),checkCapacity)
 checkCapacity()
 
 -- =================================================================================
@@ -1354,6 +1387,7 @@ local function moveWithJump(hum, hrp, destPos, interruptCheck)
 	hum:MoveTo(destPos)
 	local lastPos = hrp.Position
 	local stuckTimer = 0
+    local closest,progressAt=math.huge,os.clock()
     local dodging=false
     while state.scriptEnabled and task.wait(0.05) do
         if not hrp.Parent or hum.Health <= 0 then return false end
@@ -1361,7 +1395,10 @@ local function moveWithJump(hum, hrp, destPos, interruptCheck)
 		if not state.autoFarm then return false end
         if state.avoidDuringMove and state.avoidDuringMove(hum,hrp) then dodging=true; continue end
         if dodging then hum:MoveTo(destPos); dodging=false end
-        if (hrp.Position - destPos).Magnitude < 6 then return true end
+        local remaining=(hrp.Position-destPos).Magnitude
+        if remaining<6 then return true end
+        if remaining<closest-1 then closest,progressAt=remaining,os.clock()
+        elseif os.clock()-progressAt>5 then return false end
 		local moved = (hrp.Position - lastPos).Magnitude
 		if moved < 0.5 then
 			stuckTimer += 0.05
@@ -1620,22 +1657,37 @@ end
 
 local lastSelectedField
 local nav={}
-do
+local function setupNavigation()
     local items,blocked,hazards={}, {}, {}
+    local effects,meta={},{}
+    local lastTick,nextUI=0,0
     local particles=workspace:WaitForChild("Particles")
     local current,progress,best,lastMove,lastGoal,visited,count,round=nil,0,math.huge,0,nil,{},0,0
     local nextScan,nextSp=0,0
     local function flat(p) return Vector3.new(p.X,0,p.Z) end
-    local function dist(a,b) return flat(a-b).Magnitude end
+    local function dist(a,b)
+        local dx,dz=a.X-b.X,a.Z-b.Z
+        return math.sqrt(dx*dx+dz*dz)
+    end
     local born,bursts,plants,nearAt={},{},{},{}
     local owner=setmetatable({},{__mode="k"})
     local active,interlude,patrol,previous
     local tokenGoal,tokenObject
+    local checks={}
+    local contact
+    local function clearTurn()
+        interlude=nil; tokenGoal=nil; tokenObject=nil
+    end
+    local function forget(x)
+        if contact and contact.x==x then contact=nil end
+        checks[x]=nil
+        if current==x then current=nil end
+    end
     local function burst(p,now,plant)
         for _,b in ipairs(bursts) do
             if plant and b.plant==plant then return b end
         end
-        local b={p=p,t=now,plant=plant,seen={},total=0}
+        local b={p=p,t=now,plant=plant,seen=setmetatable({},{__mode="k"}),total=0}
         table.insert(bursts,b)
         return b
     end
@@ -1712,10 +1764,13 @@ do
     end
     local function add(x)
         local k=classify(x)
-        if k then items[x]=k; born[x]=os.clock() end
+        if k=="effect" then effects[x]=true
+        elseif k then items[x]=k; born[x]=os.clock() end
     end
     local function remove(x)
-        owner[x]=nil;items[x]=nil; blocked[x]=nil; visited[x]=nil; born[x]=nil; nearAt[x]=nil
+        if x==tokenObject and ((contact and contact.x==x) or (checks[x] and os.clock()-checks[x].at<0.8)) then clearTurn() end
+        forget(x)
+        meta[x]=nil;effects[x]=nil;owner[x]=nil;items[x]=nil; blocked[x]=nil; visited[x]=nil; born[x]=nil; nearAt[x]=nil
     end
     local connections={}
     local function watch(root)
@@ -1751,7 +1806,7 @@ do
     for _,x in ipairs(workspace:GetChildren()) do if x:IsA("BasePart") then add(x) end end
     gui.Destroying:Connect(function()
         for _,c in ipairs(connections) do c:Disconnect() end
-        table.clear(items)
+        table.clear(items);table.clear(effects);table.clear(meta);table.clear(checks);table.clear(blocked);table.clear(born);table.clear(plants);table.clear(bursts)
     end)
     local function learn()
         local cam=workspace.CurrentCamera
@@ -1800,12 +1855,14 @@ do
             end
         end
         if opt.red then
-            for x,k in pairs(items) do
-                if k~="effect" or not x.Parent or x.Transparency>=0.99 then continue end
+            for x in pairs(effects) do
+                if not x.Parent then effects[x]=nil; continue end
+                if x.Transparency>=0.99 or math.abs(x.Position.Y-pos.Y)>=9 then continue end
                 local c,s=x.Color,x.Size
                 local width=math.max(s.X,s.Z)
+                if width<3 or c.R<=0.55 or c.G>=c.R*0.56 or c.B>=c.R*0.56 then continue end
                 local height=math.abs(x.CFrame.RightVector.Y)*s.X+math.abs(x.CFrame.UpVector.Y)*s.Y+math.abs(x.CFrame.LookVector.Y)*s.Z
-                if width>=3 and height<=3 and math.abs(x.Position.Y-pos.Y)<9 and c.R>0.55 and c.G<c.R*0.56 and c.B<c.R*0.56 then
+                if height<=3 then
                     danger(x.Position,width/2+2.5)
                 end
             end
@@ -1817,6 +1874,7 @@ do
         return v
     end
     local function clear(a,b)
+        if #hazards==0 then return true end
         local v=flat(b-a)
         local d=math.max(v:Dot(v),0.001)
         for _,h in ipairs(hazards) do
@@ -1840,8 +1898,9 @@ do
         return nav.escape(h,r,f)
     end
     function nav.reset()
+        contact=nil
         current=nil; lastGoal=nil; nextSp=0; nextScan=0
-        active=nil;interlude=nil;previous=nil;patrol=nil;tokenGoal=nil;tokenObject=nil;table.clear(blocked)
+        active=nil;interlude=nil;previous=nil;patrol=nil;tokenGoal=nil;tokenObject=nil;table.clear(blocked);table.clear(checks)
     end
     function nav.escape(h,root,f)
         local now,pos=os.clock(),root.Position
@@ -1867,15 +1926,43 @@ do
     local function tokenInfo(x)
         local d=x:FindFirstChild("FrontDecal") or x:FindFirstChild("BackDecal")
         if (d and d.Transparency>=0.95) or (not d and x.Transparency>=0.95) then return end
-        local tex=d and catalog.texture(d.Texture) or ""
-        local id=tex:match("%d+")
-        if id and not catalog.byId[tex] then catalog.observe(x) end
-        local name=tokenNameMap[tex] or "Token"
-        if opt.petal and ((id and opt.petalIds and opt.petalIds[id]) or name:lower():find("petal") or tostring(x:GetAttribute("TokenType") or ""):lower():find("petal")) then return "petal","Petal" end
-        return tokenPriorityMap[tex] and "priority" or "token",name
+        local raw=d and d.Texture or ""
+        local m=meta[x]
+        if not m or m.raw~=raw then
+            local tex=catalog.texture(raw) or ""
+            local id=tex:match("%d+")
+            if id and not catalog.byId[tex] then catalog.observe(x) end
+            local name=tokenNameMap[tex] or "Token"
+            if m then forget(x);blocked[x]=nil;owner[x]=nil end
+            m={raw=raw,tex=tex,id=id,name=name,petal=name:lower():find("petal") or tostring(x:GetAttribute("TokenType") or ""):lower():find("petal")}
+            meta[x]=m
+        end
+        if opt.petal and (m.petal or (m.id and opt.petalIds and opt.petalIds[m.id])) then return "petal","Petal" end
+        return tokenPriorityMap[m.tex] and "priority" or "token",m.name
     end
     local rank={precise=0,bubble=1,priority=2,token=3}
     local labels={precise="Precise",petal="Petal",bubble="Bubble"}
+    -- A crossed position is only an attempt. Recheck the same instance while moving.
+    local function checkTouch(x,p,pos,now)
+        local record=checks[x]
+        if record and (dist(record.origin,p)>4 or now-record.at>3) then
+            checks[x]=nil
+            record=nil
+        end
+        if record and dist(pos,p)>2.5 then record.outside=true end
+        if record and now-record.at<0.24 then return "waiting" end
+        if record and record.n>=3 then
+            blocked[x]=now+2
+            forget(x)
+            if tokenObject==x then tokenObject=nil;tokenGoal=nil end
+            return "cooldown"
+        end
+        if record and not record.outside then
+            -- Continue through the center before turning back.
+            return "exit"
+        end
+        return record and "retry" or "new"
+    end
     local function travel(h,pos,goal,f,now)
         local delta=flat(goal-pos)
         local d=delta.Magnitude
@@ -1885,15 +1972,19 @@ do
         end
         go(h,goal,now)
     end
-    local function roam(h,pos,f,now)
-        if not patrol or dist(pos,patrol)<5 or not inside(patrol,f) or not clear(pos,patrol) then
+    local function roam(h,pos,f,now,short)
+        if short and lastGoal and dist(pos,lastGoal)>2 and inside(lastGoal,f) and clear(pos,lastGoal) then
+            go(h,lastGoal,now)
+            return
+        end
+        if not patrol or dist(pos,patrol)<(short and 1.5 or 5) or not inside(patrol,f) or not clear(pos,patrol) then
             patrol=nil
             local bestScore=-math.huge
             local direction=lastGoal and flat(lastGoal-pos) or Vector3.new(1,0,0)
             for i=0,11 do
                 local a=i*math.pi/6
                 local dir=Vector3.new(math.cos(a),0,math.sin(a))
-                for _,length in ipairs({15,7}) do
+                for _,length in ipairs(short and {6,4} or {15,7}) do
                     local p=pos+dir*length
                     if not inside(p,f) or not inside(p+dir*3,f) or not clear(pos,p) then continue end
                     local score=length+6*dir:Dot(direction)/math.max(1,direction.Magnitude)-dist(p,f.pos)*0.15
@@ -1907,21 +1998,50 @@ do
     function nav.step(h,root,f,field)
         local now,pos=os.clock(),root.Position
         if opt.petal then observeBlooms(now) else active=nil; interlude=nil end
-        if nav.escape(h,root,f) then previous=nil;patrol=nil;return end
+        if nav.escape(h,root,f) then contact=nil;previous=nil;patrol=nil;return end
+        local dt=math.max(0,now-lastTick)
+        lastTick=now
         local prev=previous or pos
         previous=pos
         local segment=flat(pos-prev)
         local len2=segment:Dot(segment)
+        -- Limit interpolation to plausible walking distances and reject teleports.
+        local maxStep=math.clamp((h.WalkSpeed or 65)*dt+2,10,24)
         local function passed(p,r)
             if math.abs(pos.Y-p.Y)>5 then return false end
-            if len2<0.01 or len2>100 then return dist(pos,p)<=r end
-            local t=math.clamp(flat(p-prev):Dot(segment)/len2,0,1)
-            return dist(prev+segment*t,p)<=r
+            local dx,dz=p.X-prev.X,p.Z-prev.Z
+            if len2<0.01 or len2>maxStep*maxStep or dt>0.45 then return dist(pos,p)<=r end
+            local t=math.clamp((dx*segment.X+dz*segment.Z)/len2,0,1)
+            dx-=segment.X*t; dz-=segment.Z*t
+            return dx*dx+dz*dz<=r*r
         end
         if count>0 and now-round>5 then table.clear(visited);count=0 end
-        if interlude and tokenGoal and passed(tokenGoal,2.4) then
-            interlude=nil; tokenGoal=nil; tokenObject=nil
+        if interlude and tokenObject and tokenGoal then
+            local x=tokenObject
+            if not items[x] or not x.Parent or not tokenInfo(x) then
+                if (contact and contact.x==x) or checks[x] or passed(tokenGoal,2.4) then clearTurn()
+                else tokenGoal=nil;tokenObject=nil end
+            end
         end
+        -- Only consecutive samples at the token count toward dwell time.
+        if contact then
+            local x=contact.x
+            local visible=items[x]=="token" and x.Parent and tokenInfo(x)
+            if not visible or not contact or not inside(x.Position,f) or not clear(pos,x.Position)
+                or dist(pos,x.Position)>1.25 or math.abs(pos.Y-x.Position.Y)>4.5 then
+                contact=nil
+            elseif now-contact.start < contact.duration then
+                previous=pos
+                return
+            else
+                checks[x]={origin=x.Position,at=now,n=contact.n,outside=false}
+                contact=nil;current=nil;lastGoal=nil
+            end
+        end
+        local waiting,locked=false,false
+        local heading=segment
+        if len2<0.01 or len2>100 then heading=lastGoal and flat(lastGoal-pos) or Vector3.new(0,0,0) end
+        local headingLength=math.max(heading.Magnitude,0.001)
         local misc,token,petal,other
         local pending,bubbles,available=0,0,0
         local function better(old,x,p,label,k,cost,b)
@@ -1929,14 +2049,14 @@ do
             return {x=x,p=p,label=label,k=k,cost=cost,b=b}
         end
         for x,k in pairs(items) do
-            if k=="effect" or not x.Parent then continue end
+            if not x.Parent then remove(x);continue end
             local p=x.Position
             if not inside(p,f) then continue end
             local d=dist(pos,p)
             local label=labels[k]
             if k=="token" then
                 k,label=tokenInfo(x)
-                if not k then continue end
+                if not k then forget(x);continue end
             elseif not opt[k] or (x.Transparency>=0.99 and not x:FindFirstChildOfClass("Decal") and not x:FindFirstChildOfClass("SurfaceGui")) then
                 continue
             end
@@ -1950,9 +2070,20 @@ do
                 end
             end
             if math.abs(pos.Y-p.Y)>10 or (blocked[x] or 0)>now then continue end
-            if k=="petal" then
+            local retry=false
+            if items[x]=="token" then
+                if math.abs(pos.Y-p.Y)>5 or (k=="petal" and p.Y-pos.Y>3) then continue end
+                local status=checkTouch(x,p,pos,now)
+                if status=="cooldown" then continue end
+                if x==tokenObject then locked=true end
+                if status=="waiting" or status=="exit" then
+                    waiting=true
+                    continue
+                end
+                retry=status=="retry"
+            elseif k=="petal" then
                 if p.Y-pos.Y>3 then continue end
-                if passed(p,1.65) then
+                if items[x]~="token" and passed(p,1.65) then
                     -- Keep this petal in the batch until it disappears. Retry if still visible.
                     blocked[x]=now+0.38
                     continue
@@ -1965,8 +2096,6 @@ do
                     if k=="precise" then
                         if count==3 then count=0 end
                         visited[x]=true; count+=1;round=now
-                    elseif interlude and (k=="priority" or k=="token") and d<=2.2 then
-                        interlude=nil;tokenGoal=nil;tokenObject=nil
                     end
                     blocked[x]=now+0.65
                     continue
@@ -1977,6 +2106,14 @@ do
             end
             if not clear(pos,p) then continue end
             local cost=d-(x==current and 4 or 0)
+            if k=="token" or k=="priority" then
+                -- Prefer continuing straight over turning back for a slightly nearer token.
+                local alignment=(heading.X*(p.X-pos.X)+heading.Z*(p.Z-pos.Z))/(headingLength*math.max(d,0.01))
+                cost+=3*(1-math.clamp(alignment,-1,1))
+                if x==current then cost-=math.max(0,7-d) end
+                if retry then cost-=18 end
+                if x==current and d<5 then cost-=600 end
+            end
             if k=="petal" then
                 available+=1
                 if active and b==active then petal=better(petal,x,p,label,k,cost,b)
@@ -1987,13 +2124,14 @@ do
                 token=better(token,x,p,label,k,rank[k]*250+cost-(tokenObject==x and 1000 or 0))
             end
         end
+        if active and now-active.t>12 and not petal then active=nil end
         if active then
             if pending>0 then active.empty=nil else active.empty=active.empty or now end
             if active.empty and (active.total>=3 or now-active.empty>=0.48) then
                 active=nil;interlude=now;tokenGoal=nil;tokenObject=nil
             end
         end
-        if interlude and not token and now-interlude>1.2 then interlude=nil;tokenGoal=nil;tokenObject=nil end
+        if interlude and not token and not locked and now-interlude>1.2 then clearTurn() end
         local pick
         if active then
             pick=petal
@@ -2003,10 +2141,14 @@ do
         elseif misc then pick=misc
         elseif token then
             pick=token
-            if interlude then tokenGoal=token.p; tokenObject=token.x end
+            if interlude and (not locked or tokenObject==token.x) then tokenGoal=token.p; tokenObject=token.x end
         end
-        ui.live.Text=string.format("Petal %d   •   Ô %d/3   •   Bubble %d",active and pending or available,count,bubbles)
-        if autoSp and now>=nextSp and not active and not misc and not interlude and clear(pos,f.pos) then
+        if now>=nextUI or count>0 then
+            local line=string.format("Petal %d   •   Ô %d/3   •   Bubble %d",active and pending or available,count,bubbles)
+            if ui.live.Text~=line then ui.live.Text=line end
+            nextUI=now+0.18
+        end
+        if autoSp and not waiting and now>=nextSp and not active and not misc and not interlude and clear(pos,f.pos) then
             nextSp=now+2
             local before=os.clock()
             placeSprinkler(h,root,f,field)
@@ -2015,16 +2157,156 @@ do
         if not pick then
             current=nil
             targetLabel.Text=active and "Đang theo dõi Petal cùng cây" or "Di chuyển trong ruộng"
-            roam(h,pos,f,now)
+            if waiting then targetLabel.Text="Kiểm tra token vừa chạm" end
+            roam(h,pos,f,now,waiting)
             return
         end
         patrol=nil
         local d=dist(pos,pick.p)
         if current~=pick.x or d<best-0.6 then current=pick.x;best=d;progress=now end
-        targetLabel.Text=field.."  ·  "..pick.label.."  ·  "..math.floor(d).." stud"
-        travel(h,pos,pick.p,f,now)
+        if current~=state.lastPick or now>=(state.pickUI or 0) then
+            state.lastPick=current;state.pickUI=now+0.12
+            targetLabel.Text=field.."  ·  "..pick.label.."  ·  "..math.floor(d).." stud"
+        if checks[pick.x] then targetLabel.Text="Nhặt lại  ·  "..pick.label.."  ·  lần "..checks[pick.x].n end
+        end
+        if items[pick.x]=="token" then
+            if d<=1.15 and math.abs(pos.Y-pick.p.Y)<=4.5 then
+                local record=checks[pick.x]
+                local n=record and record.n+1 or 1
+                local dwell=math.min(0.6,(opt.hold or 0.18)+0.06*(n-1))
+                contact={x=pick.x,start=now,duration=dwell,n=n}
+                lastGoal=nil
+                h:MoveTo(pos)
+                targetLabel.Text=string.format("Giữ token  ·  %s  ·  %.2f s",pick.label,dwell)
+            else
+                go(h,pick.p,now)
+            end
+        else
+            travel(h,pos,pick.p,f,now)
+        end
     end
 end
+
+setupNavigation()
+-- Travel only. Field collection keeps its own movement controller.
+local function setupAirRoutes()
+    local nextTrip={}
+    local function horizontal(v) return Vector3.new(v.X,0,v.Z) end
+    local function selectRoute(p,dest,name)
+        local rise=dest.Y-p.Y
+        local range=horizontal(dest-p).Magnitude
+        if range<45 or range>1100 then return nil end
+        if rise<=-32 then return "Glide" end
+        if name=="Hive" or rise<24 then return nil end
+        local toys=workspace:FindFirstChild("Toys")
+        if not toys then return nil end
+        local best,platform,score=nil,nil,math.huge
+        for _,color in ipairs({"Red Cannon","Blue Cannon","Yellow Cannon"}) do
+            local toy=toys:FindFirstChild(color)
+            local pad=toy and toy:FindFirstChild("Platform")
+            if not pad or not pad:IsA("BasePart") then continue end
+            local walk=horizontal(pad.Position-p).Magnitude
+            local climb=pad.Position.Y-p.Y
+            if climb>22 or climb< -32 or walk>330 then continue end
+            local across=horizontal(dest-pad.Position).Magnitude
+            local cost=walk+math.abs(climb)*2+across*0.18
+            if name=="Mountain Top Field" and color=="Red Cannon" then cost-=80 end
+            if cost<score and (walk<range or rise>70) then
+                best,platform,score=color,pad,cost
+            end
+        end
+        return best,platform
+    end
+    local function approach(h,r,pad,stop)
+        local pos=pad.Position
+        local points={}
+        local ok,path=pcall(function()
+            local path=game:GetService("PathfindingService"):CreatePath({AgentRadius=2,AgentHeight=5,AgentCanJump=true,WaypointSpacing=12})
+            path:ComputeAsync(r.Position,pos)
+            return path
+        end)
+        if ok and path.Status==Enum.PathStatus.Success then points=path:GetWaypoints() end
+        local deadline=os.clock()+math.clamp((pos-r.Position).Magnitude/25+4,5,18)
+        for i=2,#points+1 do
+            if stop() or not pad.Parent then return false end
+            local wp=points[i]
+            local target=wp and wp.Position or pos
+            if wp and wp.Action==Enum.PathWaypointAction.Jump then h.Jump=true end
+            h:MoveTo(target)
+            local start=os.clock()
+            while horizontal(target-r.Position).Magnitude>(wp and 5 or 3) or math.abs(target.Y-r.Position.Y)>7 do
+                if stop() or os.clock()>deadline or os.clock()-start>7 then return false end
+                if #points==0 and target.Y>r.Position.Y+2 and h.FloorMaterial~=Enum.Material.Air then h.Jump=true end
+                task.wait(0.04)
+            end
+        end
+        h:Move(Vector3.zero)
+        task.wait(0.15)
+        return not stop() and pad.Parent and horizontal(pos-r.Position).Magnitude<6 and math.abs(pos.Y-r.Position.Y)<7
+    end
+    local function fly(h,r,dest,name,cannon,stop)
+        local start=os.clock()
+        local origin=r.Position
+        local airborne,opened=false,false
+        local grounded
+        if cannon then pressE() else h:Move(horizontal(dest-origin).Unit,false);h.Jump=true end
+        while not stop() and os.clock()-start<32 do
+            local elapsed=os.clock()-start
+            local p,v=r.Position,r.AssemblyLinearVelocity
+            local delta=horizontal(dest-p)
+            local air=h.FloorMaterial==Enum.Material.Air
+            if air and (not cannon or p.Y-origin.Y>7 or v.Y>30) then airborne=true end
+            if not airborne and elapsed>(cannon and 2.4 or 0.9) then break end
+            if airborne and not air then
+                grounded=grounded or os.clock()
+                if os.clock()-grounded>0.12 then break end
+            else grounded=nil end
+            if airborne and air then
+                local height=p.Y-dest.Y
+                local speed=horizontal(v)
+                local falling=v.Y< -1
+                local time=(v.Y+math.sqrt(v.Y*v.Y+2*workspace.Gravity*math.max(0,height)))/workspace.Gravity
+                local miss=(delta-speed*time).Magnitude
+                local coast=cannon and height>0 and miss<27 and delta.Magnitude>12
+                if not opened and falling and height>6 and not coast and not UIS:GetFocusedTextBox() then
+                    opened=true
+                    VIM:SendKeyEvent(true,Enum.KeyCode.Space,false,game,0)
+                    task.wait(0.055)
+                    VIM:SendKeyEvent(false,Enum.KeyCode.Space,false,game,0)
+                    targetLabel.Text="Dù • "..name
+                end
+                if opened or not cannon then
+                    local aim=delta-speed*0.14
+                    h:Move(aim.Magnitude>2 and aim.Unit or Vector3.zero,false)
+                end
+            end
+            task.wait(0.03)
+        end
+        if h.Parent then h:Move(Vector3.zero,false) end
+        return airborne
+    end
+    function state.airTravel(h,r,dest,name,interrupt)
+        if not opt.air or os.clock()<(nextTrip[name] or 0) then return end
+        local function stop()
+            return not state.scriptEnabled or not opt.air or not state.autoFarm or not r.Parent
+                or h.Health<=0 or player.Character~=r.Parent or interrupt()
+        end
+        if stop() or UIS:GetFocusedTextBox() or h.FloorMaterial==Enum.Material.Air then return end
+        local mode,pad=selectRoute(r.Position,dest,name)
+        if not mode then return end
+        nextTrip[name]=os.clock()+25
+        local ok,launched=pcall(function()
+            targetLabel.Text=pad and ("Đến "..mode) or ("Bay về "..name)
+            if pad and not approach(h,r,pad,stop) then return false end
+            if stop() or UIS:GetFocusedTextBox() then return false end
+            return fly(h,r,dest,name,pad~=nil,stop)
+        end)
+        nextTrip[name]=os.clock()+15
+        if not ok then warn("Cannon / Glider",launched) end
+        if not stop() and (not ok or not launched) then targetLabel.Text="Chuyển sang đường bộ" end
+    end
+end
+setupAirRoutes()
 
 -- ================= AUTO FARM LOOP =================
 -- BUG FIX: capFull block chạy trong task.spawn riêng để không bị
@@ -2095,7 +2377,7 @@ end
 
 task.spawn(function()
     while state.scriptEnabled do
-        task.wait((state.autoFarm or opt.standalone) and 0.03 or 0.3)
+        task.wait(state.autoFarm and (returningToHive and 0.15 or 0.025) or (opt.standalone and (opt.red or opt.mobs) and 0.08 or 0.3))
         if not state.scriptEnabled then break end
         if not state.autoFarm then
             if opt.standalone and (opt.red or opt.mobs) and not returningToHive then
@@ -2162,7 +2444,9 @@ task.spawn(function()
 					end
 
 					-- ① Di chuyển về hive theo waypoint (dừng sớm nếu tắt farm, chết hoặc hết đầy phấn)
-					moveThroughPath(hum2, h2, buildHivePath(), dest, "🍯 Full → về hive", stopReturn)
+					state.airTravel(hum2,h2,dest,"Hive",stopReturn)
+                    if stopReturn() then return end
+                    moveThroughPath(hum2, h2, buildHivePath(), dest, "🍯 Full → về hive", stopReturn)
 					if stopReturn() then return end
 
 					-- ② Áp sát hive (< 8 studs), nhảy mỗi 0.8s nếu bị kẹt
@@ -2304,7 +2588,10 @@ task.spawn(function()
 
 			local destPos   = targetFieldData.pos
 			local interrupt = function() return not state.autoFarm or capFull or selectedFields[1]~=targetFieldName end
-			local path      = nil
+			state.airTravel(hum,hrp,destPos,targetFieldName,interrupt)
+            if interrupt() or not hrp.Parent or hum.Health<=0 then continue end
+            if isInField(hrp.Position,targetFieldData) then nav.reset();continue end
+            local path      = nil
 
 			-- Ưu tiên dùng field-to-field path nếu đang đứng trong field khác
 			local fromField = getAnyCurrentField(hrp)
@@ -2326,7 +2613,7 @@ task.spawn(function()
 end)
 
 toggleFarmBtn.MouseButton1Click:Connect(toggleFarm)
-UIS.InputBegan:Connect(function(i, gp)
+state.connect(UIS.InputBegan,function(i, gp)
 	if state.scriptEnabled and not gp and i.KeyCode == Enum.KeyCode.T then toggleFarm() end
 end)
 
@@ -2339,8 +2626,9 @@ local function saveSettings()
     for _,t in ipairs(ALL_TOKENS) do data.tokenPriority[t.id]=t.priority end
     local ok,err=pcall(function()
         local raw=HttpService:JSONEncode(data)
-        if readfile and isfile and isfile(SETTINGS_FILE) and readfile(SETTINGS_FILE)==raw then return end
+        if raw==state.savedRaw then return end
         writefile(SETTINGS_FILE,raw)
+        state.savedRaw=raw
     end)
     if not ok then warn(err) end
     return ok
@@ -2371,7 +2659,7 @@ local function applySettings(data)
             if type(id)=="string" and id:match("^%d+$") and v==true then opt.petalIds[id]=true end
         end
     end
-    for k,set in pairs(ui.set) do set(misc[k]==true) end
+    for k,set in pairs(ui.set) do set(misc[k]==true or (k=="air" and misc.air==nil)) end
     for k,commit in pairs(ui.boxes) do commit(misc[k]) end
     setUseSpToggle(data.autoSp==true)
     ui.dig(data.autoDig==true)
@@ -2413,8 +2701,18 @@ do
     end
     ui.boxes.delay(opt.delay)
     delay.FocusLost:Connect(function() ui.boxes.delay(delay.Text) end)
-    caption(settingTab,18,77,468,22,"Lưu ruộng, token, di chuyển, Auto Dig và các tùy chọn Misc.")
-    caption(settingTab,18,101,468,22,"Tự lưu mỗi 30 giây. Bật Auto Farm thủ công bằng phím T.")
+    caption(settingTab,18,76,400,22,"Cannon + Dù  •  Đi ruộng và về tổ")
+    local _,air=makeBoolBtn(settingTab,u(435,77),u(40,20),true,function(on) opt.air=on end)
+    ui.set.air=air
+    caption(settingTab,18,104,350,23,"Giữ khi chạm token (giây)    0.08 – 0.50")
+    local hold=makeBox(settingTab,u(372,101),u(106,28),"0.18")
+    ui.boxes.hold=function(value)
+        local n=tonumber((tostring(value or ""):gsub(",",".")))
+        opt.hold=math.clamp(n or opt.hold,0.08,0.50)
+        hold.Text=string.format("%.2f",opt.hold)
+    end
+    ui.boxes.hold(opt.hold)
+    hold.FocusLost:Connect(function() ui.boxes.hold(hold.Text) end)
     local save=makeBtn(settingTab,u(18,140),u(222,38),"Lưu cấu hình")
     save.BackgroundColor3=COL_ON
     local restore=makeBtn(settingTab,u(254,140),u(224,38),"Áp dụng bản đã lưu")
@@ -2544,8 +2842,10 @@ windyBeeTF:GetPropertyChangedSignal("Text"):Connect(function()
 	end
 end)
 
-player.CharacterAdded:Connect(function()
+state.connect(player.CharacterAdded,function()
 	task.wait(0.1)
+    if not state.scriptEnabled then return end
+    nav.reset()
 	local _, hum = getHumanoid()
 	if state.walkSpeed then hum.WalkSpeed = state.walkSpeed end
 	if state.jumpPower then hum.UseJumpPower = true; hum.JumpPower = state.jumpPower end
