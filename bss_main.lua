@@ -1758,9 +1758,11 @@ local function travel(h,r,dest,stop,radius,manual,ramp)
                 local best,progress,tries=math.huge,os.clock(),0
                 local side,sideUntil=0,0
                 local jumpPending=jump
+                local landingAt
+                local entry=q-r.Position
                 while true do
                     if cancelled() or blocked then return false end
-                    if near(dest,radius) then h:MoveTo(dest);return true end
+                    if near(dest,radius) and h.FloorMaterial~=Enum.Material.Air then return true end
                     local now=os.clock()
                     if state.avoidDuringMove and state.avoidDuringMove(h,r) then
                         dodgeAt=dodgeAt or now
@@ -1776,25 +1778,40 @@ local function travel(h,r,dest,stop,radius,manual,ramp)
                     local airborne=h.FloorMaterial==Enum.Material.Air
                     local limit=last and radius or math.clamp(h.WalkSpeed*0.05,1.6,4)
                     local passed=false
-                    if not last then
+                    do
                         local dx,dz=pos.X-prior.X,pos.Z-prior.Z
                         local t=math.clamp(((q.X-prior.X)*dx+(q.Z-prior.Z)*dz)/math.max(0.001,dx*dx+dz*dz),0,1)
                         local x,z=q.X-prior.X-t*dx,q.Z-prior.Z-t*dz
                         passed=x*x+z*z<=limit*limit and (math.abs(delta.Y)<=5.5 or (airborne and delta.Y<0))
                     end
-                    if passed or near(q,limit) then
+                    local beyond=entry.X*delta.X+entry.Z*delta.Z<=0
+                    if last and airborne and (landingAt or passed or d<=limit or (beyond and d<=limit+3)) then
+                        landingAt=landingAt or now
+                        if now-landingAt>2 then return false end
+                        h:Move(Vector3.zero,false)
+                        prior=pos
+                        RunService.PreSimulation:Wait()
+                        continue
+                    end
+                    if last and (landingAt or (passed and beyond)) then
+                        if math.abs(delta.Y)<=5.5 and d<=limit+(ramp and 1.5 or 2) then return true end
+                        landingAt=nil
+                    end
+                    if (not last and passed) or near(q,limit) then
                         if jumpPending and not airborne and not last then
                             h:MoveTo(points[i+1].Position)
                             jumpOnce(now)
                         end
                         break
                     end
-                    if d<best-0.45 then
+                    if airborne then
+                        side,sideUntil=0,0
+                    elseif d<best-0.45 then
                         best,progress,tries=d,now,0
                     elseif now-progress>1.45 then
                         return false
                     elseif (tries==0 and now-progress>0.32) or (tries==1 and now-progress>0.88) then
-                        side,sideUntil=turn*(tries==0 and 0.8 or 1.6),now+0.36
+                        side,sideUntil=(ramp or tries==0) and 0 or turn*0.6,now+0.25
                         turn=-turn
                         tries+=1
                         jumpPending=tries==1
@@ -1808,7 +1825,7 @@ local function travel(h,r,dest,stop,radius,manual,ramp)
                     end
                     local len=math.max(0.001,math.sqrt((x*x+z*z)*(1+side*side)))
                     local aim=Vector3.new((x-z*side)/len,0,(z+x*side)/len)
-                    h:MoveTo(ramp and side==0 and q or pos+aim*math.clamp(d,8,20))
+                    h:MoveTo((ramp or last or airborne) and side==0 and d>=0.5 and q or pos+aim*math.clamp(d,8,20))
                     if jumpPending and not airborne then
                         jumpOnce(now)
                         jumpPending=false
@@ -1827,7 +1844,7 @@ local function travel(h,r,dest,stop,radius,manual,ramp)
         return ok and result
     end
     if cancelled() then return false end
-    if near(dest,radius) then return true end
+    if near(dest,radius) and h.FloorMaterial~=Enum.Material.Air then return true end
     if not manual then
         for attempt=1,3 do
             if cancelled() then return false end
