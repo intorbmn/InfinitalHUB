@@ -3543,7 +3543,7 @@ local function setupQuests()
         end
     end
     local snapshot,turn,stamp,since={},nil,nil,0
-    local rendered
+    local rendered,resumeOpen
     local function refresh()
         if state.talking then return end
         local all=readQuests()
@@ -3591,11 +3591,12 @@ local function setupQuests()
             if returningToHive or capFull then note.Text="Đợi nộp phấn và Balloon" end
             since=os.clock();return
         end
+        if resumeOpen and resumeOpen(all) then return end
         for name,q in pairs(all) do
             if chosen[name] and q.ready and q.npc and (blocked[q.npc] or 0)<=os.clock() then
                 if not turn then trip+=1;nav.stopPatrol() end
                 turn=q;state.questField=nil;stamp=nil
-                note.Text="Trả quest • "..q.npc
+                note.Text="Chờ tới NPC • "..q.npc
                 return
             end
         end
@@ -3746,8 +3747,12 @@ local function setupQuests()
         local d,p,line,m,o=inspectPage(direct,npc)
         if m and p then return d,p,line,m,o end
         if cachedDialog and cachedDialog.Parent then
-            local frame,btn,msg,ok,overlay=inspectPage(cachedDialog,npc)
-            if ok and btn then return frame,btn,msg,ok,overlay end
+            local node=cachedDialog
+            while node and node:IsA("GuiObject") and node.Visible do
+                local frame,btn,msg,ok,overlay=inspectPage(node,npc)
+                if ok and btn then return frame,btn,msg,ok,overlay end
+                node=node.Parent
+            end
         end
         if not pg or not pg.GetDescendants or os.clock()<scanAt then return d,p,line,m,o end
         scanAt=os.clock()+1.2
@@ -3770,6 +3775,7 @@ local function setupQuests()
                 end
                 node=node.Parent
             end
+            cachedDialog=v.Parent
             d=d or v.Parent
         end
         return d,p,line,m,o
@@ -3800,21 +3806,27 @@ local function setupQuests()
         return true
     end
     local function talk(q,h,r)
+        local opened,_,_,matched=npcPage(screen(),q.npc)
+        local resume=opened and matched
         local folder=workspace:FindFirstChild("NPCs")
         local npc=folder and folder:FindFirstChild(q.npc)
         local pad=npc and npc:FindFirstChild("Platform")
-        if not pad or not pad:IsA("BasePart") then note.Text="Thiếu bệ • "..q.npc;return end
+        if pad and not pad:IsA("BasePart") then pad=nil end
+        if not resume and not pad then note.Text="Thiếu bệ • "..q.npc;return end
         local deadline=os.clock()+120
         local function stop()
-            return not active(q) or not pad.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
+            return not active(q) or (not resume and not pad.Parent) or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
         end
         local function status(msg)
             note.Text=msg
             targetLabel.Text=msg
         end
         status("Đến bệ • "..q.npc)
-        if npcPage(screen(),q.npc) then
-            -- Resume the open conversation before routing.
+        if resume then
+            status("Tiếp tục thoại • "..q.npc)
+        elseif opened then
+            note.Text="Chờ đúng NPC"
+            return
         elseif q.npc=="Polar Bear" then
             if not polar(h,r,pad,stop) then return end
         elseif routes[q.npc] then
@@ -3824,7 +3836,7 @@ local function setupQuests()
             end
         elseif not moveThroughPath(h,r,{},pad.Position,"Trả quest • "..q.npc,stop) then return end
         if stop() then return end
-        status("Kiểm tra E • "..q.npc)
+        if not resume then status("Kiểm tra E • "..q.npc) end
         deadline=os.clock()+40
         local renew=recurring(q)
         local before={}
@@ -3875,7 +3887,7 @@ local function setupQuests()
                     end
                     retryAt=os.clock()+1.5
                 end
-            elseif (r.Position-pad.Position).Magnitude>=8 then
+            elseif not pad or not pad.Parent or (r.Position-pad.Position).Magnitude>=8 then
                 return
             elseif os.clock()>again then
                 lastPage=nil
@@ -3916,6 +3928,7 @@ local function setupQuests()
     end
     local failures={}
     function state.turnQuest(h,r)
+        if state.talking then return true end
         local q=turn
         local retry=state.retryQuest
         if retry then
@@ -3965,6 +3978,26 @@ local function setupQuests()
         if not ok then warn("BeeField quest NPC",err) end
         return true
     end
+    resumeOpen=function(all)
+        if state.talking then return true end
+        local root=screen()
+        for name,q in pairs(all) do
+            if not chosen[name] or not q.ready or not q.npc then continue end
+            local dialog,_,_,matched=npcPage(root,q.npc)
+            if not dialog or not matched then continue end
+            local char=player.Character
+            local h=char and char:FindFirstChildOfClass("Humanoid")
+            local r=char and char:FindFirstChild("HumanoidRootPart")
+            if not h or not r or h.Health<=0 then return false end
+            trip+=1
+            nav.stopPatrol()
+            turn=q
+            state.retryQuest=nil
+            state.questField=nil
+            return state.turnQuest(h,r)
+        end
+        return false
+    end
     local _,set=makeBoolBtn(panel,u(184,5),u(40,19),false,function(on)
         state.autoQuest=on
         if on and not state.autoFarm then toggleFarm() end
@@ -4012,6 +4045,7 @@ task.spawn(function()
 		local hrp = char:FindFirstChild("HumanoidRootPart")
 		local hum = char:FindFirstChild("Humanoid")
 		if not hrp or not hum or hum.Health <= 0 then continue end
+		if state.talking then continue end
 		if not hiveChecked then
 			hiveChecked = true
 			claimHive(hum, hrp)
