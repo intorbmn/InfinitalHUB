@@ -1718,7 +1718,15 @@ local function travel(h,r,dest,stop,radius,manual)
         local function run()
             local dodgeAt
             local prior=r.Position
-            local lastJump=-math.huge
+            local function jumpOnce(now)
+                local prev=state.jumpOrigin
+                local p=r.Position
+                if prev and state.jumpBody==h then
+                    if now-state.jumpTime<0.65 or (prev.X-p.X)^2+(prev.Z-p.Z)^2<9 then return end
+                end
+                state.jumpOrigin,state.jumpTime,state.jumpBody=p,now,h
+                h.Jump=true
+            end
             for i,wp in ipairs(points) do
                 index=i
                 local q=wp.Position
@@ -1752,9 +1760,9 @@ local function travel(h,r,dest,stop,radius,manual)
                         passed=x*x+z*z<=limit*limit and (math.abs(delta.Y)<=5.5 or (airborne and delta.Y<0))
                     end
                     if passed or near(q,limit) then
-                        if jumpPending and not airborne and now-lastJump>0.2 then
-                            h.Jump=true
-                            lastJump=now
+                        if jumpPending and not airborne and not last then
+                            h:MoveTo(points[i+1].Position)
+                            jumpOnce(now)
                         end
                         break
                     end
@@ -1763,12 +1771,10 @@ local function travel(h,r,dest,stop,radius,manual)
                     elseif now-progress>1.45 then
                         return false
                     elseif (tries==0 and now-progress>0.32) or (tries==1 and now-progress>0.88) then
-                        if tries==1 then
-                            side,sideUntil=turn*0.7,now+math.clamp(10/math.max(1,h.WalkSpeed),0.14,0.32)
-                            turn=-turn
-                        end
+                        side,sideUntil=turn*(tries==0 and 0.8 or 1.6),now+0.36
+                        turn=-turn
                         tries+=1
-                        jumpPending=true
+                        jumpPending=tries==1
                     end
                     if now>=sideUntil then side=0 end
                     local x,z=delta.X,delta.Z
@@ -1778,10 +1784,11 @@ local function travel(h,r,dest,stop,radius,manual)
                         if x*x+z*z<0.25 then x,z=r.CFrame.LookVector.X,r.CFrame.LookVector.Z end
                     end
                     local len=math.max(0.001,math.sqrt((x*x+z*z)*(1+side*side)))
-                    h:Move(Vector3.new((x-z*side)/len,0,(z+x*side)/len),false)
-                    if jumpPending and not airborne and now-lastJump>0.2 then
-                        h.Jump=true
-                        lastJump,jumpPending=now,false
+                    local aim=Vector3.new((x-z*side)/len,0,(z+x*side)/len)
+                    h:MoveTo(pos+aim*math.clamp(d,8,20))
+                    if jumpPending and not airborne then
+                        jumpOnce(now)
+                        jumpPending=false
                     end
                     prior=pos
                     RunService.PreSimulation:Wait()
@@ -2764,9 +2771,10 @@ do
     end
     local function read(obj,method,key)
         if not obj or type(obj[method])~="function" then return end
-        local ok,v=pcall(obj[method],key)
+        local ok,v
+        if key==nil then ok,v=pcall(obj[method]) else ok,v=pcall(obj[method],key) end
         if ok and type(v)=="table" then return v end
-        ok,v=pcall(obj[method],obj,key)
+        if key==nil then ok,v=pcall(obj[method],obj) else ok,v=pcall(obj[method],obj,key) end
         if ok and type(v)=="table" then return v end
     end
     local function serverNow()
@@ -2785,23 +2793,45 @@ do
             tilesAt=now
             tiles=module("BuffTileModule")
         end
-        local stats=read(cache,"Get") or {}
+        local stats=read(cache,"Get") or (cache and cache.ToyTimes and cache) or {}
         local times=stats.ToyTimes
         if type(times)~="table" then times=read(cache,"Get","ToyTimes") end
         if type(times)=="table" and times.ToyTimes then times=times.ToyTimes end
         if type(times)=="table" and not times.CoreStats and not times.Eggs then records=times else records=nil end
         return stats
     end
+    local function buttonState(e)
+        local screen=pg:FindFirstChild("ScreenGui")
+        local button=screen and screen:FindFirstChild("ActivateButton")
+        local box=button and button:FindFirstChild("TextBox")
+        if not box or not button.Visible then return end
+        local text=box.Text:lower():gsub("<[^>]+>","")
+        local name=e.name:lower()
+        if not text:find(name,1,true) or text:find("ticket") or text:find("cost") or text:find("buy") then return end
+        if name=="field booster" and (text:find("blue") or text:find("red")) then return end
+        local h,m,s=text:match("(%d+):(%d%d):(%d%d)")
+        if not h then m,s=text:match("(%d+):(%d%d)") end
+        if m and tonumber(s)<60 then return (tonumber(h) or 0)*3600+tonumber(m)*60+tonumber(s) end
+        local hours,mins,secs=text:match("(%d+)%s*h"),text:match("(%d+)%s*m"),text:match("(%d+)%s*s")
+        if hours or mins or secs then return (tonumber(hours) or 0)*3600+(tonumber(mins) or 0)*60+(tonumber(secs) or 0) end
+        if text:find("%d") or text:find("wait") or text:find("cooldown") or text:find("require") then return end
+        if text:find("use "..name,1,true) or text:find("use the "..name,1,true) then return 0 end
+    end
     local function remaining(entry,toy,now)
         if not toy or toy:FindFirstChild("CostType") or toy:FindFirstChild("CostAmount") then return end
         local cooldown=toy:FindFirstChild("Cooldown")
         local period=cooldown and tonumber(cooldown.Value)
         if not period or period<=0 then return end
+        local seen=buttonState(entry)
+        if seen and seen>0 and seen<=period+1 then entry.observedUntil=now+seen end
+        if entry.observedUntil and entry.observedUntil>now then return math.ceil(entry.observedUntil-now) end
         local stamp=records and records[entry.name]
         if stamp==nil then
             local folder=player:FindFirstChild("ToyTimes")
             local v=folder and folder:FindFirstChild(entry.name)
-            if v then stamp=v.Value elseif records then return 0 else return end
+            if v then stamp=v.Value elseif records then return 0
+            elseif entry.knownUntil and entry.knownUntil>now then return math.ceil(entry.knownUntil-now)
+            elseif seen==0 then return 0 else return end
         end
         if type(stamp)=="table" then stamp=stamp.LastUse or stamp.Time or stamp.LastUsed end
         stamp=tonumber(stamp)
@@ -2809,7 +2839,8 @@ do
         if stamp==0 then return 0 end
         if stamp>1e12 then stamp=stamp/1000 end
         if stamp<1000000000 or stamp>now+10 then return end
-        return math.max(0,math.ceil(period+stamp-now))
+        entry.knownUntil=period+stamp
+        return math.max(0,math.ceil(entry.knownUntil-now))
     end
     local function formatTime(n)
         if not n then return "Chưa rõ" end
@@ -2846,7 +2877,15 @@ do
     end
     local snapshot={}
     local function refresh()
-        local stats=refreshStats()
+        if not state.readingStats then
+            state.readingStats=true
+            task.spawn(function()
+                local ok,data=pcall(refreshStats)
+                if ok then state.machineStats=data else records=nil end
+                state.readingStats=false
+            end)
+        end
+        local stats=state.machineStats or {}
         local now=serverNow()
         local folder=workspace:FindFirstChild("Toys")
         local ready=false
@@ -2873,7 +2912,7 @@ do
         elseif state.boost then
             ui.stationInfo.Text="Buff • "..state.boost.name.."   "..formatTime(math.ceil(state.boost.expires-now))
         elseif state.note and os.clock()<state.noteUntil then ui.stationInfo.Text=state.note
-        elseif not ready then ui.stationInfo.Text="Chưa đọc được dữ liệu hồi máy của người chơi"
+        elseif not ready then ui.stationInfo.Text="Chưa có ToyTimes • Đứng gần máy để đọc đồng hồ"
         elseif not opt.autoBooster and not opt.autoDispenser then ui.stationInfo.Text="Mở config để chọn máy"
         else ui.stationInfo.Text="Tự chọn máy miễn phí gần nhất • Tạm dừng khi nộp phấn" end
     end
@@ -2954,15 +2993,7 @@ do
     end
     local function prompt(e)
         if UIS:GetFocusedTextBox() then return false end
-        local screen=pg:FindFirstChild("ScreenGui")
-        local button=screen and screen:FindFirstChild("ActivateButton")
-        local box=button and button:FindFirstChild("TextBox")
-        if not box or not button.Visible then return false end
-        local text=box.Text:lower():gsub("<[^>]+>","")
-        if text:find("ticket") or text:find("cost") or text:find("buy") or text:find("cooldown") or text:find("%d+:%d+") then return false end
-        local name=e.name:lower()
-        if name=="field booster" and (text:find("blue") or text:find("red")) then return false end
-        return text:find(name,1,true)~=nil or text:find(e.short:lower(),1,true)~=nil
+        return buttonState(e)==0
     end
     function state.visitStation(h,r)
         local e=nearest(r)
