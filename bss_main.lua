@@ -3296,6 +3296,9 @@ local function setupQuests()
         return result
     end
     local function screen() return pg:FindFirstChild("ScreenGui") end
+    local function recurring(q)
+        return q.npc~=nil and table.find(npcs,q.npc)~=nil and q.name:sub(1,#q.npc+1)==q.npc..":"
+    end
     local function readQuests()
         local root=screen()
         local menus=root and root:FindFirstChild("Menus")
@@ -3316,6 +3319,11 @@ local function setupQuests()
                 table.insert(headers,{y=bar.AbsolutePosition.Y,q=q})
             end
             for _,npc in ipairs(npcs) do if name:find(npc,1,true) then q.npc=npc end end
+            if not q.npc then
+                local giver=name:match("^(.-)'s ") or name:match("^(.-)’s ")
+                local folder=giver and workspace:FindFirstChild("NPCs")
+                if folder and folder:FindFirstChild(giver) then q.npc=giver end
+            end
             local stats=state.machineStats
             local active=stats and type(stats.Quests)=="table" and stats.Quests.Active
             if type(active)=="table" then
@@ -3505,8 +3513,11 @@ local function setupQuests()
     end
     local function inherit(all)
         for name,q in pairs(all) do
-            if q.npc and repeatNpc[q.npc] and not all[repeatNpc[q.npc]] and not q.ready then
-                chosen[repeatNpc[q.npc]]=nil;chosen[name]=true;repeatNpc[q.npc]=nil
+            local pending=q.npc and repeatNpc[q.npc]
+            if not pending or not recurring(q) or q.ready then continue end
+            if os.clock()>pending.expires then repeatNpc[q.npc]=nil;continue end
+            if not all[pending.old] and not pending.before[name] then
+                chosen[pending.old]=nil;chosen[name]=true;repeatNpc[q.npc]=nil
             end
         end
     end
@@ -3531,7 +3542,7 @@ local function setupQuests()
                 b.TextXAlignment=Enum.TextXAlignment.Left;createUICorner(b,5)
                 b.Activated:Connect(function()
                     chosen[name]=not chosen[name] or nil
-                    if not chosen[name] and snapshot[name] and snapshot[name].npc then repeatNpc[snapshot[name].npc]=nil end
+                    if not chosen[name] and snapshot[name] and recurring(snapshot[name]) then repeatNpc[snapshot[name].npc]=nil end
                     state.questField=nil;turn=nil;stamp=nil;table.clear(blocked)
                 end)
             end
@@ -3564,6 +3575,83 @@ local function setupQuests()
         note.Text=npc and ("Trả • "..npc.npc) or (field and ("Quest → "..field) or ("Dự phòng • "..fallback))
         if soon and not npc and not field then note.Text=string.format("%s %d:%02d · %s",soon.name,math.floor(soon.time/60),soon.time%60,field or fallback) end
     end
+    -- Root-height centerlines measured in BeeSwarmMap. The NPC pad is resolved live.
+    local v=Vector3.new
+    local routes={
+        ["Bucko Bee"]={
+            v(244,4,97.5),v(269,4,97.5),v(300,4,91),v(334,4,82),
+            v(349.8,5,82),v(349.8,14,104),v(349.8,24,135),
+            v(339,24,138),v(306,40,138),v(275,55,138),
+            v(264,58,138),v(264,58,106),v(287,58,105)
+        },
+        ["Riley Bee"]={
+            v(-280,20,214),v(-309,20,214),v(-343,20,214),
+            v(-367,20,225),v(-367,20,243),v(-367,46,252),v(-367,46,263),
+            v(-367,46,271),v(-339.6,46,271),v(-339.6,68,259),v(-339.6,68,249),
+            v(-339.6,68,231),v(-350,73,213)
+        }
+    }
+    local function nearestLeg(route,p)
+        local first,dist=1,math.huge
+        for i=2,#route do
+            local a=route[i-1]
+            local d=route[i]-a
+            local t=math.clamp((p-a):Dot(d)/d:Dot(d),0,1)
+            local off=p-(a+d*t)
+            local score=off.Magnitude+math.abs(off.Y)
+            if score<dist then dist=score;first=i end
+        end
+        return first,dist
+    end
+    local function ladder(h,r,goal,stop)
+        local untilTime=os.clock()+6
+        local nextJump=0
+        local lastHeight=-math.huge
+        while not stop() and os.clock()<untilTime do
+            local p=r.Position
+            if math.abs(p.X-goal.X)>6 then return false end
+            local grounded=h.FloorMaterial~=Enum.Material.Air
+            if p.Y>=goal.Y-1 and math.abs(p.Z-goal.Z)<4 then return true end
+            h:MoveTo(goal)
+            if grounded and p.Y<goal.Y-1 and os.clock()>nextJump and p.Y>lastHeight+1 then
+                lastHeight=p.Y;nextJump=os.clock()+0.5;h.Jump=true
+            end
+            RunService.PreSimulation:Wait()
+        end
+        return false
+    end
+    local function walkHQ(q,h,r,stop,out)
+        local route=routes[q.npc]
+        if not route then return true end
+        local first,offset=nearestLeg(route,r.Position)
+        if not out and (offset>13 or first==2 and (r.Position-route[1]).Magnitude<14) then
+            targetLabel.Text="Đến cửa • "..q.npc
+            if not travel(h,r,route[1],stop,3,false) then return false end
+            first=2
+        elseif out then
+            if offset>24 then return false end
+            if (r.Position-route[#route]).Magnitude<21 then first=#route else first-=1 end
+        end
+        local step=out and -1 or 1
+        for i=first,out and 1 or #route,step do
+            if stop() then return false end
+            targetLabel.Text=(out and "Ra HQ • " or "Vào HQ • ")..q.npc.." "..i.."/"..#route
+            local goal=route[i]
+            local ok=false
+            for attempt=1,2 do
+                if stop() then return false end
+                if not out and q.npc=="Riley Bee" and (i==6 or i==10) then
+                    ok=ladder(h,r,goal,stop)
+                else
+                    ok=travel(h,r,goal,stop,2.5,true,true)
+                end
+                if ok then break end
+                if not stop() then task.wait(0.15) end
+            end
+            if not ok then return false end
+        end
+        return true
+    end
     local function active(q)
         return state.scriptEnabled and state.autoFarm and state.autoQuest and chosen[q.name] and not capFull and not returningToHive
     end
@@ -3572,11 +3660,21 @@ local function setupQuests()
         local npc=folder and folder:FindFirstChild(q.npc)
         local pad=npc and npc:FindFirstChild("Platform")
         if not pad or not pad:IsA("BasePart") then return end
-        local deadline=os.clock()+55
+        local deadline=os.clock()+120
         local function stop()
             return not active(q) or not pad.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
         end
-        if not moveThroughPath(h,r,{},pad.Position,"Trả quest • "..q.npc,stop) or stop() then return end
+        if routes[q.npc] then
+            if (r.Position-pad.Position).Magnitude>=7 then
+                if not walkHQ(q,h,r,stop,false) or stop() then return end
+                if not travel(h,r,pad.Position,stop,3,true,true) then return end
+            end
+        elseif not moveThroughPath(h,r,{},pad.Position,"Trả quest • "..q.npc,stop) then return end
+        if stop() then return end
+        deadline=os.clock()+40
+        local renew=recurring(q)
+        local before={}
+        for name in pairs(readQuests()) do before[name]=true end
         local presses,again=0,0
         while not stop() and (r.Position-pad.Position).Magnitude<8 do
             task.wait(0.35)
@@ -3597,8 +3695,12 @@ local function setupQuests()
                 again=os.clock()+1
             elseif os.clock()>again then
                 local all=readQuests()
-                for name,nextQ in pairs(all) do
-                    if name~=q.name and nextQ.npc==q.npc and not nextQ.ready then return end
+                if presses>0 then
+                    if not renew then return end
+                    for name,nextQ in pairs(all) do
+                        if not before[name] and nextQ.npc==q.npc and recurring(nextQ) then return end
+                    end
+                    if all[q.name] then continue end
                 end
                 if not box or not button.Visible or not box.Text:find(q.npc,1,true) then continue end
                 local text=box.Text:lower()
@@ -3606,7 +3708,7 @@ local function setupQuests()
                 if presses>=2 then return end
                 if presses==0 then
                     if not all[q.name] or not all[q.name].ready then return end
-                    repeatNpc[q.npc]=q.name
+                    if renew then repeatNpc[q.npc]={old=q.name,before=before,expires=os.clock()+120} end
                 end
                 pressE();presses+=1;again=os.clock()+2
             end
@@ -3617,6 +3719,14 @@ local function setupQuests()
         if not q or not active(q) then return false end
         turn=nil;state.talking=true
         local ok,err=pcall(talk,q,h,r)
+        if routes[q.npc] and active(q) and player.Character==r.Parent and h.Health>0 then
+            local deadline=os.clock()+45
+            local function stopExit()
+                return not active(q) or not r.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
+            end
+            local exited,done=pcall(walkHQ,q,h,r,stopExit,true)
+            if not exited or not done then note.Text="Chưa ra được HQ • "..q.npc end
+        end
         state.talking=false;blocked[q.npc]=os.clock()+60
         if not ok then warn("BeeField quest NPC",err) end
         return true
