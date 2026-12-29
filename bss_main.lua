@@ -833,11 +833,12 @@ do
 	ui.live=caption(miscTab,16,229,470,17,"Chờ Auto Farm",true)
     local palette={
         {"Trắng",242,242,242},{"Đỏ",240,57,64},{"Cam",255,145,36},{"Vàng",250,221,47},{"Lục",81,204,87},
-        {"Ngọc",45,217,203},{"Lam",60,129,252},{"Tím",151,82,229},{"Hồng",255,105,195},{"Xám",105,105,105}
+        {"Ngọc",45,217,203},{"Lam",60,129,252},{"Tím",151,82,229},{"Hồng",255,105,195},{"Xám",105,105,105},{"Đen",16,16,18}
     }
     function ui.petalColor(c)
         local hue,sat,val=c:ToHSV()
         local deg=hue*360
+        if val<=0.22 then return 11 end
         if sat<0.16 then return val>=0.72 and 1 or 10 end
         if deg<15 or deg>=345 then return 2 end
         if deg<43 then return 3 end
@@ -852,6 +853,7 @@ do
     panel.Size=UDim2.fromScale(1,1)
     panel.BackgroundColor3=Color3.fromRGB(35,35,35)
     panel.BorderSizePixel=0
+    panel.Active=true
     panel.ZIndex=30
     panel.Visible=false
     local modes={"Tất cả","Ưu tiên","Chỉ màu đã chọn"}
@@ -862,6 +864,30 @@ do
     local summary=caption(panel,16,219,468,32,"",true)
     summary.TextWrapped=true
     mode.ZIndex=31;close.ZIndex=31;hint.ZIndex=31;summary.ZIndex=31
+    local dismiss=makeBtn(panel,u(0,46),UDim2.new(1,0,1,-46),"")
+    dismiss.BackgroundTransparency=1
+    dismiss.AutoButtonColor=false
+    dismiss.ZIndex=32
+    dismiss.Visible=false
+    local menu=Instance.new("Frame",panel)
+    menu.Position=u(16,47)
+    menu.Size=u(320,110)
+    menu.BackgroundColor3=Color3.fromRGB(23,23,23)
+    menu.BorderSizePixel=0
+    menu.ZIndex=33
+    menu.Visible=false
+    createUICorner(menu,6)
+    local rows={}
+    local function setMenu(open)
+        menu.Visible=open
+        dismiss.Visible=open
+        mode.Text="Chế độ: "..modes[opt.petalMode]..(open and "  ▲" or "  ▼")
+        for i,row in ipairs(rows) do
+            local selected=i==opt.petalMode
+            row.Text=(selected and "   ✓   " or "         ")..modes[i]
+            row.BackgroundColor3=selected and COL_ON or COL_OFF
+        end
+    end
     local function refresh()
         local chosen={}
         for i,b in ipairs(buttons) do
@@ -870,8 +896,7 @@ do
             b.BorderSizePixel=on and 3 or 0
             if on then table.insert(chosen,palette[i][1]) end
         end
-        local label=modes[opt.petalMode]
-        mode.Text="Chế độ: "..label.."  ›"
+        setMenu(false)
         hint.Text=opt.petalMode==1 and "Nhặt mọi màu. Bấm Chế độ để đổi cách lọc."
             or opt.petalMode==2 and "Nhặt màu đã chọn trước, sau đó nhặt các màu còn lại."
             or "Chỉ nhặt màu đã chọn. Không chọn màu nào sẽ bỏ qua Petal."
@@ -889,7 +914,8 @@ do
         refresh()
     end
     for i,c in ipairs(palette) do
-        local b=makeBtn(panel,u(18+94*((i-1)%5),60+61*math.floor((i-1)/5)),u(84,46),c[1])
+        local b=makeBtn(panel,u(18+78*((i-1)%6),60+61*math.floor((i-1)/6)),u(72,46),c[1])
+        b.TextSize=12
         b.BackgroundColor3=Color3.fromRGB(c[2],c[3],c[4])
         b.TextColor3=(i==2 or i>=7 and i~=9) and Color3.new(1,1,1) or Color3.new(0,0,0)
         b.BorderColor3=Color3.fromRGB(255,226,100)
@@ -901,9 +927,21 @@ do
             refresh()
         end)
     end
-    mode.Activated:Connect(function() opt.petalMode=opt.petalMode%3+1;refresh() end)
-    ui.petalConfig.Activated:Connect(function() panel.Visible=true end)
-    close.Activated:Connect(function() panel.Visible=false end)
+    for i,label in ipairs(modes) do
+        local row=makeBtn(menu,u(4,4+(i-1)*35),u(312,32),label)
+        row.ZIndex=34
+        row.TextXAlignment=Enum.TextXAlignment.Left
+        createUICorner(row,4)
+        rows[i]=row
+        row.Activated:Connect(function()
+            opt.petalMode=i
+            refresh()
+        end)
+    end
+    mode.Activated:Connect(function() setMenu(not menu.Visible) end)
+    dismiss.Activated:Connect(function() setMenu(false) end)
+    ui.petalConfig.Activated:Connect(function() setMenu(false);panel.Visible=true end)
+    close.Activated:Connect(function() setMenu(false);panel.Visible=false end)
     ui.setPetalFilter({})
 end
 local autoSp = false
