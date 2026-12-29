@@ -1723,7 +1723,7 @@ local function getPathToHive(fieldName, currentPos)
 	return filtered
 end
 local trip=0
-local function travel(h,r,dest,stop,radius,manual)
+local function travel(h,r,dest,stop,radius,manual,ramp)
     local ticket=trip
     local turn=1
     local function cancelled()
@@ -1810,7 +1810,7 @@ local function travel(h,r,dest,stop,radius,manual)
                     end
                     local len=math.max(0.001,math.sqrt((x*x+z*z)*(1+side*side)))
                     local aim=Vector3.new((x-z*side)/len,0,(z+x*side)/len)
-                    h:MoveTo(pos+aim*math.clamp(d,8,20))
+                    h:MoveTo(ramp and side==0 and q or pos+aim*math.clamp(d,8,20))
                     if jumpPending and not airborne then
                         jumpOnce(now)
                         jumpPending=false
@@ -1858,13 +1858,61 @@ end
 local function moveWithJump(h,r,dest,stop)
     return travel(h,r,dest,stop,4,false)
 end
-local function moveThroughPath(h,r,points,dest,label,interrupt)
+function state.climbStump(h,r,stop)
+    local function leg(q,stage,approach)
+        if stop() then return false end
+        targetLabel.Text="Stump Field • "..stage
+        return travel(h,r,q,stop,2.4,not approach,true)
+    end
+    local function lane(p)
+        if p.X>=212 and p.X<=248 and p.Y>=38 and p.Z>=-36 and p.Z<=61 then return 2 end
+        if p.X>=198 and p.X<212 and p.Y>=16 and p.Z>=-36 and p.Z<=61 then return 1 end
+        return 0
+    end
+    local function climb()
+        local p=r.Position
+        if p.Y>=63 and p.Z< -34 then return true end
+        if lane(p)==0 then
+            if not leg(WP.chan_cau_thang_10,"Chân dốc",true) then
+                if stop() or lane(r.Position)==0 then return false end
+            end
+            p=r.Position
+        end
+        if lane(p)==1 then
+            if not leg(WP.giua_cau_thang_10,"Dốc 1") then return false end
+            p=r.Position
+            if p.Y<39 or p.Z<49 then return false end
+        end
+        if p.Z>=48 or (lane(p)==2 and p.X<218 and p.Z>42) then
+            if not leg(WP.giua_cau_thang_10_2,"Qua chiếu nghỉ") then return false end
+            p=r.Position
+        end
+        if lane(p)~=2 then return false end
+        if not leg(Vector3.new(230.4,68,-40),"Dốc 2") then return false end
+        return r.Position.Y>=63
+    end
+    for attempt=1,2 do
+        if stop() then return false end
+        if climb() then return true end
+        if stop() then return false end
+        task.wait(0.2)
+    end
+    return false
+end
+local function moveThroughPath(h,r,points,dest,label,interrupt,stump)
     local ticket=trip
     local function stop()
         return ticket~=trip or (not state.autoFarm and not state.usingStation) or not state.scriptEnabled or not r.Parent
             or player.Character~=r.Parent or h.Health<=0 or (interrupt and interrupt())
     end
     targetLabel.Text=label
+    if stump and r.Position.X<250 and (r.Position.Y<63 or (r.Position.X>=212 and r.Position.Z>=-34 and r.Position.Z<0 and r.Position.Y<68)) then
+        if not state.climbStump(h,r,stop) then
+            if not stop() then task.wait(0.45) end
+            return false
+        end
+        points={WP.cong_10}
+    end
     if travel(h,r,dest,stop,4,false) then return true end
     if stop() then return false end
     targetLabel.Text=label.." • Đổi tuyến"
@@ -3343,7 +3391,7 @@ task.spawn(function()
 				path = getPathToField(targetFieldName, hrp.Position)
 			end
 			moveThroughPath(hum, hrp, path, destPos,
-				"→ Đến field: " .. targetFieldName, interrupt)
+				"→ Đến field: " .. targetFieldName, interrupt,targetFieldName=="Stump Field")
 			continue
 		end
 		if nav.step(hum,hrp,fieldData) then nav.stopPatrol(); continue end
