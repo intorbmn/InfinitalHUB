@@ -2821,7 +2821,25 @@ do
         if text:find("%d") or text:find("wait") or text:find("cooldown") or text:find("require") then return end
         if text:find("use "..name,1,true) or text:find("use the "..name,1,true) then return 0 end
     end
+    local function wealthRemaining(entry,now)
+        local seen=buttonState(entry)
+        if seen and seen<=3600 then
+            entry.wealthUntil=now+seen
+        elseif not entry.wealthUntil then
+            entry.wealthUntil=now+math.max(0,3600-time())
+        end
+        local stamp=records and records[entry.name]
+        if type(stamp)=="table" then stamp=stamp.LastUse or stamp.Time or stamp.LastUsed end
+        stamp=tonumber(stamp)
+        if stamp and stamp>1e12 then stamp=stamp/1000 end
+        if stamp and stamp>now-3600 and stamp<=now and stamp>(entry.wealthStamp or 0) then
+            entry.wealthStamp=stamp
+            if not seen then entry.wealthUntil=math.max(entry.wealthUntil,stamp+3600) end
+        end
+        return math.clamp(math.ceil(entry.wealthUntil-now),0,3600)
+    end
     local function remaining(entry,toy,now)
+        if entry.name=="Wealth Clock" then return wealthRemaining(entry,now) end
         if not toy or toy:FindFirstChild("CostType") or toy:FindFirstChild("CostAmount") then return end
         local cooldown=toy:FindFirstChild("Cooldown")
         local period=cooldown and tonumber(cooldown.Value)
@@ -2898,13 +2916,13 @@ do
             local pad=toy and toy:FindFirstChild("Platform")
             entry.pad=pad and pad:IsA("BasePart") and pad or nil
             local cd=toy and toy:FindFirstChild("Cooldown")
-            entry.free=cd and (tonumber(cd.Value) or 0)>0 and not toy:FindFirstChild("CostType") and not toy:FindFirstChild("CostAmount")
+            entry.free=toy and (entry.name=="Wealth Clock" or (cd and (tonumber(cd.Value) or 0)>0)) and not toy:FindFirstChild("CostType") and not toy:FindFirstChild("CostAmount")
             entry.left=remaining(entry,toy,now)
             entry.sample=os.clock()
             ready=ready or entry.left~=nil
             local status=formatTime(entry.left)
-            if not entry.pad then status="Thiếu máy"
-            elseif not entry.free then status="Bỏ qua"
+            if not entry.pad and entry.name~="Wealth Clock" then status="Thiếu máy"
+            elseif entry.pad and not entry.free then status="Bỏ qua"
             elseif (entry.left or 0)==0 and (entry.retry or 0)>os.clock() then status="Thử lại sau"
             elseif entry.left==nil then status=state.usingStation==entry and "Đang kiểm tra" or "Cần đến máy" end
             entry.clock.Text=status
