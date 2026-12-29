@@ -3303,13 +3303,18 @@ local function setupQuests()
         local content=tab and (tab:FindFirstChild("Content",true) or tab)
         local out={}
         if not content then return out end
-        for _,bar in ipairs(content:GetDescendants()) do
+        local nodes=content:GetDescendants()
+        local headers={}
+        for _,bar in ipairs(nodes) do
             if bar.Name~="TitleBar" and not (bar.Name=="Title" and not bar.Parent:FindFirstChild("TitleBar") and bar.Parent.Name~="TitleBar") then continue end
             local card=bar.Parent
             local name=""
             for _,s in ipairs(texts(bar)) do if #s>#name then name=s end end
             if #name<3 or name=="Quests" or out[name] then continue end
             local q={name=name,tasks={}}
+            if bar:IsA("GuiObject") then
+                table.insert(headers,{y=bar.AbsolutePosition.Y,q=q})
+            end
             for _,npc in ipairs(npcs) do if name:find(npc,1,true) then q.npc=npc end end
             local stats=state.machineStats
             local active=stats and type(stats.Quests)=="table" and stats.Quests.Active
@@ -3332,7 +3337,7 @@ local function setupQuests()
                 if row~=card and not processed[row] then
                     local combined=table.concat(texts(row)," "):lower():gsub(",","")
                     local _,n=combined:gsub("%d+%s*/%s*%d+","")
-                    if n==1 or (n==0 and combined:find("complete!",1,true)) then
+                    if (n==1 and not combined:find("complete!",1,true)) or (n==0 and combined:find("complete!",1,true) and not t:match("^collect ") and not t:match("^defeat ")) then
                         t=combined;processed[row]=true
                     end
                 elseif processed[row] then continue end
@@ -3353,6 +3358,59 @@ local function setupQuests()
             end
             q.ready=q.ready or (seen>0 and seen==finished) or name:lower():find("complete!",1,true)~=nil
             out[name]=q
+        end
+        -- Match rendered rows to title positions even when progress and title are siblings.
+        table.sort(headers,function(a,b)return a.y<b.y end)
+        if #headers>0 and (#headers==1 or headers[1].y<headers[#headers].y) then
+            local lines={}
+            for _,x in ipairs(nodes) do
+                if not (x:IsA("TextLabel") or x:IsA("TextButton") or x:IsA("TextBox")) then continue end
+                local t=clean(x.ContentText or x.Text):lower():gsub(",","")
+                if t=="" then continue end
+                local y=x.AbsolutePosition.Y+x.AbsoluteSize.Y/2
+                local lo,hi=1,#headers
+                while lo<hi do
+                    local m=math.ceil((lo+hi)/2)
+                    if headers[m].y<=y then lo=m else hi=m-1 end
+                end
+                local head=headers[lo]
+                if y<=head.y or t==head.q.name:lower():gsub(",","") then continue end
+                local action=t:match("^collect ") or t:match("^defeat ") or t:match("^kill ") or t:match("^feed ") or t:match("^catch ") or t:match("^gather ")
+                if action or t:match("^%d+%s*/") or t=="complete!" then
+                    lines[head]=lines[head] or {}
+                    table.insert(lines[head],{y=y,t=t,action=action})
+                end
+            end
+            for head,rows in pairs(lines) do
+                table.sort(rows,function(a,b)return a.y<b.y end)
+                local tasks={}
+                local seen={}
+                for _,row in ipairs(rows) do
+                    local t=row.t
+                    if not row.action then continue end
+                    if not t:find("/") and not t:find("complete!",1,true) then
+                        local best=24
+                        local suffix=""
+                        for _,other in ipairs(rows) do
+                            local d=math.abs(other.y-row.y)
+                            if not other.action and d<best then best=d;suffix=" "..other.t end
+                        end
+                        t=t..suffix
+                    end
+                    local a,b=t:match("(%d+)%s*/%s*(%d+)")
+                    if t:find("complete!",1,true) or (a and tonumber(a)>=tonumber(b)) then continue end
+                    if a and not seen[t] then seen[t]=true;table.insert(tasks,t) end
+                end
+                if #tasks>0 then
+                    head.q.ready=false
+                    for _,line in ipairs(head.q.tasks) do
+                        if not seen[line] and not line:match("^%d+%s*/") and not line:find("complete!",1,true) and not line:match("^collect ") and not line:match("^defeat ") then
+                            table.insert(tasks,line)
+                        end
+                    end
+                    head.q.tasks=tasks
+                end
+            end
         end
         return out
     end
@@ -3403,6 +3461,7 @@ local function setupQuests()
     end
     local function plan(all,live,waits,now)
         local scores,progress={},{}
+        local general=false
         local soon,turn
         local function offer(field,t,weight)
             if not field or not FIELDS[field] or (blocked[field] or 0)>now then return end
@@ -3414,6 +3473,7 @@ local function setupQuests()
             if not chosen[name] then continue end
             if q.ready and q.npc and (blocked[q.npc] or 0)<=now then turn=turn or q end
             for _,t in ipairs(q.tasks) do
+                if t:find("complete!",1,true) or t:find("robo bear",1,true) then continue end
                 if t:find("defeat") or t:find("kill") then
                     for _,kind in ipairs({"ladybug","rhino beetle","mantis","spider","scorpion"}) do
                         if not t:find(kind,1,true) and not (kind=="rhino beetle" and t:find("rhino")) then continue end
@@ -3430,7 +3490,7 @@ local function setupQuests()
                         if t:find("red pollen") then field="Rose Field"
                         elseif t:find("blue pollen") then field="Pine Tree Forest"
                         elseif t:find("white pollen") then field="Spider Field"
-                        elseif t:find("pollen") or t:find("collect %d+ tokens") then field=selectedFields[1] end
+                        elseif t:find("pollen") or t:find("collect %d+ tokens") then general=true end
                     end
                     offer(field,t,1)
                 end
@@ -3440,7 +3500,7 @@ local function setupQuests()
         for field,n in pairs(scores) do
             if n>score or (n==score and field==state.questField) then best,score=field,n end
         end
-        if best then table.sort(progress[best]) end
+        if best then table.sort(progress[best]) elseif general then return selectedFields[1],"general",turn,soon end
         return best,best and table.concat(progress[best],"|"),turn,soon
     end
     local function inherit(all)
@@ -3457,7 +3517,10 @@ local function setupQuests()
         inherit(all)
         local names={}
         for name in pairs(all) do table.insert(names,name) end
-        table.sort(names)
+        table.sort(names,function(a,b)
+            if (chosen[a]==true)~=(chosen[b]==true) then return chosen[a]==true end
+            return a<b
+        end)
         for name,b in pairs(rows) do if not all[name] then originalTransparency[b]=nil;b:Destroy();rows[name]=nil end end
         local count=0
         for i,name in ipairs(names) do
@@ -3489,15 +3552,17 @@ local function setupQuests()
         local now=os.clock()
         local field,sig,npc,soon=plan(all,live,waits,now)
         if field and (sig~=stamp or field~=state.questField) then stamp=sig;since=now end
-        if field and now-since>90 then
+        local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if field and (not root or not FIELDS[field] or not isInField(root.Position,FIELDS[field])) then since=now end
+        if field and sig~="general" and now-since>90 then
             blocked[field]=now+120
             field,sig,npc,soon=plan(all,live,waits,now)
             stamp=sig;since=now
         end
         state.questField=field;turn=npc
         local fallback=selectedFields[1] or "Chọn field dự phòng"
-        note.Text=npc and ("Trả • "..npc.npc) or field or fallback
-        if soon and not npc then note.Text=string.format("%s %d:%02d · %s",soon.name,math.floor(soon.time/60),soon.time%60,field or fallback) end
+        note.Text=npc and ("Trả • "..npc.npc) or (field and ("Quest → "..field) or ("Dự phòng • "..fallback))
+        if soon and not npc and not field then note.Text=string.format("%s %d:%02d · %s",soon.name,math.floor(soon.time/60),soon.time%60,field or fallback) end
     end
     local function active(q)
         return state.scriptEnabled and state.autoFarm and state.autoQuest and chosen[q.name] and not capFull and not returningToHive
