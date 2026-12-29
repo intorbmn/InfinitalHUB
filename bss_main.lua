@@ -1,8 +1,27 @@
 local stage,pg,activeGui="Start"
+local loading
+local function clearLoading()
+	if loading then loading:Destroy() loading=nil end
+end
 local function required(root,name)
 	stage=name
 	local child=root:FindFirstChild(name) or root:WaitForChild(name,15)
-	if not child then error("Missing "..name,0) end
+	if not child and pg then
+		loading=Instance.new("ScreenGui")
+		loading.Name="BeeFieldLoading"
+		loading.ResetOnSpawn=false
+		loading.DisplayOrder=500
+		local label=Instance.new("TextLabel",loading)
+		label.Size=UDim2.fromOffset(330,36)
+		label.Position=UDim2.fromOffset(12,90)
+		label.BackgroundColor3=Color3.fromRGB(32,38,46)
+		label.TextColor3=Color3.new(1,1,1)
+		label.Text="BeeField • Đang chờ "..name
+		loading.Parent=pg
+	end
+	if not child then child=root:WaitForChild(name,75) end
+	clearLoading()
+	if not child then error("Thiếu "..name.." sau 90 giây",0) end
 	return child
 end
 local function optional(root,name)
@@ -20,8 +39,18 @@ local HttpService = game:GetService("HttpService")
 local VIM
 pcall(function() VIM=game:GetService("VirtualInputManager") end)
 local player=Players.LocalPlayer
-if not player then error("LocalPlayer unavailable") end
+stage="LocalPlayer"
+if not player then
+	local deadline=os.clock()+60
+	repeat
+		task.wait(0.1)
+		player=Players.LocalPlayer
+	until player or os.clock()>=deadline
+	if not player then error("LocalPlayer unavailable",0) end
+end
 pg=required(player,"PlayerGui")
+local previousError=pg:FindFirstChild("BeeFieldError")
+if previousError and previousError:GetAttribute("BeeFieldManaged")==true then previousError:Destroy() end
 local PART_NAME = "HeadPlatform_" .. player.UserId
 local CONFIG = { maxWalkSpeed = 80, maxJumpPower = 200, checkInterval = 0.2 }
 local COL_ON  = Color3.fromRGB(0, 140, 60)
@@ -2728,7 +2757,7 @@ do
     local replicated=game:GetService("ReplicatedStorage")
     local cache,tiles,records,loadedAt,tilesAt
     local function module(name)
-        local obj=replicated:FindFirstChild(name,true)
+        local obj=replicated:FindFirstChild(name) or replicated:FindFirstChild(name,true)
         if not obj or not obj:IsA("ModuleScript") then return end
         local ok,res=pcall(require,obj)
         if ok and type(res)=="table" then return res end
@@ -3301,7 +3330,9 @@ state.connect(UIS.InputBegan,function(i, gp)
 end)
 stage="Settings"
 local SETTINGS_FILE="bss_field_v2.json"
-local function saveSettings()
+local restoreFailed=false
+local function saveSettings(manual)
+	if restoreFailed and not manual then return false end
 	opt.hold=opt.hold or 0.18
 	if not writefile then return false end
 	local data={version=2,walkSpeed=state.walkSpeed,jumpPower=state.jumpPower,speedOn=state.speedOn,jumpOn=state.jumpOn,outsideOnly=state.outsideOnly==true,
@@ -3310,7 +3341,7 @@ local function saveSettings()
 	for _,t in ipairs(ALL_TOKENS) do data.tokenPriority[t.id]=t.priority end
 	local ok,err=pcall(function()
 		local raw=HttpService:JSONEncode(data)
-		if raw==state.savedRaw then return end
+		if not manual and raw==state.savedRaw then return end
 		writefile(SETTINGS_FILE,raw)
 		state.savedRaw=raw
 	end)
@@ -3323,7 +3354,9 @@ local function loadSettings()
 		local path=isfile(SETTINGS_FILE) and SETTINGS_FILE or "bss_settings.json"
 		if isfile(path) then return HttpService:JSONDecode(readfile(path)) end
 	end)
-	if ok and type(data)=="table" then return data end
+	if not ok then error(data,0) end
+	if data~=nil and type(data)~="table" then error("Invalid settings",0) end
+	return data
 end
 local function applySettings(data)
 	if not data then return false end
@@ -3404,12 +3437,24 @@ do
 	local restore=makeBtn(settingTab,u(254,140),u(224,38),"Áp dụng bản đã lưu")
 	local info=caption(settingTab,18,192,466,25,"",true)
 	caption(settingTab,18,223,404,22,"Cho phép né khi tắt Auto Farm")
-	local function restoreNow()
+	local function restoreSettings()
 		local data=loadSettings()
 		if data and state.autoFarm then toggleFarm() end
 		info.Text=applySettings(data) and "Đã áp dụng cấu hình" or "Chưa đọc được cấu hình • Dùng mặc định"
 	end
-	save.Activated:Connect(function() info.Text=saveSettings() and "Đã lưu cấu hình" or "Không ghi được tệp" end)
+	local function restoreNow()
+		local ok,reason=pcall(restoreSettings)
+		restoreFailed=not ok
+		if not ok then
+			info.Text="Lỗi cấu hình • Đã tắt tự lưu"
+			warn("BeeField [Settings] "..tostring(reason))
+		end
+	end
+	save.Activated:Connect(function()
+		local saved=saveSettings(true)
+		if saved then restoreFailed=false end
+		info.Text=saved and "Đã lưu cấu hình" or "Không ghi được tệp"
+	end)
 	restore.Activated:Connect(restoreNow)
 	saveTransparency(settingTab)
 	restoreNow()
@@ -3418,7 +3463,7 @@ do
 	task.spawn(function()
 		while state.scriptEnabled do
 			task.wait(30)
-			if state.scriptEnabled and not saveSettings() then info.Text="Tự lưu thất bại" end
+			if state.scriptEnabled and not restoreFailed and not saveSettings() then info.Text="Tự lưu thất bại" end
 		end
 	end)
 end
@@ -3602,6 +3647,7 @@ deletePartBtn.MouseButton1Click:Connect(function()
 end)
 end
 local ok,err=pcall(start)
+clearLoading()
 if not ok then
 	if activeGui then activeGui:Destroy() end
 	local msg="BeeField ["..stage.."] "..tostring(err)
@@ -3618,6 +3664,8 @@ if not ok then
 		b.TextSize=16
 		b.Text=msg
 		b.Activated:Connect(function() panel:Destroy() end)
-		task.delay(45,function() panel:Destroy() end)
+		panel.Name="BeeFieldError"
+		panel:SetAttribute("BeeFieldManaged",true)
+		panel.ResetOnSpawn=false
 	end
 end
