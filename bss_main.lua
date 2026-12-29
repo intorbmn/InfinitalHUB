@@ -499,7 +499,12 @@ do
             state.releaseMovement()
             current=h
         end
-        update("WalkSpeed",state.speedOn,state.walkSpeed,force=="WalkSpeed")
+        local enabled=state.speedOn
+        if enabled and state.outsideOnly then
+            local root=player.Character:FindFirstChild("HumanoidRootPart")
+            enabled=root~=nil and getCurrentField(root)==nil
+        end
+        update("WalkSpeed",enabled,state.walkSpeed,force=="WalkSpeed")
         update("JumpPower",state.jumpOn,state.jumpPower,force=="JumpPower")
     end
     local u=UDim2.fromOffset
@@ -816,8 +821,84 @@ do
 	number("gap",256,118,"Cách quái (stud)",6,36)
 	number("radius",256,160,"Tầm nhặt (stud)",12,150)
 	row(256,199,"balloon","Nộp cả Balloon")
-	ui.live=caption(miscTab,16,235,470,17,"Chờ Auto Farm",true)
-	ui.hint=caption(miscTab,16,251,470,17,"Để nhận diện Petal dạng token, trỏ chuột vào nó và nhấn P.")
+	ui.live=caption(miscTab,16,229,470,17,"Chờ Auto Farm",true)
+    local palette={
+        {"Trắng",242,242,242},{"Đỏ",240,57,64},{"Cam",255,145,36},{"Vàng",250,221,47},{"Lục",81,204,87},
+        {"Ngọc",45,217,203},{"Lam",60,129,252},{"Tím",151,82,229},{"Hồng",255,105,195},{"Xám",105,105,105}
+    }
+    function ui.petalColor(c)
+        local hue,sat,val=c:ToHSV()
+        local deg=hue*360
+        if sat<0.16 then return val>=0.72 and 1 or 10 end
+        if deg<15 or deg>=345 then return 2 end
+        if deg<43 then return 3 end
+        if deg<72 then return 4 end
+        if deg<158 then return 5 end
+        if deg<195 then return 6 end
+        if deg<253 then return 7 end
+        if deg<292 then return 8 end
+        return 9
+    end
+    local open=makeBtn(miscTab,u(14,246),u(474,23),"")
+    open.TextSize=12
+    local panel=Instance.new("Frame",miscTab)
+    panel.Size=UDim2.fromScale(1,1)
+    panel.BackgroundColor3=Color3.fromRGB(35,35,35)
+    panel.BorderSizePixel=0
+    panel.ZIndex=30
+    panel.Visible=false
+    local modes={"Tất cả","Ưu tiên","Chỉ màu đã chọn"}
+    local buttons={}
+    local mode=makeBtn(panel,u(16,12),u(320,32),"")
+    local close=makeBtn(panel,u(346,12),u(136,32),"Xong")
+    local hint=caption(panel,16,184,468,28,"")
+    local summary=caption(panel,16,219,468,32,"",true)
+    summary.TextWrapped=true
+    mode.ZIndex=31;close.ZIndex=31;hint.ZIndex=31;summary.ZIndex=31
+    local function refresh()
+        local chosen={}
+        for i,b in ipairs(buttons) do
+            local on=opt.petalColors[tostring(i)]
+            b.Text=(on and "✓ " or "")..palette[i][1]
+            b.BorderSizePixel=on and 3 or 0
+            if on then table.insert(chosen,palette[i][1]) end
+        end
+        local label=modes[opt.petalMode]
+        open.Text="Màu Petal   •   "..label.."   ("..#chosen..")"
+        mode.Text="Chế độ: "..label.."  ›"
+        hint.Text=opt.petalMode==1 and "Nhặt mọi màu. Bấm Chế độ để đổi cách lọc."
+            or opt.petalMode==2 and "Nhặt màu đã chọn trước, sau đó nhặt các màu còn lại."
+            or "Chỉ nhặt màu đã chọn. Không chọn màu nào sẽ bỏ qua Petal."
+        summary.Text=#chosen>0 and table.concat(chosen,", ") or "Chưa chọn màu"
+    end
+    function ui.setPetalFilter(data)
+        opt.petalMode=(data.petalMode==2 or data.petalMode==3) and data.petalMode or 1
+        opt.petalColors={}
+        if type(data.petalColors)=="table" then
+            for i=1,#palette do
+                local key=tostring(i)
+                if data.petalColors[key]==true then opt.petalColors[key]=true end
+            end
+        end
+        refresh()
+    end
+    for i,c in ipairs(palette) do
+        local b=makeBtn(panel,u(18+94*((i-1)%5),60+61*math.floor((i-1)/5)),u(84,46),c[1])
+        b.BackgroundColor3=Color3.fromRGB(c[2],c[3],c[4])
+        b.TextColor3=(i==2 or i>=7 and i~=9) and Color3.new(1,1,1) or Color3.new(0,0,0)
+        b.BorderColor3=Color3.fromRGB(255,226,100)
+        b.ZIndex=31
+        buttons[i]=b
+        b.Activated:Connect(function()
+            local k=tostring(i)
+            opt.petalColors[k]=not opt.petalColors[k] or nil
+            refresh()
+        end)
+    end
+    mode.Activated:Connect(function() opt.petalMode=opt.petalMode%3+1;refresh() end)
+    open.Activated:Connect(function() panel.Visible=true end)
+    close.Activated:Connect(function() panel.Visible=false end)
+    ui.setPetalFilter({})
 end
 local autoSp = false
 local mySprinklers             = {} -- [fieldName] = { instance, ... }
@@ -1822,9 +1903,11 @@ local function setupMisc()
 		local dx,dz=a.X-b.X,a.Z-b.Z
 		return math.sqrt(dx*dx+dz*dz)
 	end
-	local born,bursts,plants,nearAt={},{},{},{}
+    local born,bursts,plants={},{},{}
+    local flights=setmetatable({},{__mode="k"})
+
 	local owner=setmetatable({},{__mode="k"})
-	local active,interlude,patrol,previous
+    local active,interlude
 	local function burst(p,now,plant)
 		for _,b in ipairs(bursts) do
 			if plant and b.plant==plant then return b end
@@ -1833,22 +1916,25 @@ local function setupMisc()
 		table.insert(bursts,b)
 		return b
 	end
-	local function groupFor(x,p,explicit,now)
-		if owner[x] then return owner[x] end
-		local t=born[x] or now
-		local nearest,score=nil,math.huge
-		for _,b in ipairs(bursts) do
-			if not explicit and not b.plant then continue end
-			local d=dist(p,b.p)
-			if t>=b.t-1.5 and t<=b.t+3.5 and d<=(b.plant and 45 or 22)
-				and math.abs(p.Y-b.p.Y)<20 and d<score then
-				nearest,score=b,d
-			end
-		end
-		if explicit and not nearest then nearest=burst(p,now,nil) end
-		owner[x]=nearest
-		return nearest
-	end
+    local function groupFor(x,p,now)
+        if owner[x] then return owner[x] end
+        local nearest,score=nil,math.huge
+        for plant,center in pairs(plants) do
+            local d=dist(p,center)
+            if d<12 and d<score and math.abs(center.Y-p.Y)<40 then
+                nearest,score=plant,d
+            end
+        end
+        if nearest then owner[x]=burst(plants[nearest],now,nearest);return owner[x] end
+        for _,b in ipairs(bursts) do
+            local d=dist(p,b.p)
+            if math.abs((born[x] or now)-b.t)<1.4 and d<score and d<(b.plant and 40 or 22) then
+                nearest,score=b,d
+            end
+        end
+        owner[x]=nearest or burst(p,now,nil)
+        return owner[x]
+    end
 	local petals=setmetatable({},{__mode="k"})
 	local nextBloomScan=0
 	local function detached(now)
@@ -1856,7 +1942,8 @@ local function setupMisc()
 			local origin=source.origin
 			if not x.Parent then
 				petals[x]=nil
-			elseif dist(x.Position,origin)>3.5 then
+            elseif not x:IsDescendantOf(source.plant) or dist(x.Position,origin)>3.5
+                or x.Position.Y-origin.Y>3.5 then
 				items[x]="petal"
 				born[x]=now
 				petals[x]=nil
@@ -1879,7 +1966,7 @@ local function setupMisc()
 				local center=plant:FindFirstChild("Pistil") or plant:FindFirstChild("Stem")
 				if center and center:IsA("BasePart") then
 					plants[plant]=center.Position
-					for _,part in ipairs(plant:GetChildren()) do
+					for _,part in ipairs(plant:GetDescendants()) do
 						if part.Name=="Petal" and part:IsA("BasePart") and not petals[part] and not items[part] then
 							petals[part]={origin=part.Position,center=center.Position,plant=plant}
 						end
@@ -1897,10 +1984,10 @@ local function setupMisc()
 	local function classify(x)
 		if not x:IsA("BasePart") then return end
 		local n=x.Name:lower():gsub("[%s_%-]","")
-		if n=="c" and (x.Parent==Collectibles or x:IsDescendantOf(Collectibles)) then return "token" end
+        if x:IsDescendantOf(Collectibles) then return end
 		if n=="crosshair" or n=="precisetarget" or n=="targetpractice" then return "precise" end
 		if n=="bubble" or n=="bubblepart" then return "bubble" end
-		if n=="petal" or n=="petaltoken" or n:find("bloompetal",1,true) or n=="petaldrop" then return "petal" end
+        if n=="petal" or n=="bloompetal" or n=="petaldrop" or n=="petalpart" then return "petal" end
 		if x:IsDescendantOf(particles) or (x.Parent and x.Parent.Name=="Warnings") then return "effect" end
 	end
 	local function add(x)
@@ -1909,7 +1996,7 @@ local function setupMisc()
 		elseif k then items[x]=k; born[x]=os.clock() end
 	end
 	local function remove(x)
-		meta[x]=nil;effects[x]=nil;owner[x]=nil;items[x]=nil; blocked[x]=nil; visited[x]=nil; born[x]=nil; nearAt[x]=nil
+        meta[x]=nil;effects[x]=nil;items[x]=nil;blocked[x]=nil;visited[x]=nil;born[x]=nil
 	end
 	local connections={}
 	local function watch(root)
@@ -1918,7 +2005,7 @@ local function setupMisc()
 		table.insert(connections,root.DescendantRemoving:Connect(remove))
 		for _,x in ipairs(root:GetDescendants()) do add(x) end
 	end
-	watch(Collectibles); watch(particles)
+    watch(particles)
 	for _,name in ipairs({"Bubbles","Crosshairs","Petals","Warnings"}) do
 		watch(workspace:FindFirstChild(name))
 	end
@@ -1947,35 +2034,6 @@ local function setupMisc()
 		for _,c in ipairs(connections) do c:Disconnect() end
 		table.clear(items);table.clear(effects);table.clear(meta);table.clear(blocked);table.clear(born);table.clear(plants);table.clear(bursts)
 	end)
-	local function learn()
-		local cam=workspace.CurrentCamera
-		if not cam then return end
-		local mouse=UIS:GetMouseLocation()
-		local nearest,distance=nil,45
-		for x,k in pairs(items) do
-			if k=="token" and x.Parent then
-				local decal=x:FindFirstChild("FrontDecal")
-				local id=decal and decal.Texture:match("%d+")
-				if id and decal.Transparency<0.95 then
-					local p,onScreen=cam:WorldToViewportPoint(x.Position)
-					local d=(mouse-Vector2.new(p.X,p.Y)).Magnitude
-					if onScreen and d<distance then nearest,distance=id,d end
-				end
-			end
-		end
-		if nearest then
-			local ids=opt.petalIds or {}
-			ids[nearest]=not ids[nearest] or nil
-			opt.petalIds=ids
-			ui.hint.Text=(ids[nearest] and "Đã thêm Petal " or "Đã bỏ Petal ")..nearest.."   •   P để đổi"
-		else
-			ui.hint.Text="Chưa thấy token dưới chuột. Trỏ vào token rồi nhấn P."
-		end
-	end
-	table.insert(connections,UIS.InputBegan:Connect(function(input,processed)
-		if not processed and input.KeyCode==Enum.KeyCode.P and not UIS:GetFocusedTextBox()
-			and state.activeTab=="misc" and not state.minimized then learn() end
-	end))
 	local function danger(p,r)
 		table.insert(hazards,{p=flat(p),r=r})
 	end
@@ -2068,6 +2126,36 @@ local function setupMisc()
 		return not (opt.mobs or opt.red) or clear(pos,p)
 	end
 	local names={precise="Precise Bee",petal="Petal",bubble="Bubble"}
+    -- Track actual part movement, including petals animated without physics.
+    local function intercept(x,p,pos,ground,now)
+        local a=flights[x]
+        if not a then
+            a={p=p,t=now,v=Vector3.new(0,0,0)}
+            flights[x]=a
+        end
+        if a.done then return end
+        local dt=now-a.t
+        if dt>=0.015 then
+            local v=(p-a.p)*(1/dt)
+            if dt<0.35 and v.Magnitude<250 then a.v=v else a.v=Vector3.new(0,0,0) end
+            a.p,a.t=p,now
+        end
+        local height=p.Y-ground
+        local rel=flat(p-pos)
+        local sampled=a.rel~=nil
+        local before=a.rel or rel
+        a.rel=rel
+        local delta=rel-before
+        local u=math.clamp(-before:Dot(delta)/math.max(delta:Dot(delta),0.001),0,1)
+        if sampled and a.v.Y<=0.5 and height<5 and (before+delta*u).Magnitude<2.2 then
+            a.done=true
+            return
+        end
+        local lead=math.clamp(height/math.max(12,-a.v.Y),0,0.42)
+        local shift=flat(a.v)*lead
+        if shift.Magnitude>9 then shift=shift*(9/shift.Magnitude) end
+        return Vector3.new(p.X,pos.Y,p.Z)+shift,a.v.Y
+    end
 	function nav.step(h,r,f)
 		if not (opt.mobs or opt.red or opt.petal or opt.precise or opt.bubble) then
 			if current or active then reset() end
@@ -2081,32 +2169,43 @@ local function setupMisc()
 		if count>0 and now-round>5 then table.clear(visited);count=0 end
 		if interlude and now-interlude>1.2 then interlude=nil end
 		local bestCost,choice,kind,batch=math.huge
-		local left,bubbles=0,0
-		for x,k in pairs(items) do
-			if not x.Parent or k=="effect" then continue end
-			if k=="token" and not opt.petal then continue end
-			local p=x.Position
-			if not inside(p,f) or math.abs(p.Y-pos.Y)>10 then continue end
-			local b
-			if k=="token" then
-				local decal=x:FindFirstChild("FrontDecal")
-				if not decal or decal.Transparency>=0.95 then continue end
-				local id=decal.Texture:match("%d+")
-				local explicit=(id and opt.petalIds and opt.petalIds[id]) or tostring(x:GetAttribute("TokenType") or ""):lower():find("petal")
-				if not explicit and tokenNameMap[decal.Texture] then continue end
-				b=groupFor(x,p,explicit,now)
-				if not b then continue end
-				k="petal"
-			elseif not opt[k] or (x.Transparency>=0.99 and not x:FindFirstChildOfClass("Decal") and not x:FindFirstChildOfClass("SurfaceGui")) then
-				continue
-			end
-			local d=dist(pos,p)
-			if k=="petal" then
-				b=b or groupFor(x,p,true,now)
-				if not b.seen[x] then b.seen[x]=true;b.total+=1 end
-				if active==b then left+=1 end
-				if interlude or (active and active~=b) or p.Y-pos.Y>3 then continue end
-			elseif active or d>opt.radius then continue
+        local left,bubbles,goal=0,0,nil
+        for x,k in pairs(items) do
+            if not x.Parent then remove(x);continue end
+            if k=="petal" then
+                if not opt.petal or interlude or x.Transparency>=0.99 then continue end
+                local p=x.Position
+                local ground=f and f.pos.Y or pos.Y-3
+                if p.Y<ground-5 or p.Y>ground+85 or not inside(Vector3.new(p.X,ground,p.Z),f) then continue end
+                local selected=opt.petalMode~=1 and opt.petalColors[tostring(ui.petalColor(x.Color))]
+                if opt.petalMode==3 and not selected then continue end
+                local b=groupFor(x,p,now)
+                if active and b~=active then continue end
+                if not b.seen[x] then b.seen[x]=true;b.total+=1 end
+                local q,vy=intercept(x,p,pos,ground,now)
+                if not q then continue end
+                if active==b then left+=1 end
+                if (blocked[x] or 0)>now then continue end
+                if not inside(q,f) then q=Vector3.new(p.X,pos.Y,p.Z) end
+                if not clear(pos,q) then continue end
+                local d=dist(pos,q)
+                local cost=(opt.petalMode==2 and not selected and 650 or 250)+d+math.max(0,p.Y-ground)*0.3+(vy>0 and 6 or 0)-(current==x and 5 or 0)
+                if cost<bestCost then
+                    bestCost,choice,kind,batch=cost,x,k,b
+                    local dir=flat(q-pos)
+                    if d<0.5 then dir=flat(q-b.p) end
+                    if dir.Magnitude<0.5 then dir=Vector3.new(1,0,0) end
+                    local pass=q+dir*(3.5/dir.Magnitude)
+                    goal=inside(pass,f) and clear(pos,pass) and pass or q
+                end
+                continue
+            end
+            if active or not opt[k] then continue end
+            local p=x.Position
+            if not inside(p,f) or math.abs(p.Y-pos.Y)>10 then continue end
+            if x.Transparency>=0.99 and not x:FindFirstChildOfClass("Decal") and not x:FindFirstChildOfClass("SurfaceGui") then continue end
+            local d=dist(pos,p)
+            if d>opt.radius then continue
 			elseif k=="precise" then
 				if visited[x] or (x.Color.G>x.Color.R*1.4 and x.Color.G>x.Color.B*1.4) then continue end
 			elseif k=="bubble" then bubbles+=1 end
@@ -2119,12 +2218,12 @@ local function setupMisc()
 				continue
 			end
 			if not clear(pos,p) then continue end
-			local cost=(k=="precise" and 0 or k=="petal" and 250 or 500)+d-(current==x and 4 or 0)
-			if cost<bestCost then bestCost,choice,kind,batch=cost,x,k,b end
+            local cost=(k=="precise" and 0 or 500)+d-(current==x and 4 or 0)
+            if cost<bestCost then bestCost,choice,kind,batch,goal=cost,x,k,nil,p end
 		end
 		if active then
 			if left>0 then active.empty=nil else active.empty=active.empty or now end
-			if (active.empty and (active.total>=3 or now-active.empty>=0.48)) or now-active.t>12 then
+			if (active.empty and now-active.empty>=0.38) or now-active.t>12 then
 				active=nil;interlude=now;choice=nil
 			end
 		end
@@ -2148,6 +2247,12 @@ local function setupMisc()
 			return false
 		end
 		if batch then active=batch end
+        if batch then
+            current=choice
+            targetLabel.Text="Petal • "..math.floor(dist(pos,goal)).." stud"
+            go(h,goal,now)
+            return true
+        end
 		local d=dist(pos,choice.Position)
 		if current~=choice or d<best-0.6 then current=choice;progress=now;best=d
 		elseif now-progress>1.15 then blocked[choice]=now+1.2;current=nil;lastGoal=nil;return false end
@@ -2640,7 +2745,7 @@ local SETTINGS_FILE="bss_field_v2.json"
 local function saveSettings()
 	opt.hold=opt.hold or 0.18
 	if not writefile then return false end
-	local data={version=2,walkSpeed=state.walkSpeed,jumpPower=state.jumpPower,speedOn=state.speedOn,jumpOn=state.jumpOn,
+	local data={version=2,walkSpeed=state.walkSpeed,jumpPower=state.jumpPower,speedOn=state.speedOn,jumpOn=state.jumpOn,outsideOnly=state.outsideOnly==true,
 		khoangcachpart=state.khoangcachpart,autoSp=autoSp,autoDig=state.digEnabled,
 		selectedField=selectedFields[1],discovered=table.clone(catalog.extra),tokenPriority={},misc=table.clone(opt),panel=state.farmPanel}
 	for _,t in ipairs(ALL_TOKENS) do data.tokenPriority[t.id]=t.priority end
@@ -2671,6 +2776,7 @@ local function applySettings(data)
 	state.khoangcachpart=num(data.khoangcachpart,state.khoangcachpart,50)
 	wsBox.Text=tostring(state.walkSpeed); jpBox.Text=tostring(state.jumpPower); kcBox.Text=tostring(state.khoangcachpart)
     state.movementReady=false
+    state.setOutsideOnly(data.outsideOnly==true)
     state.setSpeed(data.speedOn~=false)
     state.setJump(data.jumpOn~=false)
     state.movementReady=true
@@ -2678,12 +2784,7 @@ local function applySettings(data)
 
 	local misc=type(data.misc)=="table" and data.misc or {}
 	opt.hold=misc.hold or 0.18
-	opt.petalIds={}
-	if type(misc.petalIds)=="table" then
-		for id,v in pairs(misc.petalIds) do
-			if type(id)=="string" and id:match("^%d+$") and v==true then opt.petalIds[id]=true end
-		end
-	end
+    ui.setPetalFilter(misc)
 	for k,set in pairs(ui.set) do set(misc[k]==true or (k=="air" and misc.air==nil)) end
 	for k,commit in pairs(ui.boxes) do commit(misc[k]) end
 	setUseSpToggle(data.autoSp==true)
@@ -2732,6 +2833,12 @@ do
 	caption(settingTab,18,76,400,22,"Cannon + Dù  •  Đi ruộng và về tổ")
 	local _,air=makeBoolBtn(settingTab,u(435,77),u(40,20),true,function(on) opt.air=on end)
 	ui.set.air=air
+    caption(settingTab,18,106,400,22,"Speed chỉ ngoài field")
+    local _,outside=makeBoolBtn(settingTab,u(435,107),u(40,20),false,function(on)
+        state.outsideOnly=on
+        state.syncMovement()
+    end)
+    state.setOutsideOnly=outside
 	local save=makeBtn(settingTab,u(18,140),u(222,38),"Lưu cấu hình")
 	save.BackgroundColor3=COL_ON
 	local restore=makeBtn(settingTab,u(254,140),u(224,38),"Áp dụng bản đã lưu")
