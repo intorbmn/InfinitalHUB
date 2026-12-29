@@ -3716,7 +3716,7 @@ local function setupQuests()
         return travel(h,r,pad.Position,stop,3,false,true)
     end
     local function npcPage(root,npc)
-        local dialog=root and root:FindFirstChild("NPC")
+        local dialog=root and (root:FindFirstChild("NPC") or root:FindFirstChild("NPC",true))
         if not dialog or not dialog:IsA("GuiObject") or not dialog.Visible then return end
         local prompt,matched,choice
         local lines={}
@@ -3725,9 +3725,9 @@ local function setupQuests()
             local node=v
             while node and node~=dialog and (not node:IsA("GuiObject") or node.Visible) do node=node.Parent end
             if node~=dialog then continue end
-            local t=v.ContentText:match("^%s*(.-)%s*$")
+            local t=(v.ContentText or v.Text):gsub("%s+"," "):match("^%s*(.-)%s*$")
             if t=="" then continue end
-            if t==npc or t=="Gifted "..npc then matched=true end
+            if t:lower():gsub("^gifted ",""):gsub(":$","")==npc:lower():gsub("^gifted ","") then matched=true end
             if t:lower():find("click to continue",1,true) then
                 prompt=v
             else
@@ -3736,18 +3736,33 @@ local function setupQuests()
             end
         end
         if #lines==0 and not prompt then return end
-        return dialog,matched and not choice and prompt,table.concat(lines,"\n"),matched
+        local overlay=dialog:FindFirstChild("ButtonOverlay",true)
+        if overlay and (not overlay:IsA("GuiButton") or not overlay.Visible) then overlay=nil end
+        return dialog,matched and not choice and (prompt or overlay),table.concat(lines,"\n"),matched,overlay
     end
-    local function advancePage(dialog,prompt)
-        if not VIM or prompt.AbsoluteSize.X<1 or prompt.AbsoluteSize.Y<1 then return false end
-        local p=prompt.AbsolutePosition+prompt.AbsoluteSize*0.5
+    local function advancePage(dialog,prompt,overlay,attempt,npc,page)
+        if not VIM then return false,"Thiếu VIM" end
+        local target=prompt
+        if overlay and (attempt==1 or prompt.AbsoluteSize.X<1) then target=overlay end
+        if target.AbsoluteSize.X<1 or target.AbsoluteSize.Y<1 then return false,"Nút chưa hiện" end
+        local p=target.AbsolutePosition+target.AbsoluteSize*0.5
         local x,y=math.round(p.X),math.round(p.Y)
-        local hit=pg:GetGuiObjectsAtPosition(x,y)[1]
-        if not hit or (hit~=dialog and not hit:IsDescendantOf(dialog)) then return false end
-        VIM:SendMouseMoveEvent(x,y,game)
-        VIM:SendMouseButtonEvent(x,y,0,true,game,0)
-        task.wait(0.06)
-        VIM:SendMouseButtonEvent(x,y,0,false,game,0)
+        local function inside()
+            local hit=pg:GetGuiObjectsAtPosition(x,y)[1]
+            return hit and (hit==dialog or hit:IsDescendantOf(dialog))
+        end
+        if not inside() then return false,"UI bị che" end
+        local offset=0
+        pcall(function() offset=game:GetService("GuiService"):GetGuiInset().Y end)
+        local mouseY=y+(attempt==2 and 0 or offset)
+        pcall(function() VIM:SendMouseMoveEvent(x,mouseY,game) end)
+        task.wait(0.08)
+        if not state.autoQuest or not state.autoFarm or UIS:GetFocusedTextBox() or not inside() then return false,"Chờ UI" end
+        local live,button,current,matched=npcPage(screen(),npc)
+        if current~=page or live~=dialog or not matched or not button then return false,"UI đã đổi" end
+        VIM:SendMouseButtonEvent(x,mouseY,0,true,game,0)
+        task.wait(0.07)
+        VIM:SendMouseButtonEvent(x,mouseY,0,false,game,0)
         return true
     end
     local function talk(q,h,r)
@@ -3785,7 +3800,7 @@ local function setupQuests()
             if not root then return end
             local button=root:FindFirstChild("ActivateButton")
             local box=button and button:FindFirstChild("TextBox")
-            local dialog,prompt,page,matched=npcPage(root,q.npc)
+            local dialog,prompt,page,matched,overlay=npcPage(root,q.npc)
             if dialog then
                 deadline=os.clock()+40
                 if not matched then
@@ -3803,12 +3818,21 @@ local function setupQuests()
                     continue
                 end
                 if not prompt or attempts>=3 then
-                    note.Text="Chờ hội thoại • "..q.npc
+                    note.Text=(prompt and "Cần click tay • " or "Chờ nút • ")..q.npc
                     continue
                 end
                 if os.clock()>=retryAt then
-                    local ok,clicked=pcall(advancePage,dialog,prompt)
-                    if ok and clicked then attempts+=1 end
+                    local ok,clicked,reason=pcall(advancePage,dialog,prompt,overlay,attempts,q.npc,page)
+                    if ok and clicked then
+                        attempts+=1
+                        note.Text="Click "..attempts.." • "..q.npc
+                    elseif not ok then
+                        note.Text="Lỗi click • "..q.npc
+                        warn("BeeField NPC click",clicked)
+                        attempts+=1
+                    else
+                        note.Text=reason.." • "..q.npc
+                    end
                     retryAt=os.clock()+1.5
                 end
             elseif (r.Position-pad.Position).Magnitude>=8 then
