@@ -3782,27 +3782,53 @@ local function setupQuests()
     end
     local function advancePage(dialog,prompt,overlay,attempt,npc,page)
         if not VIM then return false,"Thiếu VIM" end
-        local target=prompt
-        if overlay and (attempt==1 or prompt.AbsoluteSize.X<1) then target=overlay end
-        if target.AbsoluteSize.X<1 or target.AbsoluteSize.Y<1 then return false,"Nút chưa hiện" end
-        local p=target.AbsolutePosition+target.AbsoluteSize*0.5
-        local x,y=math.round(p.X),math.round(p.Y)
-        local function inside()
-            local hit=pg:GetGuiObjectsAtPosition(x,y)[1]
-            return hit and (hit==dialog or hit:IsDescendantOf(dialog))
+        local dx,dy=0,0
+        pcall(function()
+            local inset=game:GetService("GuiService"):GetGuiInset()
+            dx,dy=inset.X or 0,inset.Y or 0
+        end)
+        local function check(x,y)
+            for _,hit in ipairs(pg:GetGuiObjectsAtPosition(x,y)) do
+                if hit==dialog or hit:IsDescendantOf(dialog) then return true end
+                if hit.Active or hit:IsA("GuiButton") or hit:IsA("TextBox") then
+                    return false,"Vướng "..hit.Name
+                end
+            end
+            return false,"Chưa khớp tọa độ"
         end
-        if not inside() then return false,"UI bị che" end
-        local offset=0
-        pcall(function() offset=game:GetService("GuiService"):GetGuiInset().Y end)
-        local mouseY=y+(attempt==2 and 0 or offset)
-        pcall(function() VIM:SendMouseMoveEvent(x,mouseY,game) end)
+        local function locate(target)
+            if not target or target.AbsoluteSize.X<1 or target.AbsoluteSize.Y<1 then return end
+            local p=target.AbsolutePosition+target.AbsoluteSize*0.5
+            local x,y=math.round(p.X),math.round(p.Y)
+            local ok,reason=check(x,y)
+            if ok then
+                if attempt==2 then return x,y,x,y end
+                return x,y,x+dx,y+dy
+            end
+            if (dx~=0 or dy~=0) and reason=="Chưa khớp tọa độ" then
+                local shifted,why=check(x+dx,y+dy)
+                if shifted then return x+dx,y+dy,x+dx,y+dy end
+                reason=why
+            end
+            return nil,reason
+        end
+        local first=attempt==1 and overlay or prompt
+        local x,y,mx,my=locate(first)
+        if not x and overlay and overlay~=prompt then
+            local ax,ay,bx,by=locate(first==prompt and overlay or prompt)
+            if ax then x,y,mx,my=ax,ay,bx,by else y=y or ay end
+        end
+        if not x then return false,y or "Nút chưa hiện" end
+        pcall(function() VIM:SendMouseMoveEvent(mx,my,game) end)
         task.wait(0.08)
-        if not state.autoQuest or not state.autoFarm or UIS:GetFocusedTextBox() or not inside() then return false,"Chờ UI" end
+        if not state.autoQuest or not state.autoFarm or UIS:GetFocusedTextBox() then return false,"Chờ UI" end
+        local ok,why=check(x,y)
+        if not ok then return false,why end
         local live,button,current,matched=npcPage(screen(),npc)
         if current~=page or live~=dialog or not matched or not button then return false,"UI đã đổi" end
-        VIM:SendMouseButtonEvent(x,mouseY,0,true,game,0)
+        VIM:SendMouseButtonEvent(mx,my,0,true,game,0)
         task.wait(0.07)
-        VIM:SendMouseButtonEvent(x,mouseY,0,false,game,0)
+        VIM:SendMouseButtonEvent(mx,my,0,false,game,0)
         return true
     end
     local function talk(q,h,r)
