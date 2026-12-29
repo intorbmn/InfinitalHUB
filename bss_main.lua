@@ -3715,8 +3715,7 @@ local function setupQuests()
         if r.Position.Z< -100 and not travel(h,r,WP.giua_doc_mountain_4,stop,3,false,true) then return false end
         return travel(h,r,pad.Position,stop,3,false,true)
     end
-    local function npcPage(root,npc)
-        local dialog=root and (root:FindFirstChild("NPC") or root:FindFirstChild("NPC",true))
+    local function inspectPage(dialog,npc)
         if not dialog or not dialog:IsA("GuiObject") or not dialog.Visible then return end
         local prompt,matched,choice
         local lines={}
@@ -3739,6 +3738,41 @@ local function setupQuests()
         local overlay=dialog:FindFirstChild("ButtonOverlay",true)
         if overlay and (not overlay:IsA("GuiButton") or not overlay.Visible) then overlay=nil end
         return dialog,matched and not choice and (prompt or overlay),table.concat(lines,"\n"),matched,overlay
+    end
+    local cachedDialog,scanAt=nil,0
+    local function npcPage(root,npc)
+        if not root then return end
+        local direct=root:FindFirstChild("NPC")
+        local d,p,line,m,o=inspectPage(direct,npc)
+        if m and p then return d,p,line,m,o end
+        if cachedDialog and cachedDialog.Parent then
+            local frame,btn,msg,ok,overlay=inspectPage(cachedDialog,npc)
+            if ok and btn then return frame,btn,msg,ok,overlay end
+        end
+        if not pg or not pg.GetDescendants or os.clock()<scanAt then return d,p,line,m,o end
+        scanAt=os.clock()+1.2
+        for _,v in ipairs(pg:GetDescendants()) do
+            if not (v:IsA("TextLabel") or v:IsA("TextButton")) or not v.Visible then continue end
+            if not v.ContentText:lower():gsub("%s+"," "):find("click to continue",1,true) then continue end
+            local node=v.Parent
+            local visible=true
+            while node and node~=pg do
+                if (node:IsA("GuiObject") and not node.Visible) or (node:IsA("ScreenGui") and not node.Enabled) then visible=false;break end
+                node=node.Parent
+            end
+            if not visible then continue end
+            node=v.Parent
+            while node and node:IsA("GuiObject") do
+                local frame,btn,msg,ok,overlay=inspectPage(node,npc)
+                if ok then
+                    cachedDialog=node
+                    return frame,btn,msg,ok,overlay
+                end
+                node=node.Parent
+            end
+            d=d or v.Parent
+        end
+        return d,p,line,m,o
     end
     local function advancePage(dialog,prompt,overlay,attempt,npc,page)
         if not VIM then return false,"Thiếu VIM" end
@@ -3774,7 +3808,11 @@ local function setupQuests()
         local function stop()
             return not active(q) or not pad.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
         end
-        targetLabel.Text="Trả quest • "..q.npc
+        local function status(msg)
+            note.Text=msg
+            targetLabel.Text=msg
+        end
+        status("Đến bệ • "..q.npc)
         if npcPage(screen(),q.npc) then
             -- Resume the open conversation before routing.
         elseif q.npc=="Polar Bear" then
@@ -3786,25 +3824,26 @@ local function setupQuests()
             end
         elseif not moveThroughPath(h,r,{},pad.Position,"Trả quest • "..q.npc,stop) then return end
         if stop() then return end
+        status("Kiểm tra E • "..q.npc)
         deadline=os.clock()+40
         local renew=recurring(q)
         local before={}
         for name in pairs(readQuests()) do before[name]=true end
-        local presses,again=0,0
+        local presses,again,retried=0,0,false
         local lastPage,retryAt,attempts=nil,0,0
         while not stop() do
             task.wait(0.35)
             if stop() then return end
-            if UIS:GetFocusedTextBox() then continue end
+            if UIS:GetFocusedTextBox() then status("Đang nhập chữ");continue end
             local root=screen()
-            if not root then return end
+            if not root then status("Chờ ScreenGui");continue end
             local button=root:FindFirstChild("ActivateButton")
-            local box=button and button:FindFirstChild("TextBox")
+            local box=button and button:FindFirstChild("TextBox",true)
             local dialog,prompt,page,matched,overlay=npcPage(root,q.npc)
             if dialog then
                 deadline=os.clock()+40
                 if not matched then
-                    note.Text="Chờ đóng hội thoại khác"
+                    status("Chờ đóng hội thoại khác")
                     continue
                 end
                 if presses==0 then
@@ -3814,24 +3853,25 @@ local function setupQuests()
                 if renew and repeatNpc[q.npc] then repeatNpc[q.npc].expires=os.clock()+120 end
                 again=os.clock()+1
                 if page~=lastPage then
+                    status("Đọc thoại • "..q.npc)
                     lastPage,retryAt,attempts=page,os.clock()+0.2,0
                     continue
                 end
                 if not prompt or attempts>=3 then
-                    note.Text=(prompt and "Cần click tay • " or "Chờ nút • ")..q.npc
+                    status((prompt and "Cần click tay • " or "Chờ nút • ")..q.npc)
                     continue
                 end
                 if os.clock()>=retryAt then
                     local ok,clicked,reason=pcall(advancePage,dialog,prompt,overlay,attempts,q.npc,page)
                     if ok and clicked then
                         attempts+=1
-                        note.Text="Click "..attempts.." • "..q.npc
+                        status("Click "..attempts.." • "..q.npc)
                     elseif not ok then
-                        note.Text="Lỗi click • "..q.npc
+                        status("Lỗi click • "..q.npc)
                         warn("BeeField NPC click",clicked)
                         attempts+=1
                     else
-                        note.Text=reason.." • "..q.npc
+                        status(reason.." • "..q.npc)
                     end
                     retryAt=os.clock()+1.5
                 end
@@ -3845,16 +3885,31 @@ local function setupQuests()
                     for name,nextQ in pairs(all) do
                         if not before[name] and nextQ.npc==q.npc and recurring(nextQ) then return end
                     end
-                    if all[q.name] or not renew then continue end
+                    if all[q.name] or not renew then
+                        status("Chưa thấy thoại • "..q.npc)
+                        if presses>=2 or retried or not all[q.name] or not all[q.name].ready then continue end
+                        if not box or not button.Visible or not box.Text:lower():find("talk") then continue end
+                        retried=true;presses=0
+                    end
                 end
-                if not box or not button.Visible or not box.Text:find(q.npc,1,true) then continue end
-                local text=box.Text:lower()
+                if not button or not button.Visible then status("Chờ nút E • "..q.npc);continue end
+                local text=box and box.Text:lower() or ""
+                if not text:find(q.npc:lower(),1,true) and button.GetDescendants then
+                    for _,v in ipairs(button:GetDescendants()) do
+                        if v:IsA("TextLabel") or v:IsA("TextButton") then
+                            local value=v.ContentText:lower()
+                            if v.Visible and value:find(q.npc:lower(),1,true) then text=value;break end
+                        end
+                    end
+                end
+                if not text:find(q.npc:lower(),1,true) then status("Chưa đúng E • "..q.npc);continue end
                 if not text:find("talk") or text:find("buy") or text:find("cost") then return end
                 if presses>=2 then return end
                 if presses==0 then
                     if not all[q.name] or not all[q.name].ready then return end
                     if renew then repeatNpc[q.npc]={old=q.name,before=before,expires=os.clock()+120} end
                 end
+                status("Nhấn E • "..q.npc)
                 pressE();presses+=1;again=os.clock()+2
             end
         end
