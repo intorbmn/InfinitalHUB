@@ -446,7 +446,7 @@ do
 	end
 end
 local frame0 = Instance.new("Frame", gui)
-frame0.Size = UDim2.new(0,500,0,335)
+frame0.Size = UDim2.fromOffset(500,35)
 frame0.Position = UDim2.fromScale(0.2, 0.075)
 frame0.BackgroundTransparency = 1
 local title = Instance.new("TextLabel", frame0)
@@ -461,8 +461,14 @@ local closeBtn = makeBtn(title, UDim2.new(1,-35,0,2), UDim2.new(0,30,0,30), "X")
 closeBtn.BackgroundColor3 = Color3.fromRGB(180,50,50); closeBtn.Font = Enum.Font.GothamBold
 local minimizeBtn = makeBtn(title, UDim2.new(1,-70,0,2), UDim2.new(0,30,0,30), "-")
 minimizeBtn.BackgroundColor3 = Color3.fromRGB(100,100,100); minimizeBtn.Font = Enum.Font.GothamBold
-local tabRow = Instance.new("Frame", frame0)
-tabRow.Size = UDim2.new(1,0,0,30); tabRow.Position = UDim2.new(0,0,0,35)
+-- Fixed layout below the draggable title. Only visibility changes on toggle.
+state.body=Instance.new("Frame",frame0)
+state.body.Name="WindowBody"
+state.body.Position=UDim2.fromOffset(0,35)
+state.body.Size=UDim2.fromOffset(500,300)
+state.body.BackgroundTransparency=1
+local tabRow = Instance.new("Frame", state.body)
+tabRow.Size = UDim2.new(1,0,0,30); tabRow.Position = UDim2.fromOffset(0,0)
 tabRow.BackgroundColor3 = Color3.fromRGB(25,25,25); tabRow.BorderSizePixel = 0
 local tabMainBtn = Instance.new("TextButton", tabRow)
 tabMainBtn.Size = UDim2.new(0.25,0,1,0); tabMainBtn.Position = UDim2.new(0,0,0,0)
@@ -484,8 +490,8 @@ tabSettingBtn.Size = UDim2.new(0.25,0,1,0); tabSettingBtn.Position = UDim2.new(0
 tabSettingBtn.Text = "Setting"; tabSettingBtn.Font = Enum.Font.GothamBold
 tabSettingBtn.TextSize = 13; tabSettingBtn.TextColor3 = Color3.new(1,1,1)
 tabSettingBtn.BackgroundColor3 = Color3.fromRGB(40,40,40); tabSettingBtn.BorderSizePixel = 0
-local contentFrame = Instance.new("Frame", frame0)
-contentFrame.Size = UDim2.new(1,0,0,270); contentFrame.Position = UDim2.new(0,0,0,65)
+local contentFrame = Instance.new("Frame", state.body)
+contentFrame.Size = UDim2.new(1,0,0,270); contentFrame.Position = UDim2.fromOffset(0,30)
 contentFrame.BackgroundColor3 = Color3.fromRGB(40,40,40); contentFrame.BorderSizePixel = 0
 contentFrame.BackgroundTransparency = 0.2; createUICorner(contentFrame)
 local mainTab = Instance.new("Frame", contentFrame)
@@ -3093,7 +3099,7 @@ do
         local button=screen and screen:FindFirstChild("ActivateButton")
         if button and button.Visible then return true end
         if state.autoQuest or state.oneShot or state.boost or state.usingStation then return true end
-        if not state.minimized and (state.activeTab=="farm" or state.activeTab=="misc") then return true end
+        if not state.minimized and state.activeTab=="misc" and os.clock()>=(state.resumeUI or 0) then return true end
         for _,e in ipairs(ui.stations) do if opt[e.key] and opt[e.master] then return true end end
         return false
     end
@@ -3515,37 +3521,44 @@ local function setupQuests()
         end
     end
     local snapshot,turn,stamp,since={},nil,nil,0
+    local rendered
     local function refresh()
         local all=readQuests()
         snapshot=all
         inherit(all)
-        local names={}
-        for name in pairs(all) do table.insert(names,name) end
-        table.sort(names,function(a,b)
-            if (chosen[a]==true)~=(chosen[b]==true) then return chosen[a]==true end
-            return a<b
-        end)
-        for name,b in pairs(rows) do if not all[name] then b:Destroy();rows[name]=nil end end
         local count=0
-        for i,name in ipairs(names) do
-            local b=rows[name]
-            if not b then
-                b=makeBtn(list,u(0,0),u(219,24),"")
-                rows[name]=b;b.TextSize=11;b.TextTruncate=Enum.TextTruncate.AtEnd
-                b.TextXAlignment=Enum.TextXAlignment.Left;createUICorner(b,5)
-                b.Activated:Connect(function()
-                    chosen[name]=not chosen[name] or nil
-                    if not chosen[name] and snapshot[name] and recurring(snapshot[name]) then repeatNpc[snapshot[name].npc]=nil end
-                    state.questField=nil;turn=nil;stamp=nil;table.clear(blocked)
-                end)
+        for name in pairs(all) do if chosen[name] then count+=1 end end
+        if not state.minimized and state.activeTab=="farm" and os.clock()>=(state.resumeUI or 0) then
+            local names={}
+            for name in pairs(all) do table.insert(names,name) end
+            table.sort(names,function(a,b)
+                if (chosen[a]==true)~=(chosen[b]==true) then return chosen[a]==true end
+                return a<b
+            end)
+            local key=tostring(count).."|"..table.concat(names,"\n")
+            if rendered~=key then
+                for name,b in pairs(rows) do if not all[name] then b:Destroy();rows[name]=nil end end
+                for i,name in ipairs(names) do
+                    local b=rows[name]
+                    if not b then
+                        b=makeBtn(list,u(0,0),u(219,24),"")
+                        rows[name]=b;b.TextSize=11;b.TextTruncate=Enum.TextTruncate.AtEnd
+                        b.TextXAlignment=Enum.TextXAlignment.Left;createUICorner(b,5)
+                        b.Activated:Connect(function()
+                            chosen[name]=not chosen[name] or nil
+                            if not chosen[name] and snapshot[name] and recurring(snapshot[name]) then repeatNpc[snapshot[name].npc]=nil end
+                            state.questField=nil;turn=nil;stamp=nil;table.clear(blocked)
+                        end)
+                    end
+                    b.Position=u(0,(i-1)*27)
+                    b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
+                    b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
+                end
+                title.Text="Auto Quest  ·  "..count.."/"..#names
+                list.CanvasSize=u(0,#names*27)
+                rendered=key
             end
-            b.Position=u(0,(i-1)*27)
-            b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
-            b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
-            if chosen[name] then count+=1 end
         end
-        title.Text="Auto Quest  ·  "..count.."/"..#names
-        list.CanvasSize=u(0,#names*27)
         if not state.autoQuest or not state.autoFarm or count==0 then
             turn=nil;state.questField=nil;stamp=nil
             note.Text=#names==0 and "Mở Quests trong game để đồng bộ" or count==0 and "Chọn một hoặc nhiều quest" or "Đang tắt"
@@ -3732,7 +3745,7 @@ local function setupQuests()
     state.setQuest=set
     task.spawn(function()
         while state.scriptEnabled do
-            if state.autoQuest or (not state.minimized and state.activeTab=="farm") then
+            if state.autoQuest or (not state.minimized and state.activeTab=="farm" and os.clock()>=(state.resumeUI or 0)) then
                 local ok,err=pcall(refresh)
                 if not ok then
                     state.questField=nil;turn=nil;note.Text="Chưa đọc được quest"
@@ -4158,37 +4171,12 @@ do
 		end
 	end)
 end
-do
-    -- Only the outer clip changes height. Tab contents keep their layout.
-    local info=TweenInfo.new(0.14,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
-    local collapse=TweenService:Create(frame0,info,{Size=UDim2.fromOffset(500,35)})
-    local expand=TweenService:Create(frame0,info,{Size=frame0.Size})
-    state.connect(collapse.Completed,function(result)
-        if result~=Enum.PlaybackState.Completed or not state.minimized then return end
-        contentFrame.Visible=false
-        tabRow.Visible=false
-    end)
-    state.connect(expand.Completed,function(result)
-        if result==Enum.PlaybackState.Completed and not state.minimized then
-            frame0.ClipsDescendants=false
-        end
-    end)
-    state.connect(minimizeBtn.MouseButton1Click,function()
-        state.minimized=not state.minimized
-        frame0.ClipsDescendants=true
-        if state.minimized then
-            expand:Cancel()
-            minimizeBtn.Text="+"
-            collapse:Play()
-        else
-            collapse:Cancel()
-            minimizeBtn.Text="-"
-            tabRow.Visible=true
-            contentFrame.Visible=true
-            expand:Play()
-        end
-    end)
-end
+state.connect(minimizeBtn.MouseButton1Click,function()
+    state.minimized=not state.minimized
+    state.body.Visible=not state.minimized
+    minimizeBtn.Text=state.minimized and "+" or "-"
+    state.resumeUI=os.clock()+0.25
+end)
 closeBtn.MouseButton1Click:Connect(function()
 	saveSettings()
 	state.stopDig()
