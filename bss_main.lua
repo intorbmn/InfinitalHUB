@@ -792,7 +792,13 @@ do
 		local card=Instance.new("Frame",miscTab)
 		card.Position=u(x,y); card.Size=u(230,36); card.BorderSizePixel=0
 		card.BackgroundTransparency=1;card.BackgroundColor3=COL_OFF; createUICorner(card,7)
-		caption(card,10,0,165,36,name)
+		caption(card,10,0,key=="petal" and 88 or 165,36,name)
+        if key=="petal" then
+            local config=makeBtn(card,u(100,6),u(68,24),"config")
+            config.TextSize=12
+            createUICorner(config,5)
+            ui.petalConfig=config
+        end
 		if key then
 			local _,set=makeBoolBtn(card,u(178,8),u(40,20),false,function(v) opt[key]=v end)
 			ui.set[key]=set
@@ -842,8 +848,6 @@ do
         if deg<292 then return 8 end
         return 9
     end
-    local open=makeBtn(miscTab,u(14,246),u(474,23),"")
-    open.TextSize=12
     local panel=Instance.new("Frame",miscTab)
     panel.Size=UDim2.fromScale(1,1)
     panel.BackgroundColor3=Color3.fromRGB(35,35,35)
@@ -867,7 +871,6 @@ do
             if on then table.insert(chosen,palette[i][1]) end
         end
         local label=modes[opt.petalMode]
-        open.Text="Màu Petal   •   "..label.."   ("..#chosen..")"
         mode.Text="Chế độ: "..label.."  ›"
         hint.Text=opt.petalMode==1 and "Nhặt mọi màu. Bấm Chế độ để đổi cách lọc."
             or opt.petalMode==2 and "Nhặt màu đã chọn trước, sau đó nhặt các màu còn lại."
@@ -899,7 +902,7 @@ do
         end)
     end
     mode.Activated:Connect(function() opt.petalMode=opt.petalMode%3+1;refresh() end)
-    open.Activated:Connect(function() panel.Visible=true end)
+    ui.petalConfig.Activated:Connect(function() panel.Visible=true end)
     close.Activated:Connect(function() panel.Visible=false end)
     ui.setPetalFilter({})
 end
