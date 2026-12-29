@@ -2801,6 +2801,9 @@ do
         return stats
     end
     local function buttonState(e)
+        if not e.pad then return end
+        local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not root or (root.Position-e.pad.Position).Magnitude>6 then return end
         local screen=pg:FindFirstChild("ScreenGui")
         local button=screen and screen:FindFirstChild("ActivateButton")
         local box=button and button:FindFirstChild("TextBox")
@@ -2811,9 +2814,10 @@ do
         if name=="field booster" and (text:find("blue") or text:find("red")) then return end
         local h,m,s=text:match("(%d+):(%d%d):(%d%d)")
         if not h then m,s=text:match("(%d+):(%d%d)") end
-        if m and tonumber(s)<60 then return (tonumber(h) or 0)*3600+tonumber(m)*60+tonumber(s) end
+        if m and tonumber(s)<60 and (tonumber(m)>0 or tonumber(s)>0 or (tonumber(h) or 0)>0) then return (tonumber(h) or 0)*3600+tonumber(m)*60+tonumber(s) end
         local hours,mins,secs=text:match("(%d+)%s*h"),text:match("(%d+)%s*m"),text:match("(%d+)%s*s")
-        if hours or mins or secs then return (tonumber(hours) or 0)*3600+(tonumber(mins) or 0)*60+(tonumber(secs) or 0) end
+        local duration=(tonumber(hours) or 0)*3600+(tonumber(mins) or 0)*60+(tonumber(secs) or 0)
+        if duration>0 then return duration end
         if text:find("%d") or text:find("wait") or text:find("cooldown") or text:find("require") then return end
         if text:find("use "..name,1,true) or text:find("use the "..name,1,true) then return 0 end
     end
@@ -2893,12 +2897,16 @@ do
             local toy=folder and folder:FindFirstChild(entry.name)
             local pad=toy and toy:FindFirstChild("Platform")
             entry.pad=pad and pad:IsA("BasePart") and pad or nil
+            local cd=toy and toy:FindFirstChild("Cooldown")
+            entry.free=cd and (tonumber(cd.Value) or 0)>0 and not toy:FindFirstChild("CostType") and not toy:FindFirstChild("CostAmount")
             entry.left=remaining(entry,toy,now)
             entry.sample=os.clock()
             ready=ready or entry.left~=nil
             local status=formatTime(entry.left)
             if not entry.pad then status="Thiếu máy"
-            elseif entry.left==0 and (entry.retry or 0)>os.clock() then status="Thử lại sau" end
+            elseif not entry.free then status="Bỏ qua"
+            elseif (entry.left or 0)==0 and (entry.retry or 0)>os.clock() then status="Thử lại sau"
+            elseif entry.left==nil then status=state.usingStation==entry and "Đang kiểm tra" or "Cần đến máy" end
             entry.clock.Text=status
             entry.clock.TextColor3=status=="Sẵn sàng" and Color3.fromRGB(110,232,146) or Color3.fromRGB(212,216,225)
         end
@@ -2912,15 +2920,18 @@ do
         elseif state.boost then
             ui.stationInfo.Text="Buff • "..state.boost.name.."   "..formatTime(math.ceil(state.boost.expires-now))
         elseif state.note and os.clock()<state.noteUntil then ui.stationInfo.Text=state.note
-        elseif not ready then ui.stationInfo.Text="Chưa có ToyTimes • Đứng gần máy để đọc đồng hồ"
+        elseif not ready then ui.stationInfo.Text="Chỉ đọc và dùng máy tại chỗ khi có nút E"
         elseif not opt.autoBooster and not opt.autoDispenser then ui.stationInfo.Text="Mở config để chọn máy"
-        else ui.stationInfo.Text="Tự chọn máy miễn phí gần nhất • Tạm dừng khi nộp phấn" end
+        else ui.stationInfo.Text="Auto chỉ dùng máy miễn phí tại chỗ khi có nút E" end
     end
     local function note(text)
         state.note=text;state.noteUntil=os.clock()+6
         ui.stationInfo.Text=text
     end
     local function enabled()
+        local screen=pg:FindFirstChild("ScreenGui")
+        local button=screen and screen:FindFirstChild("ActivateButton")
+        if button and button.Visible then return true end
         if state.oneShot or state.boost or state.usingStation or state.activeTab=="misc" then return true end
         for _,e in ipairs(ui.stations) do if opt[e.key] and opt[e.master] then return true end end
         return false
@@ -2940,7 +2951,8 @@ do
     end)
     local nextCheck=0
     local function available(e)
-        return opt[e.key] and e.pad and e.pad.Parent and e.left==0
+        return opt[e.key] and e.free and e.pad and e.pad.Parent and (e.left==nil or e.left==0)
+            and not UIS:GetFocusedTextBox() and buttonState(e)==0
             and os.clock()-(e.sample or 0)<3 and (e.retry or 0)<=os.clock()
     end
     local function eligible(e)
@@ -2958,6 +2970,7 @@ do
     ui.once.Activated:Connect(function()
         if state.oneShot then endRun();return end
         if state.usingStation then note("Đang sử dụng máy, hãy đợi hoàn tất");return end
+        refresh()
         local run={pending={},total=0,ok=0}
         local chosen=0
         for _,e in ipairs(ui.stations) do
@@ -2965,7 +2978,7 @@ do
             if available(e) then run.pending[e]=true;run.total+=1 end
         end
         if run.total==0 then
-            note(chosen==0 and "Chọn máy trong config trước" or "Chưa có máy sẵn sàng với cooldown đã biết")
+            note(chosen==0 and "Chọn máy trong config trước" or "Không có máy đã chọn nào hiện nút E sẵn sàng")
             return
         end
         state.oneShot=run
@@ -3007,27 +3020,9 @@ do
                 or not opt[e.key] or not pad.Parent or not r.Parent or player.Character~=r.Parent or h.Health<=0
                 or base~=selectedFields[1] or pad.Parent:FindFirstChild("CostType")~=nil or pad.Parent:FindFirstChild("CostAmount")~=nil
         end
-        local function interrupt()
-            return cancel() or not eligible(e) or e.pad~=pad
-        end
         state.usingStation=e
-        nav.stopPatrol()
         local function visit()
-            local label="Đến "..e.short
-            targetLabel.Text=label
-            note(label)
-            state.airTravel(h,r,pad.Position,e.name,interrupt)
-            if interrupt() then return end
-            if not moveThroughPath(h,r,{},pad.Position,label,interrupt) or interrupt() then return end
-            local deadline=os.clock()+1.6
-            repeat
-                if interrupt() then return end
-                if (r.Position-pad.Position).Magnitude<=6 and prompt(e) then break end
-                h:MoveTo(pad.Position)
-                task.wait(0.1)
-            until os.clock()>=deadline
-            if interrupt() or (r.Position-pad.Position).Magnitude>6 or not prompt(e) then return end
-            h:MoveTo(r.Position)
+            if cancel() or not eligible(e) or e.pad~=pad or not prompt(e) then return end
             local before=snapshot
             local pressed=os.clock()
             pressE()
