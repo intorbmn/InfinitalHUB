@@ -3263,7 +3263,7 @@ local function setupQuests()
         l.TextXAlignment=Enum.TextXAlignment.Left;l.TextTruncate=Enum.TextTruncate.AtEnd
         return l
     end
-    local title=label(2,25,13);title.Text="Auto Quest Q30"
+    local title=label(2,25,13);title.Text="Auto Quest Q31"
     local note=label(109,21,11);note.Text="Mở Quests trong game để đồng bộ"
     local list=Instance.new("ScrollingFrame",panel)
     list.Position=u(6,29);list.Size=u(225,79);list.BackgroundTransparency=1
@@ -3436,8 +3436,7 @@ local function setupQuests()
     local function timer(sp)
         local timerGui=sp:FindFirstChild("TimerGui",true)
         local label=timerGui and timerGui:FindFirstChild("TimerLabel",true)
-        if timerGui and not timerGui.Enabled then return 0 end
-        if label and label.Visible then
+        if timerGui and timerGui.Enabled and label and label.Visible then
             local t=clean(label.Text)
             local h,m,s=t:match("(%d+):(%d+):(%d+)")
             if not h then m,s=t:match("(%d+):(%d+)") end
@@ -3449,8 +3448,27 @@ local function setupQuests()
         local cd=sp:FindFirstChild("Cooldown")
         if last and cd and last>1e9 then return math.max(0,math.ceil(last+cd.Value-workspace:GetServerTimeNow())) end
     end
-    local respawns={}
-    local function mobs()
+    local respawns,checked,defer={},{},{}
+    local probe
+    local function species(id)
+        if id:find("Mantis") then return "mantis" end
+        if id:find("Rhino") or id=="PineappleBeetle" then return "rhino beetle" end
+        if id:find("Rose") then return "scorpion" end
+        if id=="Spider Cave" then return "spider" end
+        return "ladybug"
+    end
+    local function mobs(all)
+        local now=os.clock()
+        local needed={}
+        for name,q in pairs(all) do
+            if not chosen[name] or q.ready then continue end
+            for _,t in ipairs(q.tasks) do
+                if t:find("complete!",1,true) or t:find("robo bear",1,true) or not (t:find("defeat") or t:find("kill")) then continue end
+                for _,k in ipairs({"ladybug","rhino","mantis","spider","scorpion"}) do
+                    if t:find(k,1,true) then needed[k=="rhino" and "rhino beetle" or k]=true end
+                end
+            end
+        end
         local live,waits={},{}
         local function put(name,field,left)
             if not field or not left then return end
@@ -3459,22 +3477,27 @@ local function setupQuests()
             else waits[name]=math.min(waits[name] or math.huge,left) end
         end
         local folder=workspace:FindFirstChild("MonsterSpawners")
-        if folder then
-            for id,field in pairs(zones) do
-                local sp=folder:FindFirstChild(id)
-                local kind=sp and sp:FindFirstChild("MonsterType")
-                if kind then
-                    local left=timer(sp)
-                    local now=os.clock()
-                    if left then
-                        respawns[id]=now+left
-                    elseif respawns[id] and now-respawns[id]<180 then
-                        left=math.max(0,math.ceil(respawns[id]-now))
-                    end
-                    put(kind.Value:lower(),field,left)
-                end
+        local nextProbe
+        for id,field in pairs(zones) do
+            local kind=species(id)
+            local sp=folder and folder:FindFirstChild(id)
+            local left=sp and timer(sp)
+            if left and left>0 then
+                respawns[id]=now+left
+                checked[id]=nil
+            elseif respawns[id] then
+                left=math.max(0,math.ceil(respawns[id]-now))
+            end
+            put(kind,field,left)
+            if not needed[kind] then checked[id]=nil;continue end
+            if left~=nil or checked[id] or (defer[id] or 0)>now or (blocked[field] or 0)>now then continue end
+            if probe and probe.id==id then
+                if now-probe.start>75 then defer[id]=now+90 else nextProbe=probe end
+            elseif not nextProbe and FIELDS[field] then
+                nextProbe={id=id,field=field,start=now}
             end
         end
+        probe=nextProbe
         for _,mob in ipairs(monsters:GetChildren()) do
             local part=getBeePartFromModel(mob)
             if part then
@@ -3487,6 +3510,34 @@ local function setupQuests()
             end
         end
         return live,waits
+    end
+    function state.checkSpawn(h,r,field)
+        if not state.autoQuest or not probe or probe.field~=field then return false end
+        local p=probe
+        local folder=workspace:FindFirstChild("MonsterSpawners")
+        local sp=folder and folder:FindFirstChild(p.id)
+        local goal=FIELDS[field].pos
+        if sp then
+            local part=sp:IsA("BasePart") and sp or sp:FindFirstChildWhichIsA("BasePart",true)
+            if part then goal=part.Position end
+        end
+        local diff=goal-r.Position
+        local d=Vector3.new(diff.X,0,diff.Z).Magnitude
+        targetLabel.Text="Kiểm tra • "..p.id
+        if d>14 then
+            p.arrived=nil
+            if not p.move or os.clock()-p.move>0.5 then
+                p.move=os.clock()
+                h:MoveTo(Vector3.new(goal.X,r.Position.Y,goal.Z))
+            end
+        else
+            p.arrived=p.arrived or os.clock()
+            if os.clock()-p.arrived>=3 then
+                if sp then checked[p.id]=true else defer[p.id]=os.clock()+90 end
+                probe=nil
+            end
+        end
+        return true
     end
     local function plan(all,live,waits,now)
         local scores,progress={},{}
@@ -3577,7 +3628,7 @@ local function setupQuests()
                     b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
                     b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
                 end
-                title.Text="Auto Quest Q30 · "..count.."/"..#names
+                title.Text="Auto Quest Q31 · "..count.."/"..#names
                 list.CanvasSize=u(0,#names*27)
                 rendered=key
             end
@@ -3600,7 +3651,12 @@ local function setupQuests()
                 return
             end
         end
-        local live,waits=mobs()
+        local live,waits=mobs(all)
+        if probe then
+            state.questField=probe.field;turn=nil;stamp=nil
+            note.Text="Dò • "..probe.id
+            return
+        end
         local now=os.clock()
         local field,sig,npc,soon=plan(all,live,waits,now)
         if field and (sig~=stamp or field~=state.questField) then stamp=sig;since=now end
@@ -4218,6 +4274,7 @@ task.spawn(function()
 		
 		local fieldName, fieldData = getSelectedFieldData()
 		if not isInField(hrp.Position,fieldData) then fieldName=nil end
+        if fieldName and state.checkSpawn(hum,hrp,fieldName) then continue end
 		if not fieldName then
 			local targetFieldName, targetFieldData = getSelectedFieldData()
 			if not targetFieldName then
