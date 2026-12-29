@@ -1929,6 +1929,7 @@ local function moveThroughPath(h,r,points,dest,label,interrupt,stump)
 end
 
 function state.field()
+    if state.autoQuest then return state.questField or selectedFields[1] end
     local b=state.boost
     if b and opt.followBoost and b.base==selectedFields[1] and b.untilTime>os.clock() then return b.name end
     return selectedFields[1]
@@ -3099,7 +3100,7 @@ do
         local screen=pg:FindFirstChild("ScreenGui")
         local button=screen and screen:FindFirstChild("ActivateButton")
         if button and button.Visible then return true end
-        if state.oneShot or state.boost or state.usingStation or state.activeTab=="misc" then return true end
+        if state.autoQuest or state.activeTab=="farm" or state.oneShot or state.boost or state.usingStation or state.activeTab=="misc" then return true end
         for _,e in ipairs(ui.stations) do if opt[e.key] and opt[e.master] then return true end end
         return false
     end
@@ -3248,8 +3249,334 @@ local function toggleFarm()
 	if state.autoFarm then
 		hiveChecked = false  -- cho phép check lại khi bật
 	end
+	if not state.autoFarm and state.autoQuest then state.setQuest(false) end
 	updateFarmStatus(state.autoFarm)
 end
+local function setupQuests()
+    local u,c=UDim2.fromOffset,Color3.fromRGB
+    local panel=Instance.new("Frame",farmTab)
+    panel.Position=u(253,130);panel.Size=u(237,133)
+    panel.BackgroundColor3=c(30,39,53);panel.BorderSizePixel=0;createUICorner(panel,8)
+    local function label(y,h,size)
+        local l=Instance.new("TextLabel",panel)
+        l.Position=u(9,y);l.Size=u(218,h);l.BackgroundTransparency=1
+        l.TextColor3=c(204,221,245);l.Font=Enum.Font.GothamMedium;l.TextSize=size
+        l.TextXAlignment=Enum.TextXAlignment.Left;l.TextTruncate=Enum.TextTruncate.AtEnd
+        return l
+    end
+    local title=label(2,25,13);title.Text="Auto Quest"
+    local note=label(109,21,11);note.Text="Mở Quests trong game để đồng bộ"
+    local list=Instance.new("ScrollingFrame",panel)
+    list.Position=u(6,29);list.Size=u(225,79);list.BackgroundTransparency=1
+    list.BorderSizePixel=0;list.ScrollBarThickness=3;list.CanvasSize=u(0,0)
+    local rows,chosen,blocked,repeatNpc={},{},{},{}
+    state.questChoices=chosen
+    local npcs={"Polar Bear","Bucko Bee","Riley Bee"}
+    local zones={
+        MushroomBush="Mushroom Field",["Ladybug Bush"]="Clover Field",["Rhino Bush"]="Clover Field",
+        ["Ladybug Bush 2"]="Strawberry Field",["Ladybug Bush 3"]="Strawberry Field",
+        ["Rhino Cave 1"]="Blue Flower Field",["Rhino Cave 2"]="Bamboo Field",["Rhino Cave 3"]="Bamboo Field",
+        PineappleBeetle="Pineapple Patch",PineappleMantis1="Pineapple Patch",
+        ForestMantis1="Pine Tree Forest",ForestMantis2="Pine Tree Forest",
+        ["Spider Cave"]="Spider Field",RoseBush="Rose Field",RoseBush2="Rose Field"
+    }
+    local function clean(s)
+        return (s:gsub("<[^>]->",""):gsub("%s+"," "):match("^%s*(.-)%s*$"))
+    end
+    local function texts(node)
+        local result={}
+        local function add(x)
+            if x:IsA("TextLabel") or x:IsA("TextButton") then
+                local t=clean(x.Text)
+                if t~="" then table.insert(result,t) end
+            end
+        end
+        add(node)
+        for _,x in ipairs(node:GetDescendants()) do add(x) end
+        return result
+    end
+    local function screen() return pg:FindFirstChild("ScreenGui") end
+    local function readQuests()
+        local root=screen()
+        local menus=root and root:FindFirstChild("Menus")
+        local tab=menus and menus:FindFirstChild("Quests",true)
+        local content=tab and (tab:FindFirstChild("Content",true) or tab)
+        local out={}
+        if not content then return out end
+        for _,bar in ipairs(content:GetDescendants()) do
+            if bar.Name~="TitleBar" and not (bar.Name=="Title" and not bar.Parent:FindFirstChild("TitleBar") and bar.Parent.Name~="TitleBar") then continue end
+            local card=bar.Parent
+            local name=""
+            for _,s in ipairs(texts(bar)) do if #s>#name then name=s end end
+            if #name<3 or name=="Quests" or out[name] then continue end
+            local q={name=name,tasks={}}
+            for _,npc in ipairs(npcs) do if name:find(npc,1,true) then q.npc=npc end end
+            local stats=state.machineStats
+            local active=stats and type(stats.Quests)=="table" and stats.Quests.Active
+            if type(active)=="table" then
+                for key,item in pairs(active) do
+                    if type(item)=="table" and (key==name or item.Name==name or item.Title==name) then
+                        for _,npc in ipairs(npcs) do
+                            if item.NPC==npc or item.Giver==npc then q.npc=npc end
+                        end
+                    end
+                end
+            end
+            local seen,finished=0,0
+            local processed={}
+            for _,x in ipairs(card:GetDescendants()) do
+                if x==bar or x:IsDescendantOf(bar) or not (x:IsA("TextLabel") or x:IsA("TextButton")) then continue end
+                local t=clean(x.Text):lower():gsub(",","")
+                if t=="" then continue end
+                local row=x.Parent
+                if row~=card and not processed[row] then
+                    local combined=table.concat(texts(row)," "):lower():gsub(",","")
+                    local _,n=combined:gsub("%d+%s*/%s*%d+","")
+                    if n==1 or (n==0 and combined:find("complete!",1,true)) then
+                        t=combined;processed[row]=true
+                    end
+                elseif processed[row] then continue end
+                local a,b=t:match("(%d+)%s*/%s*(%d+)")
+                local done=t=="complete" or t:find("complete!",1,true) or t:find("completed",1,true) or (a and tonumber(a)>=tonumber(b))
+                if t:find("talk to",1,true) or t:find("return to",1,true) then
+                    for _,npc in ipairs(npcs) do
+                        if t:find(npc:lower(),1,true) then q.npc=npc;q.ready=true end
+                    end
+                end
+                if a or done or t:match("^%a+%s+%d") or t:match("^defeat ") or t:match("^collect ") then
+                    seen+=1
+                    if done then finished+=1;continue end
+                    local line=t
+                    if a and not t:find("%a") and x.Parent~=card then line=table.concat(texts(x.Parent)," "):lower():gsub(",","") end
+                    table.insert(q.tasks,line)
+                end
+            end
+            q.ready=q.ready or (seen>0 and seen==finished) or name:lower():find("complete!",1,true)~=nil
+            out[name]=q
+        end
+        return out
+    end
+    local function timer(sp)
+        local timerGui=sp:FindFirstChild("TimerGui",true)
+        local label=timerGui and timerGui:FindFirstChild("TimerLabel",true)
+        if timerGui and not timerGui.Enabled then return 0 end
+        if label and label.Visible then
+            local t=clean(label.Text)
+            local h,m,s=t:match("(%d+):(%d+):(%d+)")
+            if not h then m,s=t:match("(%d+):(%d+)") end
+            if m then return (tonumber(h) or 0)*3600+tonumber(m)*60+tonumber(s) end
+        end
+        local stats=state.machineStats
+        local times=stats and stats.MonsterTimes
+        local last=type(times)=="table" and tonumber(times[sp.Name])
+        local cd=sp:FindFirstChild("Cooldown")
+        if last and cd and last>1e9 then return math.max(0,math.ceil(last+cd.Value-workspace:GetServerTimeNow())) end
+    end
+    local function mobs()
+        local live,waits={},{}
+        local function put(name,field,left)
+            if not field or not left then return end
+            if left==0 then
+                live[name]=live[name] or {};live[name][field]=true
+            else waits[name]=math.min(waits[name] or math.huge,left) end
+        end
+        local folder=workspace:FindFirstChild("MonsterSpawners")
+        if folder then
+            for id,field in pairs(zones) do
+                local sp=folder:FindFirstChild(id)
+                local kind=sp and sp:FindFirstChild("MonsterType")
+                if kind then put(kind.Value:lower(),field,timer(sp)) end
+            end
+        end
+        for _,mob in ipairs(monsters:GetChildren()) do
+            local part=getBeePartFromModel(mob)
+            if part then
+                for _,name in ipairs({"ladybug","rhino beetle","mantis","spider","scorpion"}) do
+                    if mob.Name:lower():find(name,1,true) then
+                        local field=getCurrentField(part)
+                        put(name,field,0)
+                    end
+                end
+            end
+        end
+        return live,waits
+    end
+    local function plan(all,live,waits,now)
+        local scores,progress={},{}
+        local soon,turn
+        local function offer(field,t,weight)
+            if not field or not FIELDS[field] or (blocked[field] or 0)>now then return end
+            scores[field]=(scores[field] or 0)+weight
+            progress[field]=progress[field] or {}
+            table.insert(progress[field],t)
+        end
+        for name,q in pairs(all) do
+            if not chosen[name] then continue end
+            if q.ready and q.npc and (blocked[q.npc] or 0)<=now then turn=turn or q end
+            for _,t in ipairs(q.tasks) do
+                if t:find("defeat") or t:find("kill") then
+                    for _,kind in ipairs({"ladybug","rhino beetle","mantis","spider","scorpion"}) do
+                        if not t:find(kind,1,true) and not (kind=="rhino beetle" and t:find("rhino")) then continue end
+                        for field in pairs(live[kind] or {}) do offer(field,t,3) end
+                        if waits[kind] and (not soon or waits[kind]<soon.time) then soon={name=kind,time=waits[kind]} end
+                    end
+                elseif t:find("pollen") or t:find("goo ") or t:find("token") then
+                    if t:find("donate") or t:find("use ") or t:find("planter") or t:find("craft") or t:find("goo ") or t:find("feed ") then continue end
+                    local field
+                    for f in pairs(FIELDS) do
+                        if t:find(f:lower(),1,true) and (not field or #f>#field) then field=f end
+                    end
+                    if not field and not t:find(" from ") and not t:find(" in ") then
+                        if t:find("red pollen") then field="Rose Field"
+                        elseif t:find("blue pollen") then field="Pine Tree Forest"
+                        elseif t:find("white pollen") then field="Spider Field"
+                        elseif t:find("pollen") or t:find("collect %d+ tokens") then field=selectedFields[1] end
+                    end
+                    offer(field,t,1)
+                end
+            end
+        end
+        local best,score=nil,0
+        for field,n in pairs(scores) do
+            if n>score or (n==score and field==state.questField) then best,score=field,n end
+        end
+        if best then table.sort(progress[best]) end
+        return best,best and table.concat(progress[best],"|"),turn,soon
+    end
+    local function inherit(all)
+        for name,q in pairs(all) do
+            if q.npc and repeatNpc[q.npc] and not all[repeatNpc[q.npc]] and not q.ready then
+                chosen[repeatNpc[q.npc]]=nil;chosen[name]=true;repeatNpc[q.npc]=nil
+            end
+        end
+    end
+    local snapshot,turn,stamp,since={},nil,nil,0
+    local function refresh()
+        local all=readQuests()
+        snapshot=all
+        inherit(all)
+        local names={}
+        for name in pairs(all) do table.insert(names,name) end
+        table.sort(names)
+        for name,b in pairs(rows) do if not all[name] then originalTransparency[b]=nil;b:Destroy();rows[name]=nil end end
+        local count=0
+        for i,name in ipairs(names) do
+            local b=rows[name]
+            if not b then
+                b=makeBtn(list,u(0,0),u(219,24),"")
+                rows[name]=b;b.TextSize=11;b.TextTruncate=Enum.TextTruncate.AtEnd
+                b.TextXAlignment=Enum.TextXAlignment.Left;createUICorner(b,5)
+                b.Activated:Connect(function()
+                    chosen[name]=not chosen[name] or nil
+                    if not chosen[name] and snapshot[name] and snapshot[name].npc then repeatNpc[snapshot[name].npc]=nil end
+                    state.questField=nil;turn=nil;stamp=nil;table.clear(blocked)
+                end)
+            end
+            b.Position=u(0,(i-1)*27)
+            b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
+            b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
+            if chosen[name] then count+=1 end
+        end
+        title.Text="Auto Quest  ·  "..count.."/"..#names
+        list.CanvasSize=u(0,#names*27)
+        if not state.autoQuest or not state.autoFarm or count==0 then
+            turn=nil;state.questField=nil;stamp=nil
+            note.Text=#names==0 and "Mở Quests trong game để đồng bộ" or count==0 and "Chọn một hoặc nhiều quest" or "Đang tắt"
+            return
+        end
+        if returningToHive or capFull or state.talking then since=os.clock();return end
+        local live,waits=mobs()
+        local now=os.clock()
+        local field,sig,npc,soon=plan(all,live,waits,now)
+        if field and (sig~=stamp or field~=state.questField) then stamp=sig;since=now end
+        if field and now-since>90 then
+            blocked[field]=now+120
+            field,sig,npc,soon=plan(all,live,waits,now)
+            stamp=sig;since=now
+        end
+        state.questField=field;turn=npc
+        local fallback=selectedFields[1] or "Chọn field dự phòng"
+        note.Text=npc and ("Trả • "..npc.npc) or field or fallback
+        if soon and not npc then note.Text=string.format("%s %d:%02d · %s",soon.name,math.floor(soon.time/60),soon.time%60,field or fallback) end
+    end
+    local function active(q)
+        return state.scriptEnabled and state.autoFarm and state.autoQuest and chosen[q.name] and not capFull and not returningToHive
+    end
+    local function talk(q,h,r)
+        local folder=workspace:FindFirstChild("NPCs")
+        local npc=folder and folder:FindFirstChild(q.npc)
+        local pad=npc and npc:FindFirstChild("Platform")
+        if not pad or not pad:IsA("BasePart") then return end
+        local deadline=os.clock()+55
+        local function stop()
+            return not active(q) or not pad.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
+        end
+        if not moveThroughPath(h,r,{},pad.Position,"Trả quest • "..q.npc,stop) or stop() then return end
+        local presses,again=0,0
+        while not stop() and (r.Position-pad.Position).Magnitude<8 do
+            task.wait(0.35)
+            if stop() or UIS:GetFocusedTextBox() then return end
+            local root=screen()
+            if not root then return end
+            local button=root:FindFirstChild("ActivateButton")
+            local box=button and button:FindFirstChild("TextBox")
+            local dialog=root:FindFirstChild("NPC")
+            local overlay=dialog and dialog:FindFirstChild("ButtonOverlay",true)
+            if presses>0 and dialog and dialog:IsA("GuiObject") and dialog.Visible and overlay and overlay:IsA("GuiButton") and overlay.Visible then
+                local pos=overlay.AbsolutePosition+overlay.AbsoluteSize*0.5
+                if not VIM or overlay.AbsoluteSize.X<1 then return end
+                local hit=pg:GetGuiObjectsAtPosition(pos.X,pos.Y)
+                if not hit[1] or not (hit[1]==overlay or hit[1]:IsDescendantOf(dialog)) then return end
+                VIM:SendMouseButtonEvent(pos.X,pos.Y,0,true,game,0)
+                VIM:SendMouseButtonEvent(pos.X,pos.Y,0,false,game,0)
+                again=os.clock()+1
+            elseif os.clock()>again then
+                local all=readQuests()
+                for name,nextQ in pairs(all) do
+                    if name~=q.name and nextQ.npc==q.npc and not nextQ.ready then return end
+                end
+                if not box or not button.Visible or not box.Text:find(q.npc,1,true) then continue end
+                local text=box.Text:lower()
+                if not text:find("talk") or text:find("buy") or text:find("cost") then return end
+                if presses>=2 then return end
+                if presses==0 then
+                    if not all[q.name] or not all[q.name].ready then return end
+                    repeatNpc[q.npc]=q.name
+                end
+                pressE();presses+=1;again=os.clock()+2
+            end
+        end
+    end
+    function state.turnQuest(h,r)
+        local q=turn
+        if not q or not active(q) then return false end
+        turn=nil;state.talking=true
+        local ok,err=pcall(talk,q,h,r)
+        state.talking=false;blocked[q.npc]=os.clock()+60
+        if not ok then warn("BeeField quest NPC",err) end
+        return true
+    end
+    local _,set=makeBoolBtn(panel,u(184,5),u(40,19),false,function(on)
+        state.autoQuest=on
+        if on and not state.autoFarm then toggleFarm() end
+        if not on then state.questField=nil;turn=nil;stamp=nil end
+    end)
+    state.setQuest=set
+    saveTransparency(panel)
+    task.spawn(function()
+        while state.scriptEnabled do
+            if state.activeTab=="farm" or state.autoQuest then
+                local ok,err=pcall(refresh)
+                if not ok then
+                    state.questField=nil;turn=nil;note.Text="Chưa đọc được quest"
+                    if not state.questError then state.questError=true;warn("BeeField quest",err) end
+                end
+            end
+            task.wait(1)
+        end
+    end)
+end
+setupQuests()
 task.spawn(function()
 	while state.scriptEnabled do
 		task.wait(state.autoFarm and (returningToHive and 0.15 or 0.05) or (opt.standalone and (opt.red or opt.mobs) and 0.08 or 0.3))
@@ -3386,6 +3713,7 @@ task.spawn(function()
 			continue
 		end
 		if returningToHive then continue end
+        if state.turnQuest(hum,hrp) then continue end
         if state.visitStation(hum,hrp) then continue end
 		if not state.field() then
 			targetLabel.Text = "Chưa chọn field nào"
@@ -3530,7 +3858,7 @@ local function saveSettings(manual)
 	if not writefile then return false end
 	local data={version=2,walkSpeed=state.walkSpeed,jumpPower=state.jumpPower,speedOn=state.speedOn,jumpOn=state.jumpOn,outsideOnly=state.outsideOnly==true,
 		khoangcachpart=state.khoangcachpart,autoSp=autoSp,autoDig=state.digEnabled,
-		selectedField=selectedFields[1],discovered=table.clone(catalog.extra),tokenPriority={},misc=table.clone(opt),panel=state.farmPanel}
+		questChoices=table.clone(state.questChoices),selectedField=selectedFields[1],discovered=table.clone(catalog.extra),tokenPriority={},misc=table.clone(opt),panel=state.farmPanel}
 	for _,t in ipairs(ALL_TOKENS) do data.tokenPriority[t.id]=t.priority end
 	local ok,err=pcall(function()
 		local raw=HttpService:JSONEncode(data)
@@ -3575,6 +3903,10 @@ local function applySettings(data)
 	for k,commit in pairs(ui.boxes) do commit(misc[k]) end
 	setUseSpToggle(data.autoSp==true)
 	ui.dig(data.autoDig==true)
+    table.clear(state.questChoices)
+    if type(data.questChoices)=="table" then
+        for name,on in pairs(data.questChoices) do if type(name)=="string" and on==true then state.questChoices[name]=true end end
+    end
 	table.clear(selectedFields)
 	if FIELDS[data.selectedField] then table.insert(selectedFields,data.selectedField) end
 	for name,b in pairs(fieldBtnMap) do b.BackgroundColor3=name==selectedFields[1] and COL_ON or COL_OFF end
