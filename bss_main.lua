@@ -60,10 +60,9 @@ local COL_FIELD_ACTIVE = Color3.fromRGB(0, 150, 60)
 local state = {
 	scriptEnabled = true,
 	walkSpeed = 65, jumpPower = 90, khoangcachpart = 5,
-	minimized = false, isAnimating = false,
+	minimized = false,
 	autoFarm = false, activeTab = "main", farmPanel = "token",
 }
-local originalTransparency = {}
 local ALL_TOKENS = {
 	{id="rbxassetid://1472425802", name="Bear Morph", emoji="", priority=false},
 	{id="rbxassetid://1442700745", name="Rage", emoji="", priority=false},
@@ -1305,14 +1304,7 @@ tabMainBtn.MouseButton1Click:Connect(function() setActiveTab("main") end)
 tabFarmBtn.MouseButton1Click:Connect(function() setActiveTab("farm") end)
 tabMiscBtn.MouseButton1Click:Connect(function() setActiveTab("misc") end)
 tabSettingBtn.MouseButton1Click:Connect(function() setActiveTab("setting") end)
-local function saveTransparency(e)
-	if e:IsA("GuiObject") and not e:IsA("UICorner") and not e:IsA("UIListLayout")
-		and not e:IsA("UIGridLayout") and not e:IsA("UIPadding") then
-		originalTransparency[e] = e.BackgroundTransparency
-		for _, c in ipairs(e:GetChildren()) do saveTransparency(c) end
-	end
-end
-saveTransparency(contentFrame)
+
 local dragging, dragStart, startPos
 title.InputBegan:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -3100,7 +3092,8 @@ do
         local screen=pg:FindFirstChild("ScreenGui")
         local button=screen and screen:FindFirstChild("ActivateButton")
         if button and button.Visible then return true end
-        if state.autoQuest or state.activeTab=="farm" or state.oneShot or state.boost or state.usingStation or state.activeTab=="misc" then return true end
+        if state.autoQuest or state.oneShot or state.boost or state.usingStation then return true end
+        if not state.minimized and (state.activeTab=="farm" or state.activeTab=="misc") then return true end
         for _,e in ipairs(ui.stations) do if opt[e.key] and opt[e.master] then return true end end
         return false
     end
@@ -3532,7 +3525,7 @@ local function setupQuests()
             if (chosen[a]==true)~=(chosen[b]==true) then return chosen[a]==true end
             return a<b
         end)
-        for name,b in pairs(rows) do if not all[name] then originalTransparency[b]=nil;b:Destroy();rows[name]=nil end end
+        for name,b in pairs(rows) do if not all[name] then b:Destroy();rows[name]=nil end end
         local count=0
         for i,name in ipairs(names) do
             local b=rows[name]
@@ -3737,10 +3730,9 @@ local function setupQuests()
         if not on then state.questField=nil;turn=nil;stamp=nil end
     end)
     state.setQuest=set
-    saveTransparency(panel)
     task.spawn(function()
         while state.scriptEnabled do
-            if state.activeTab=="farm" or state.autoQuest then
+            if state.autoQuest or (not state.minimized and state.activeTab=="farm") then
                 local ok,err=pcall(refresh)
                 if not ok then
                     state.questField=nil;turn=nil;note.Text="Chưa đọc được quest"
@@ -4156,7 +4148,6 @@ do
 		info.Text=saved and "Đã lưu cấu hình" or "Không ghi được tệp"
 	end)
 	restore.Activated:Connect(restoreNow)
-	saveTransparency(settingTab)
 	restoreNow()
     state.movementReady=true
     state.syncMovement()
@@ -4167,67 +4158,37 @@ do
 		end
 	end)
 end
-local function fadeElement(e, t, dur)
-	local ti = TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	if e:IsA("TextButton") or e:IsA("TextLabel") or e:IsA("TextBox") then
-		local bg = (t == 0 and originalTransparency[e]) or t
-		TweenService:Create(e, ti, {TextTransparency=t, BackgroundTransparency=bg}):Play()
-	elseif e:IsA("Frame") or e:IsA("ScrollingFrame") then
-		local bg = (t == 0 and originalTransparency[e]) or t
-		TweenService:Create(e, ti, {BackgroundTransparency=bg}):Play()
-		for _, c in ipairs(e:GetChildren()) do
-			if c:IsA("GuiObject") and not c:IsA("UICorner") and not c:IsA("UIListLayout")
-				and not c:IsA("UIGridLayout") and not c:IsA("UIPadding") then
-				fadeElement(c, t, dur)
-			end
-		end
-	end
+do
+    -- Only the outer clip changes height. Tab contents keep their layout.
+    local info=TweenInfo.new(0.14,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+    local collapse=TweenService:Create(frame0,info,{Size=UDim2.fromOffset(500,35)})
+    local expand=TweenService:Create(frame0,info,{Size=frame0.Size})
+    state.connect(collapse.Completed,function(result)
+        if result~=Enum.PlaybackState.Completed or not state.minimized then return end
+        contentFrame.Visible=false
+        tabRow.Visible=false
+    end)
+    state.connect(expand.Completed,function(result)
+        if result==Enum.PlaybackState.Completed and not state.minimized then
+            frame0.ClipsDescendants=false
+        end
+    end)
+    state.connect(minimizeBtn.MouseButton1Click,function()
+        state.minimized=not state.minimized
+        frame0.ClipsDescendants=true
+        if state.minimized then
+            expand:Cancel()
+            minimizeBtn.Text="+"
+            collapse:Play()
+        else
+            collapse:Cancel()
+            minimizeBtn.Text="-"
+            tabRow.Visible=true
+            contentFrame.Visible=true
+            expand:Play()
+        end
+    end)
 end
-minimizeBtn.MouseButton1Click:Connect(function()
-	if state.isAnimating then return end
-	state.isAnimating = true
-	state.minimized = not state.minimized
-	if state.minimized then
-		for _, c in ipairs(contentFrame:GetChildren()) do
-			if c:IsA("GuiObject") then
-				if c:IsA("TextBox") then c.TextEditable = false end
-				if c:IsA("TextButton") then c.Active = false; c.AutoButtonColor = false end
-				fadeElement(c, 1, 0.2)
-			end
-		end
-		for _, c in ipairs(tabRow:GetChildren()) do
-			if c:IsA("TextButton") then c.Active = false; c.AutoButtonColor = false end
-			if c:IsA("GuiObject") then fadeElement(c, 1, 0.2) end
-		end
-		task.wait(0.2)
-		TweenService:Create(contentFrame, TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,0)}):Play()
-		TweenService:Create(tabRow,       TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,0)}):Play()
-		minimizeBtn.Text = "+"
-		task.wait(0.3)
-		contentFrame.Visible = false; tabRow.Visible = false
-		frame0.Size = UDim2.new(0,500,0,35)
-	else
-		contentFrame.Visible = true; tabRow.Visible = true
-		TweenService:Create(tabRow,       TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,30)}):Play()
-		TweenService:Create(contentFrame, TweenInfo.new(0.3,Enum.EasingStyle.Quad), {Size=UDim2.new(1,0,0,270)}):Play()
-		minimizeBtn.Text = "-"
-		task.wait(0.3)
-		for _, c in ipairs(contentFrame:GetChildren()) do
-			if c:IsA("GuiObject") then
-				if c:IsA("TextBox") then c.TextEditable = true end
-				if c:IsA("TextButton") then c.Active = true; c.AutoButtonColor = true end
-				fadeElement(c, 0, 0.2)
-			end
-		end
-		for _, c in ipairs(tabRow:GetChildren()) do
-			if c:IsA("TextButton") then c.Active = true; c.AutoButtonColor = true end
-			if c:IsA("GuiObject") then fadeElement(c, 0, 0.2) end
-		end
-		task.wait(0.2)
-		frame0.Size = UDim2.new(0,500,0,335)
-	end
-	state.isAnimating = false
-end)
 closeBtn.MouseButton1Click:Connect(function()
 	saveSettings()
 	state.stopDig()
