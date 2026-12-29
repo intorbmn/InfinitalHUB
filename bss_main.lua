@@ -772,8 +772,20 @@ fieldPanelBtn.MouseButton1Click:Connect(function()
 	tokenPanelBtn.BackgroundColor3 = COL_OFF
 	fieldPanelBtn.BackgroundColor3 = COL_FIELD_ACTIVE
 end)
-local miscTab = Instance.new("Frame", contentFrame)
-miscTab.Size = UDim2.new(1,0,1,0); miscTab.BackgroundTransparency = 1; miscTab.Visible = false
+local miscTab=Instance.new("ScrollingFrame",contentFrame)
+miscTab.Size=UDim2.fromScale(1,1)
+miscTab.BackgroundTransparency=1
+miscTab.BorderSizePixel=0
+miscTab.Visible=false
+miscTab.Active=true
+miscTab.ScrollingDirection=Enum.ScrollingDirection.X
+miscTab.CanvasSize=UDim2.fromOffset(1000,0)
+miscTab.ScrollBarThickness=6
+miscTab.ScrollBarImageColor3=Color3.fromRGB(173,183,196)
+local miscLeft=Instance.new("Frame",miscTab)
+miscLeft.Size=UDim2.fromOffset(500,270)
+miscLeft.BackgroundTransparency=1
+
 local opt = {air=true,standalone=false,balloon=false,petal=false, precise=false, bubble=false, mobs=false, red=false, gap=16, radius=65, delay=0.2}
 local ui = {set={}, boxes={}}
 local function caption(parent,x,y,w,h,txt,accent)
@@ -786,10 +798,10 @@ local function caption(parent,x,y,w,h,txt,accent)
 end
 do
 	local u=UDim2.fromOffset
-	caption(miscTab,16,7,215,24,"NHẶT TRONG RUỘNG",true)
-	caption(miscTab,260,7,216,24,"DI CHUYỂN",true)
+	caption(miscLeft,16,7,215,24,"NHẶT TRONG RUỘNG",true)
+	caption(miscLeft,260,7,216,24,"DI CHUYỂN",true)
 	local function row(x,y,key,name)
-		local card=Instance.new("Frame",miscTab)
+		local card=Instance.new("Frame",miscLeft)
 		card.Position=u(x,y); card.Size=u(230,36); card.BorderSizePixel=0
 		card.BackgroundTransparency=1;card.BackgroundColor3=COL_OFF; createUICorner(card,7)
 		caption(card,10,0,key=="petal" and 88 or 165,36,name)
@@ -806,8 +818,8 @@ do
 	end
 	row(12,34,"petal","Nhặt Petal")
     row(12,70,"precise","Precise Bee")
-    caption(miscTab,36,99,148,20,"↳ Chỉ ô cuối")
-    local _,lastOnly=makeBoolBtn(miscTab,u(193,101),u(34,17),false,function(v) opt.preciseLast=v end)
+    caption(miscLeft,36,99,148,20,"↳ Chỉ ô cuối")
+    local _,lastOnly=makeBoolBtn(miscLeft,u(193,101),u(34,17),false,function(v) opt.preciseLast=v end)
     ui.set.preciseLast=lastOnly
 	row(12,118,"bubble","Chạm Bubble")
 	row(256,34,"mobs","Giữ khoảng cách quái")
@@ -815,8 +827,8 @@ do
 	row(256,118,nil,"")
 	row(12,160,nil,"Vòi phun tự động")
 	local function number(key,x,y,name,lo,hi)
-		caption(miscTab,x+10,y,155,36,name)
-		local box=makeBox(miscTab,u(x+160,y+4),u(60,28),"")
+		caption(miscLeft,x+10,y,155,36,name)
+		local box=makeBox(miscLeft,u(x+160,y+4),u(60,28),"")
 		box.BackgroundColor3=Color3.fromRGB(55,55,55)
 		local function commit(value)
 			local n=tonumber(value)
@@ -830,7 +842,7 @@ do
 	number("gap",256,118,"Cách quái (stud)",6,36)
 	number("radius",256,160,"Tầm nhặt (stud)",12,150)
 	row(256,199,"balloon","Nộp cả Balloon")
-	ui.live=caption(miscTab,16,229,470,17,"Chờ Auto Farm",true)
+	ui.live=caption(miscLeft,16,229,264,17,"Chờ Auto Farm",true)
     local palette={
         {"Trắng",242,242,242},{"Đỏ",240,57,64},{"Cam",255,145,36},{"Vàng",250,221,47},{"Lục",81,204,87},
         {"Ngọc",45,217,203},{"Lam",60,129,252},{"Tím",151,82,229},{"Hồng",255,105,195},{"Xám",105,105,105},{"Đen",16,16,18}
@@ -849,7 +861,7 @@ do
         if deg<292 then return 8 end
         return 9
     end
-    local panel=Instance.new("Frame",miscTab)
+    local panel=Instance.new("Frame",miscLeft)
     panel.Size=UDim2.fromScale(1,1)
     panel.BackgroundColor3=Color3.fromRGB(35,35,35)
     panel.BorderSizePixel=0
@@ -951,7 +963,7 @@ local sprinklerAttempts        = {} -- [fieldName] = số lần đặt thất b�
 local MAX_SPRINKLER_ATTEMPTS   = 3
 local SPRINKLER_RETRY_COOLDOWN = 8
 local _, setUseSpToggle = makeBoolBtn(
-	miscTab,
+	miscLeft,
 	UDim2.fromOffset(190,168),
 	UDim2.new(0, 36, 0, 18),
 	false,
@@ -965,7 +977,7 @@ local _, setUseSpToggle = makeBoolBtn(
 )
 do
 	local collectorName = "Petal Wand"
-	local label = Instance.new("TextLabel", miscTab)
+	local label = Instance.new("TextLabel", miscLeft)
 	label.Size = UDim2.fromOffset(170,24)
 	label.Position = UDim2.fromOffset(12,204)
 	label.BackgroundTransparency = 1
@@ -1015,6 +1027,7 @@ do
 	end
 	local function dig()
 		if not finishPress() then error("Input release failed") end
+        if state.usingStation then status("Tạm dừng");return end
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if not hum or hum.Health <= 0 then status("Chờ hồi sinh") return end
@@ -1091,8 +1104,115 @@ do
 		state.autoFarm = false
 		stop()
 	end)
-	local _,setDig=makeBoolBtn(miscTab, UDim2.fromOffset(190,206), UDim2.fromOffset(40,20), false, toggle)
+	local _,setDig=makeBoolBtn(miscLeft, UDim2.fromOffset(190,206), UDim2.fromOffset(40,20), false, toggle)
 	ui.dig=setDig
+do
+    local u=UDim2.fromOffset
+    local page=Instance.new("Frame",miscTab)
+    page.Size=u(500,262)
+    page.Position=u(500,0)
+    page.BackgroundTransparency=1
+    local function arrow(parent,x,y,w,title,to)
+        local b=makeBtn(parent,u(x,y),u(w,21),title)
+        b.TextSize=11
+        createUICorner(b,5)
+        b.Activated:Connect(function()
+            TweenService:Create(miscTab,TweenInfo.new(0.2),{CanvasPosition=Vector2.new(to,0)}):Play()
+        end)
+    end
+    arrow(miscLeft,286,240,198,"Booster & Dispenser  ›",500)
+    arrow(page,10,6,71,"‹  Misc",0)
+    caption(page,94,5,386,22,"FIELD BOOSTER  /  DISPENSER MIỄN PHÍ",true)
+    local specs={
+        {"Red Field Booster","Red Booster"},{"Blue Field Booster","Blue Booster"},{"Field Booster","Field Booster"},
+        {"Wealth Clock","Wealth Clock"},{"Free Ant Pass Dispenser","Free Ant Pass"},
+        {"Free Robo Pass Dispenser","Free Robo Pass"},{"Free Royal Jelly Dispenser","Free Royal Jelly"},
+        {"Strawberry Dispenser","Strawberry"},{"Blueberry Dispenser","Blueberry"},
+        {"Treat Dispenser","Treat"},{"Coconut Dispenser","Coconut"},{"Glue Dispenser","Glue"},{"Honey Dispenser","Honey"}
+    }
+    ui.stations={}
+    local function switch(parent,x,y,key)
+        local _,set=makeBoolBtn(parent,u(x,y),u(36,18),false,function(on)
+            opt[key]=on
+            if not on and key=="followBoost" then state.boost=nil end
+            if ui.stationCounts then ui.stationCounts() end
+        end)
+        ui.set[key]=set
+    end
+    local function group(y,title,key,first,last,boost)
+        local card=Instance.new("Frame",page)
+        card.Size=u(468,48);card.Position=u(14,y)
+        card.BackgroundColor3=Color3.fromRGB(46,46,46)
+        card.BorderSizePixel=0;createUICorner(card,6)
+        caption(card,12,1,194,24,title,true)
+        local summary=caption(card,12,23,288,20,"")
+        summary.TextSize=11
+        local config=makeBtn(card,u(308,10),u(85,28),"config")
+        createUICorner(config,5)
+        switch(card,416,15,key)
+        local panel=Instance.new("Frame",page)
+        panel.Size=u(500,260);panel.BackgroundColor3=Color3.fromRGB(35,35,35)
+        panel.Active=true;panel.BorderSizePixel=0;panel.Visible=false
+        caption(panel,15,7,310,26,title.."  /  Chọn máy",true)
+        local close=makeBtn(panel,u(395,7),u(88,26),"Xong")
+        createUICorner(close,4)
+        config.Activated:Connect(function()
+            if ui.machinePanel then ui.machinePanel.Visible=false end
+            ui.machinePanel=panel;panel.Visible=true
+        end)
+        close.Activated:Connect(function() panel.Visible=false end)
+        for i=first,last do
+            local s=specs[i]
+            local x=(i-first)<5 and 12 or 260
+            local top=40+((i-first)%5)*35
+            local k="auto:"..s[1]
+            caption(panel,x,top,115,26,s[2]).TextSize=12
+            local clock=caption(panel,x+113,top,81,26,"Chưa rõ")
+            clock.TextSize=11
+            switch(panel,x+194,top+4,k)
+            ui.stations[i]={name=s[1],short=s[2],key=k,clock=clock,booster=boost,master=key}
+        end
+        if boost then
+            caption(panel,260,40,195,26,"Farm field được buff",true)
+            switch(panel,454,44,"followBoost")
+            local help=caption(panel,260,73,220,62,"Dùng cùng Auto Farm để đổi ruộng và quay về khi hết buff.")
+            help.TextWrapped=true;help.TextSize=12
+        end
+        for j,label in ipairs({"Chọn tất cả","Bỏ chọn"}) do
+            local b=makeBtn(panel,u(14+(j-1)*126,222),u(118,28),label)
+            createUICorner(b,4)
+            b.Activated:Connect(function()
+                for i=first,last do ui.set[ui.stations[i].key](j==1) end
+            end)
+        end
+        -- Keep the whole overlay above both master switches.
+        panel.ZIndex=40
+        for _,x in ipairs(panel:GetDescendants()) do
+            if x:IsA("GuiObject") then x.ZIndex+=40 end
+        end
+        return function()
+            local n,ready=0,0
+            for i=first,last do
+                local e=ui.stations[i]
+                if opt[e.key] then
+                    n+=1
+                    if e.left==0 and e.pad and (e.retry or 0)<=os.clock() then ready+=1 end
+                end
+            end
+            summary.Text=string.format("Đã chọn %d/%d    •    Sẵn sàng %d",n,last-first+1,ready)
+        end
+    end
+    local boosters=group(40,"Auto Booster","autoBooster",1,3,true)
+    local dispensers=group(97,"Auto Dispenser","autoDispenser",4,#specs,false)
+    function ui.stationCounts() boosters();dispensers() end
+    ui.stationCounts()
+    ui.once=makeBtn(page,u(14,158),u(468,32),"Use All")
+    ui.once.BackgroundColor3=COL_ON;createUICorner(ui.once,5)
+    caption(page,16,194,470,20,"Dùng một lượt các máy đã chọn đang sẵn sàng, kể cả khi tắt Auto.").TextSize=12
+    ui.stationInfo=caption(page,16,220,470,32,"Mở config để chọn máy",true)
+    ui.stationInfo.TextWrapped=true
+end
+
 end
 local settingTab = Instance.new("Frame", contentFrame)
 settingTab.Size = UDim2.new(1,0,1,0); settingTab.BackgroundTransparency = 1; settingTab.Visible = false
@@ -1553,7 +1673,7 @@ local function travel(h,r,dest,stop,radius,manual)
     local ticket=trip
     local turn=1
     local function cancelled()
-        return ticket~=trip or not state.scriptEnabled or not state.autoFarm or not r.Parent
+        return ticket~=trip or not state.scriptEnabled or (not state.autoFarm and not state.usingStation) or not r.Parent
             or player.Character~=r.Parent or h.Health<=0 or (stop and stop())
     end
     local function near(q,d)
@@ -1693,7 +1813,7 @@ end
 local function moveThroughPath(h,r,points,dest,label,interrupt)
     local ticket=trip
     local function stop()
-        return ticket~=trip or not state.autoFarm or not state.scriptEnabled or not r.Parent
+        return ticket~=trip or (not state.autoFarm and not state.usingStation) or not state.scriptEnabled or not r.Parent
             or player.Character~=r.Parent or h.Health<=0 or (interrupt and interrupt())
     end
     targetLabel.Text=label
@@ -1712,10 +1832,14 @@ local function moveThroughPath(h,r,points,dest,label,interrupt)
     return arrived
 end
 
+function state.field()
+    local b=state.boost
+    if b and opt.followBoost and b.base==selectedFields[1] and b.untilTime>os.clock() then return b.name end
+    return selectedFields[1]
+end
 local function getSelectedFieldData()
-	if #selectedFields == 0 then return nil, nil end
-	local name = selectedFields[1]
-	return name, FIELDS[name]
+    local name=state.field()
+    return name,FIELDS[name]
 end
 local function pressE()
 	VIM:SendKeyEvent(true,  Enum.KeyCode.E, false, game)
@@ -1829,7 +1953,7 @@ local function placeSprinkler(hum, hrp, fieldData, fieldName)
 	local center = fieldData.pos
 	if (hrp.Position - center).Magnitude > 8 then
 		local arrived = moveWithJump(hum, hrp, center, function()
-			return not state.autoFarm or not autoSp or selectedFields[1]~=fieldName or capFull or hum.Health <= 0
+			return not state.autoFarm or not autoSp or state.field()~=fieldName or capFull or hum.Health <= 0
 		end)
 		if not arrived then return end
 	end
@@ -1909,7 +2033,7 @@ do
 end
 local function rebuildTokenCache()
 	tokenCache = {}
-	local fieldName = selectedFields[1]
+	local fieldName = state.field()
 	if not fieldName then return end
 	local fieldData = FIELDS[fieldName]
 	if not fieldData then return end
@@ -1922,7 +2046,7 @@ local function rebuildTokenCache()
 end
 state.connect(Collectibles.ChildAdded,function(child)
 	if child.Name ~= "C" or not child:IsA("BasePart") then return end
-	local fieldName = selectedFields[1]
+	local fieldName = state.field()
 	if not fieldName then return end
 	local fieldData = FIELDS[fieldName]
 	if fieldData and isInField(child.Position, fieldData) then
@@ -2551,7 +2675,7 @@ local function fly(h,r,dest,name,cannon,stop)
 	function state.airTravel(h,r,dest,name,interrupt)
 		if not opt.air or os.clock()<(nextTrip[name] or 0) then return end
 		local function stop()
-			return not state.scriptEnabled or not opt.air or not state.autoFarm or not r.Parent
+			return not state.scriptEnabled or not opt.air or (not state.autoFarm and not state.usingStation) or not r.Parent
 				or h.Health<=0 or player.Character~=r.Parent or interrupt()
 		end
 		if stop() or UIS:GetFocusedTextBox() or h.FloorMaterial==Enum.Material.Air then return end
@@ -2613,6 +2737,293 @@ local function hivePrompt()
 	if text:find("make honey",1,true) then return "start" end
 end
 local returningToHive = false
+do
+    local replicated=game:GetService("ReplicatedStorage")
+    local cache,tiles,records,loadedAt,tilesAt
+    local function module(name)
+        local obj=replicated:FindFirstChild(name,true)
+        if not obj or not obj:IsA("ModuleScript") then return end
+        local ok,res=pcall(require,obj)
+        if ok and type(res)=="table" then return res end
+    end
+    local function read(obj,method,key)
+        if not obj or type(obj[method])~="function" then return end
+        local ok,v=pcall(obj[method],key)
+        if ok and type(v)=="table" then return v end
+        ok,v=pcall(obj[method],obj,key)
+        if ok and type(v)=="table" then return v end
+    end
+    local function serverNow()
+        local value=workspace:FindFirstChild("OsTime")
+        local n=value and tonumber(value.Value)
+        if n and n>1000000000 then return n end
+        return workspace:GetServerTimeNow()
+    end
+    local function refreshStats()
+        local now=os.clock()
+        if not loadedAt or now-loadedAt>15 then
+            loadedAt=now
+            cache=cache or module("ClientStatCache")
+        end
+        if opt.followBoost and not tiles and (not tilesAt or now-tilesAt>15) then
+            tilesAt=now
+            tiles=module("BuffTileModule")
+        end
+        local stats=read(cache,"Get") or {}
+        local times=stats.ToyTimes
+        if type(times)~="table" then times=read(cache,"Get","ToyTimes") end
+        if type(times)=="table" and times.ToyTimes then times=times.ToyTimes end
+        if type(times)=="table" and not times.CoreStats and not times.Eggs then records=times else records=nil end
+        return stats
+    end
+    local function remaining(entry,toy,now)
+        if not toy or toy:FindFirstChild("CostType") or toy:FindFirstChild("CostAmount") then return end
+        local cooldown=toy:FindFirstChild("Cooldown")
+        local period=cooldown and tonumber(cooldown.Value)
+        if not period or period<=0 then return end
+        local stamp=records and records[entry.name]
+        if stamp==nil then
+            local folder=player:FindFirstChild("ToyTimes")
+            local v=folder and folder:FindFirstChild(entry.name)
+            if v then stamp=v.Value elseif records then return 0 else return end
+        end
+        if type(stamp)=="table" then stamp=stamp.LastUse or stamp.Time or stamp.LastUsed end
+        stamp=tonumber(stamp)
+        if not stamp then return end
+        if stamp==0 then return 0 end
+        if stamp>1e12 then stamp=stamp/1000 end
+        if stamp<1000000000 or stamp>now+10 then return end
+        return math.max(0,math.ceil(period+stamp-now))
+    end
+    local function formatTime(n)
+        if not n then return "Chưa rõ" end
+        if n<=0 then return "Sẵn sàng" end
+        return string.format("%02d:%02d:%02d",math.floor(n/3600),math.floor(n/60)%60,n%60)
+    end
+    local function expiry(t,now)
+        if type(t)~="table" then return end
+        local finish=tonumber(t.EndTime or t.Expiration or t.ExpiresAt or t.TimerEnd)
+        local start=tonumber(t.TimerStart or t.StartTime or t.Start)
+        local duration=tonumber(t.TimerDur or t.Duration or t.Dur)
+        if not finish and start and duration then finish=start+duration end
+        if finish and finish>now and finish<now+86400 then return finish end
+        if start and duration and start>0 and start<1000000000 and duration>0 and duration<=86400 then
+            local timer=workspace:FindFirstChild("ServerTime")
+            local t0=timer and tonumber(timer.Value)
+            if t0 and t0>=start and t0<start+duration then return now+start+duration-t0 end
+        end
+    end
+    local function buffSnapshot(stats,now)
+        local out={}
+        for name in pairs(FIELDS) do
+            local label=name.." Boost"
+            local data=type(stats.FieldBoosts)=="table" and stats.FieldBoosts[name]
+            local buffs=stats.ActiveBuffs or stats.Buffs
+            local finish=expiry(data,now) or expiry(type(buffs)=="table" and buffs[label],now)
+            if not finish and tiles then
+                local tile=read(tiles,"GetBuffTile",label)
+                finish=expiry(tile,now) or expiry(tile and tile.Timer,now)
+            end
+            if finish then out[name]=finish end
+        end
+        return out
+    end
+    local snapshot={}
+    local function refresh()
+        local stats=refreshStats()
+        local now=serverNow()
+        local folder=workspace:FindFirstChild("Toys")
+        local ready=false
+        for _,entry in ipairs(ui.stations) do
+            local toy=folder and folder:FindFirstChild(entry.name)
+            local pad=toy and toy:FindFirstChild("Platform")
+            entry.pad=pad and pad:IsA("BasePart") and pad or nil
+            entry.left=remaining(entry,toy,now)
+            entry.sample=os.clock()
+            ready=ready or entry.left~=nil
+            local status=formatTime(entry.left)
+            if not entry.pad then status="Thiếu máy"
+            elseif entry.left==0 and (entry.retry or 0)>os.clock() then status="Thử lại sau" end
+            entry.clock.Text=status
+            entry.clock.TextColor3=status=="Sẵn sàng" and Color3.fromRGB(110,232,146) or Color3.fromRGB(212,216,225)
+        end
+        ui.stationCounts()
+        if opt.followBoost then
+            local ok,buffs=pcall(buffSnapshot,stats,now)
+            if ok then snapshot=buffs end
+        end
+        if state.boost and (not opt.followBoost or state.boost.untilTime<=os.clock() or state.boost.expires<=now or state.boost.base~=selectedFields[1]) then state.boost=nil end
+        if state.oneShot then ui.stationInfo.Text="Use All • Đã dùng "..state.oneShot.ok.."/"..state.oneShot.total.."   "..(state.usingStation and state.usingStation.short or "")
+        elseif state.boost then
+            ui.stationInfo.Text="Buff • "..state.boost.name.."   "..formatTime(math.ceil(state.boost.expires-now))
+        elseif state.note and os.clock()<state.noteUntil then ui.stationInfo.Text=state.note
+        elseif not ready then ui.stationInfo.Text="Chưa đọc được dữ liệu hồi máy của người chơi"
+        elseif not opt.autoBooster and not opt.autoDispenser then ui.stationInfo.Text="Mở config để chọn máy"
+        else ui.stationInfo.Text="Tự chọn máy miễn phí gần nhất • Tạm dừng khi nộp phấn" end
+    end
+    local function note(text)
+        state.note=text;state.noteUntil=os.clock()+6
+        ui.stationInfo.Text=text
+    end
+    local function enabled()
+        if state.oneShot or state.boost or state.usingStation or state.activeTab=="misc" then return true end
+        for _,e in ipairs(ui.stations) do if opt[e.key] and opt[e.master] then return true end end
+        return false
+    end
+    task.spawn(function()
+        while state.scriptEnabled do
+            if enabled() then
+                local ok,err=pcall(refresh)
+                if not ok then
+                    for _,e in ipairs(ui.stations) do e.left=nil;e.clock.Text="Chưa rõ" end
+                    note("Không đọc được cooldown")
+                    if not state.stationError then warn(err);state.stationError=true end
+                end
+            end
+            task.wait(1)
+        end
+    end)
+    local nextCheck=0
+    local function available(e)
+        return opt[e.key] and e.pad and e.pad.Parent and e.left==0
+            and os.clock()-(e.sample or 0)<3 and (e.retry or 0)<=os.clock()
+    end
+    local function eligible(e)
+        if not available(e) then return false end
+        if state.oneShot then return state.oneShot.pending[e]==true end
+        return opt[e.master] and not (e.booster and state.boost and opt.followBoost)
+    end
+    local function endRun()
+        local run=state.oneShot
+        if not run then return end
+        state.oneShot=nil
+        ui.once.Text="Use All"
+        note("Use All • Đã xác nhận "..run.ok.."/"..run.total.." máy")
+    end
+    ui.once.Activated:Connect(function()
+        if state.oneShot then endRun();return end
+        if state.usingStation then note("Đang sử dụng máy, hãy đợi hoàn tất");return end
+        local run={pending={},total=0,ok=0}
+        local chosen=0
+        for _,e in ipairs(ui.stations) do
+            if opt[e.key] then chosen+=1 end
+            if available(e) then run.pending[e]=true;run.total+=1 end
+        end
+        if run.total==0 then
+            note(chosen==0 and "Chọn máy trong config trước" or "Chưa có máy sẵn sàng với cooldown đã biết")
+            return
+        end
+        state.oneShot=run
+        ui.once.Text="Dừng Use All"
+        nextCheck=0
+    end)
+    local function nearest(r)
+        if returningToHive or state.usingStation or os.clock()<nextCheck then return end
+        if capFull and state.autoFarm then return end
+        if not state.autoFarm and hivePrompt()=="running" then return end
+        local best,distance=nil,math.huge
+        for _,e in ipairs(ui.stations) do
+            if eligible(e) then
+                local d=(e.pad.Position-r.Position).Magnitude
+                if d<distance then best,distance=e,d end
+            end
+        end
+        if not best and state.oneShot then endRun() end
+        return best
+    end
+    function state.stationDue(r)
+        if os.clock()<(state.nextMachinePoll or 0) then return false end
+        state.nextMachinePoll=os.clock()+0.5
+        return nearest(r)~=nil
+    end
+    local function prompt(e)
+        if UIS:GetFocusedTextBox() then return false end
+        local screen=pg:FindFirstChild("ScreenGui")
+        local button=screen and screen:FindFirstChild("ActivateButton")
+        local box=button and button:FindFirstChild("TextBox")
+        if not box or not button.Visible then return false end
+        local text=box.Text:lower():gsub("<[^>]+>","")
+        if text:find("ticket") or text:find("cost") or text:find("buy") or text:find("cooldown") or text:find("%d+:%d+") then return false end
+        local name=e.name:lower()
+        if name=="field booster" and (text:find("blue") or text:find("red")) then return false end
+        return text:find(name,1,true)~=nil or text:find(e.short:lower(),1,true)~=nil
+    end
+    function state.visitStation(h,r)
+        local e=nearest(r)
+        if not e then return false end
+        local pad,ticket,base=e.pad,trip,selectedFields[1]
+        local confirmed=false
+        local run=state.oneShot
+        local function cancel()
+            return ticket~=trip or not state.scriptEnabled or returningToHive or (capFull and state.autoFarm)
+                or state.oneShot~=run or (not run and not opt[e.master])
+                or not opt[e.key] or not pad.Parent or not r.Parent or player.Character~=r.Parent or h.Health<=0
+                or base~=selectedFields[1] or pad.Parent:FindFirstChild("CostType")~=nil or pad.Parent:FindFirstChild("CostAmount")~=nil
+        end
+        local function interrupt()
+            return cancel() or not eligible(e) or e.pad~=pad
+        end
+        state.usingStation=e
+        nav.stopPatrol()
+        local function visit()
+            local label="Đến "..e.short
+            targetLabel.Text=label
+            note(label)
+            state.airTravel(h,r,pad.Position,e.name,interrupt)
+            if interrupt() then return end
+            if not moveThroughPath(h,r,{},pad.Position,label,interrupt) or interrupt() then return end
+            local deadline=os.clock()+1.6
+            repeat
+                if interrupt() then return end
+                if (r.Position-pad.Position).Magnitude<=6 and prompt(e) then break end
+                h:MoveTo(pad.Position)
+                task.wait(0.1)
+            until os.clock()>=deadline
+            if interrupt() or (r.Position-pad.Position).Magnitude>6 or not prompt(e) then return end
+            h:MoveTo(r.Position)
+            local before=snapshot
+            local pressed=os.clock()
+            pressE()
+            repeat
+                task.wait(0.2)
+                if cancel() then return end
+                if e.left and e.left>0 and e.sample>pressed then
+                    confirmed=true
+                    if e.booster and opt.followBoost then
+                        for name,finish in pairs(snapshot) do
+                            if finish>(before[name] or 0)+1 then
+                                state.boost={name=name,expires=finish,base=base,untilTime=os.clock()+finish-serverNow()}
+                                note("Buff • "..name)
+                                return true
+                            end
+                        end
+                    else
+                        note("Đã dùng "..e.short)
+                        return true
+                    end
+                end
+            until os.clock()-pressed>5
+            if confirmed then
+                note("Đã dùng "..e.short.." • Chưa xác định được field buff")
+                return true
+            end
+        end
+        local ok,done=pcall(visit)
+        state.usingStation=nil
+        if run and run==state.oneShot then
+            run.pending[e]=nil
+            if ok and done then run.ok+=1 end
+            if not next(run.pending) then endRun() end
+        end
+        nextCheck=os.clock()+1
+        if not ok then warn("BeeField station",done) end
+        if (not ok or not done) and (not run or run==state.oneShot or not next(run.pending)) then
+            if not cancel() or confirmed or (run and not next(run.pending)) then e.retry=os.clock()+45 end
+            if not cancel() then note("Chưa xác nhận "..e.short.." • Thử lại sau") end
+        end
+        return true
+    end
+end
 
 local hiveChecked = false
 local function toggleFarm()
@@ -2635,6 +3046,12 @@ task.spawn(function()
 		task.wait(state.autoFarm and (returningToHive and 0.15 or 0.05) or (opt.standalone and (opt.red or opt.mobs) and 0.08 or 0.3))
 		if not state.scriptEnabled then break end
 		if not state.autoFarm then
+            if state.oneShot or opt.autoBooster or opt.autoDispenser then
+                local char=player.Character
+                local h=char and char:FindFirstChildOfClass("Humanoid")
+                local r=char and char:FindFirstChild("HumanoidRootPart")
+                if h and r and h.Health>0 and state.visitStation(h,r) then continue end
+            end
 			if opt.standalone and (opt.red or opt.mobs) and not returningToHive then
 				local c=player.Character
 				local h=c and c:FindFirstChildOfClass("Humanoid")
@@ -2686,7 +3103,7 @@ task.spawn(function()
 						local h = c and c:FindFirstChild("HumanoidRootPart")
 						if not h then return {} end
 						if (h.Position - dest).Magnitude <= 50 then return {} end
-						local curFieldName = getAnyCurrentField(h) or (#selectedFields > 0 and selectedFields[1] or nil)
+						local curFieldName = getAnyCurrentField(h) or (#selectedFields > 0 and state.field() or nil)
 						return curFieldName and getPathToHive(curFieldName, h.Position) or {}
 					end
 					state.airTravel(hum2,h2,dest,"Hive",stopReturn)
@@ -2760,13 +3177,14 @@ task.spawn(function()
 			continue
 		end
 		if returningToHive then continue end
-		if #selectedFields == 0 then
+        if state.visitStation(hum,hrp) then continue end
+		if not state.field() then
 			targetLabel.Text = "Chưa chọn field nào"
 			hum:MoveTo(hrp.Position)
 			continue
 		end
-		if selectedFields[1] ~= lastSelectedField then
-			lastSelectedField = selectedFields[1];tokenCacheDirty=true
+		if state.field() ~= lastSelectedField then
+			lastSelectedField = state.field();tokenCacheDirty=true
 			nav.reset()
 			table.clear(sprinklerRetryAt)
 			table.clear(sprinklerAttempts)
@@ -2782,7 +3200,7 @@ task.spawn(function()
 			end
 			if isInField(hrp.Position, targetFieldData) then continue end
 			local destPos   = targetFieldData.pos
-			local interrupt = function() return not state.autoFarm or capFull or selectedFields[1]~=targetFieldName end
+			local interrupt = function() return not state.autoFarm or capFull or state.field()~=targetFieldName end
 			state.airTravel(hum,hrp,destPos,targetFieldName,interrupt)
 			if interrupt() or not hrp.Parent or hum.Health<=0 then continue end
 			if isInField(hrp.Position,targetFieldData) then nav.reset();continue end
@@ -2800,7 +3218,7 @@ task.spawn(function()
 		end
 		if nav.step(hum,hrp,fieldData) then nav.stopPatrol(); continue end
 		placeSprinkler(hum, hrp, fieldData, fieldName)
-		if not state.autoFarm or capFull or selectedFields[1]~=fieldName or not hrp.Parent or hum.Health<=0 then nav.stopPatrol();continue end
+		if not state.autoFarm or capFull or state.field()~=fieldName or not hrp.Parent or hum.Health<=0 then nav.stopPatrol();continue end
 		local target, name, isP = findBestTokenFast(hrp, fieldData, nil)
 		if not target then
 			targetLabel.Text = "[" .. fieldName .. "] Đang di chuyển trong ruộng"
@@ -2832,7 +3250,8 @@ task.spawn(function()
         while state.scriptEnabled do
             RunService.Heartbeat:Wait()
             if not state.scriptEnabled or not state.autoFarm or trip~=ticket or capFull
-                or selectedFields[1]~=fieldName or not hrp.Parent or hum.Health<=0 or player.Character~=char then break end
+                or state.field()~=fieldName or not hrp.Parent or hum.Health<=0 or player.Character~=char then break end
+            if state.stationDue(hrp) then break end
             local now=os.clock()
             local pos=hrp.Position
             if not isInField(pos,fieldData) then break end
@@ -2937,6 +3356,7 @@ local function applySettings(data)
 
 	local misc=type(data.misc)=="table" and data.misc or {}
 	opt.hold=misc.hold or 0.18
+    state.boost=nil
     ui.setPetalFilter(misc)
 	for k,set in pairs(ui.set) do set(misc[k]==true or (k=="air" and misc.air==nil)) end
 	for k,commit in pairs(ui.boxes) do commit(misc[k]) end
