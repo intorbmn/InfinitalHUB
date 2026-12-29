@@ -3382,6 +3382,13 @@ local function setupQuests()
                 end
                 local head=headers[lo]
                 if y<=head.y or t==head.q.name:lower():gsub(",","") then continue end
+                if t:find("talk to",1,true) or t:find("return to",1,true) then
+                    for _,npc in ipairs(npcs) do
+                        if t:find(npc:lower(),1,true) and (not head.q.npc or head.q.npc==npc) then
+                            head.q.npc=npc;head.q.handIn=true;head.q.ready=true
+                        end
+                    end
+                end
                 local action=t:match("^collect ") or t:match("^defeat ") or t:match("^kill ") or t:match("^feed ") or t:match("^catch ") or t:match("^gather ")
                 if action or t:match("^%d+%s*/") or t=="complete!" then
                     lines[head]=lines[head] or {}
@@ -3391,6 +3398,7 @@ local function setupQuests()
             for head,rows in pairs(lines) do
                 table.sort(rows,function(a,b)return a.y<b.y end)
                 local tasks={}
+                local completed,unresolved=0,0
                 local seen={}
                 for _,row in ipairs(rows) do
                     local t=row.t
@@ -3405,10 +3413,14 @@ local function setupQuests()
                         t=t..suffix
                     end
                     local a,b=t:match("(%d+)%s*/%s*(%d+)")
-                    if t:find("complete!",1,true) or (a and tonumber(a)>=tonumber(b)) then continue end
+                    if t:find("complete!",1,true) or (a and tonumber(a)>=tonumber(b)) then completed+=1;continue end
+                    if not a then unresolved+=1 end
                     if a and not seen[t] then seen[t]=true;table.insert(tasks,t) end
                 end
-                if #tasks>0 then
+                if head.q.handIn then table.clear(head.q.tasks);head.q.ready=true
+                elseif #tasks==0 and completed>0 and unresolved==0 and #head.q.tasks==0 then
+                    head.q.ready=true
+                elseif #tasks>0 then
                     head.q.ready=false
                     for _,line in ipairs(head.q.tasks) do
                         if not seen[line] and not line:match("^%d+%s*/") and not line:find("complete!",1,true) and not line:match("^collect ") and not line:match("^defeat ") then
@@ -3437,6 +3449,7 @@ local function setupQuests()
         local cd=sp:FindFirstChild("Cooldown")
         if last and cd and last>1e9 then return math.max(0,math.ceil(last+cd.Value-workspace:GetServerTimeNow())) end
     end
+    local respawns={}
     local function mobs()
         local live,waits={},{}
         local function put(name,field,left)
@@ -3450,7 +3463,16 @@ local function setupQuests()
             for id,field in pairs(zones) do
                 local sp=folder:FindFirstChild(id)
                 local kind=sp and sp:FindFirstChild("MonsterType")
-                if kind then put(kind.Value:lower(),field,timer(sp)) end
+                if kind then
+                    local left=timer(sp)
+                    local now=os.clock()
+                    if left then
+                        respawns[id]=now+left
+                    elseif respawns[id] and now-respawns[id]<180 then
+                        left=math.max(0,math.ceil(respawns[id]-now))
+                    end
+                    put(kind.Value:lower(),field,left)
+                end
             end
         end
         for _,mob in ipairs(monsters:GetChildren()) do
@@ -3523,6 +3545,7 @@ local function setupQuests()
     local snapshot,turn,stamp,since={},nil,nil,0
     local rendered
     local function refresh()
+        if state.talking then return end
         local all=readQuests()
         snapshot=all
         inherit(all)
@@ -3561,10 +3584,21 @@ local function setupQuests()
         end
         if not state.autoQuest or not state.autoFarm or count==0 then
             turn=nil;state.questField=nil;stamp=nil
-            note.Text=#names==0 and "Mở Quests trong game để đồng bộ" or count==0 and "Chọn một hoặc nhiều quest" or "Đang tắt"
+            note.Text=not next(all) and "Mở Quests trong game để đồng bộ" or count==0 and "Chọn một hoặc nhiều quest" or "Đang tắt"
             return
         end
-        if returningToHive or capFull or state.talking then since=os.clock();return end
+        if returningToHive or capFull or state.talking then
+            if returningToHive or capFull then note.Text="Đợi nộp phấn và Balloon" end
+            since=os.clock();return
+        end
+        for name,q in pairs(all) do
+            if chosen[name] and q.ready and q.npc and (blocked[q.npc] or 0)<=os.clock() then
+                if not turn then trip+=1;nav.stopPatrol() end
+                turn=q;state.questField=nil;stamp=nil
+                note.Text="Trả quest • "..q.npc
+                return
+            end
+        end
         local live,waits=mobs()
         local now=os.clock()
         local field,sig,npc,soon=plan(all,live,waits,now)
@@ -3661,16 +3695,39 @@ local function setupQuests()
     local function active(q)
         return state.scriptEnabled and state.autoFarm and state.autoQuest and chosen[q.name] and not capFull and not returningToHive
     end
+    local function polar(h,r,pad,stop)
+        if (r.Position-pad.Position).Magnitude<7 then return true end
+        if opt.air and r.Position.Y<95 then state.airTravel(h,r,pad.Position,"Polar Bear",stop) end
+        if stop() then return false end
+        if r.Position.Y<60 then
+            if not travel(h,r,WP.cong_15,stop,4,false) then
+                for _,p in ipairs({WP.dau_cau_thang_strawberry,WP.giua_cau_thang_strawberry,WP.cong_15}) do
+                    if stop() or not travel(h,r,p,stop,3,false,true) then return false end
+                end
+            end
+        end
+        if r.Position.Y<111 then
+            if not travel(h,r,WP.chan_doc_mountain,stop,4,false) then return false end
+            if not travel(h,r,WP.giua_doc_mountain,stop,3,true,true) then return false end
+        end
+        if r.Position.Z< -162 and not travel(h,r,WP.giua_doc_mountain_2,stop,3,false,true) then return false end
+        if r.Position.Z< -130 and not travel(h,r,WP.giua_doc_mountain_3,stop,3,false,true) then return false end
+        if r.Position.Z< -100 and not travel(h,r,WP.giua_doc_mountain_4,stop,3,false,true) then return false end
+        return travel(h,r,pad.Position,stop,3,false,true)
+    end
     local function talk(q,h,r)
         local folder=workspace:FindFirstChild("NPCs")
         local npc=folder and folder:FindFirstChild(q.npc)
         local pad=npc and npc:FindFirstChild("Platform")
-        if not pad or not pad:IsA("BasePart") then return end
+        if not pad or not pad:IsA("BasePart") then note.Text="Thiếu bệ • "..q.npc;return end
         local deadline=os.clock()+120
         local function stop()
             return not active(q) or not pad.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
         end
-        if routes[q.npc] then
+        targetLabel.Text="Trả quest • "..q.npc
+        if q.npc=="Polar Bear" then
+            if not polar(h,r,pad,stop) then return end
+        elseif routes[q.npc] then
             if (r.Position-pad.Position).Magnitude>=7 then
                 if not walkHQ(q,h,r,stop,false) or stop() then return end
                 if not travel(h,r,pad.Position,stop,3,true,true) then return end
@@ -3720,12 +3777,29 @@ local function setupQuests()
             end
         end
     end
+    local failures={}
     function state.turnQuest(h,r)
         local q=turn
+        local retry=state.retryQuest
+        if retry then
+            if not active(retry) or not snapshot[retry.name] or not snapshot[retry.name].ready then
+                state.retryQuest=nil
+            elseif not q and os.clock()<(blocked[retry.npc] or 0) then
+                note.Text="Thử lại • "..retry.npc
+                task.wait(0.15)
+                return true
+            else
+                state.retryQuest=nil
+                q=q or retry
+            end
+        end
         if not q or not active(q) then return false end
         turn=nil;state.talking=true
         local ok,err=pcall(talk,q,h,r)
-        if routes[q.npc] and active(q) and player.Character==r.Parent and h.Health>0 then
+        local returned=false
+        local readOK,after=pcall(readQuests)
+        if readOK and next(after) and not after[q.name] then returned=true end
+        if returned and routes[q.npc] and active(q) and player.Character==r.Parent and h.Health>0 then
             local deadline=os.clock()+45
             local function stopExit()
                 return not active(q) or not r.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
@@ -3733,14 +3807,31 @@ local function setupQuests()
             local exited,done=pcall(walkHQ,q,h,r,stopExit,true)
             if not exited or not done then note.Text="Chưa ra được HQ • "..q.npc end
         end
-        state.talking=false;blocked[q.npc]=os.clock()+60
+        state.talking=false
+        if returned then
+            failures[q.name]=nil
+            blocked[q.npc]=nil
+            inherit(after)
+            pcall(refresh)
+        elseif active(q) then
+            failures[q.name]=(failures[q.name] or 0)+1
+            if failures[q.name]>=3 then
+                failures[q.name]=nil
+                blocked[q.npc]=os.clock()+30
+                note.Text="Chưa trả được • "..q.npc
+            else
+                blocked[q.npc]=os.clock()+4
+                state.retryQuest=q
+                note.Text="Thử lại • "..q.npc
+            end
+        end
         if not ok then warn("BeeField quest NPC",err) end
         return true
     end
     local _,set=makeBoolBtn(panel,u(184,5),u(40,19),false,function(on)
         state.autoQuest=on
         if on and not state.autoFarm then toggleFarm() end
-        if not on then state.questField=nil;turn=nil;stamp=nil end
+        if not on then state.questField=nil;turn=nil;stamp=nil;state.retryQuest=nil end
     end)
     state.setQuest=set
     task.spawn(function()
