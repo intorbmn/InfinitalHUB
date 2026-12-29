@@ -1688,89 +1688,78 @@ local function travel(h,r,dest,stop,radius,manual)
         end
         local function run()
             local dodgeAt
+            local prior=r.Position
+            local lastJump=-math.huge
             for i,wp in ipairs(points) do
                 index=i
                 local q=wp.Position
                 local last=i==#points
                 local jump=wp.Action==Enum.PathWaypointAction.Jump
-                local limit=last and radius or (jump and 1.8 or math.clamp(h.WalkSpeed*0.052,2,4))
-                if cancelled() or blocked then return false end
-                local function direction(side)
-                    local offset=q-r.Position
-                    local x,z=offset.X,offset.Z
-                    if x*x+z*z<0.25 then
-                        local ahead=(points[i+1] and points[i+1].Position or dest)-r.Position
-                        x,z=ahead.X,ahead.Z
-                        if x*x+z*z<0.25 then x,z=r.CFrame.LookVector.X,r.CFrame.LookVector.Z end
-                    end
-                    local len=math.max(0.001,math.sqrt((x*x+z*z)*(1+side*side)))
-                    return Vector3.new((x-z*side)/len,0,(z+x*side)/len)
-                end
-                local function launch(side)
-                    h:Move(direction(side),false)
-                    if h.FloorMaterial~=Enum.Material.Air then h.Jump=true end
-                end
-                if near(q,limit) then
-                    if jump and not last then
-                        h:MoveTo(points[i+1].Position)
-                        if h.FloorMaterial~=Enum.Material.Air then h.Jump=true end
-                    end
-                    continue
-                end
-                local best,progress,issued=math.huge,os.clock(),os.clock()
-                local tries,untilTime,side=0,0,0
-                if jump then
-                    launch(0)
-                    untilTime=issued+0.2
-                else
-                    h:MoveTo(q)
-                end
+                local best,progress,tries=math.huge,os.clock(),0
+                local side,sideUntil=0,0
+                local jumpPending=jump
                 while true do
-                    task.wait(untilTime>0 and 0.015 or 0.03)
                     if cancelled() or blocked then return false end
                     if near(dest,radius) then h:MoveTo(dest);return true end
                     local now=os.clock()
                     if state.avoidDuringMove and state.avoidDuringMove(h,r) then
                         dodgeAt=dodgeAt or now
                         if now-dodgeAt>1.5 then return false end
+                        RunService.PreSimulation:Wait()
                         continue
                     elseif dodgeAt then
                         return false
                     end
-                    if near(q,limit) then
-                        if untilTime>0 then h:MoveTo(q) end
+                    local pos=r.Position
+                    local delta=q-pos
+                    local d=math.sqrt(delta.X*delta.X+delta.Z*delta.Z)
+                    local airborne=h.FloorMaterial==Enum.Material.Air
+                    local limit=last and radius or math.clamp(h.WalkSpeed*0.05,1.6,4)
+                    local passed=false
+                    if not last then
+                        local dx,dz=pos.X-prior.X,pos.Z-prior.Z
+                        local t=math.clamp(((q.X-prior.X)*dx+(q.Z-prior.Z)*dz)/math.max(0.001,dx*dx+dz*dz),0,1)
+                        local x,z=q.X-prior.X-t*dx,q.Z-prior.Z-t*dz
+                        passed=x*x+z*z<=limit*limit and (math.abs(delta.Y)<=5.5 or (airborne and delta.Y<0))
+                    end
+                    if passed or near(q,limit) then
+                        if jumpPending and not airborne and now-lastJump>0.2 then
+                            h.Jump=true
+                            lastJump=now
+                        end
                         break
                     end
-                    local delta=q-r.Position
-                    local d=math.sqrt(delta.X*delta.X+delta.Z*delta.Z)
                     if d<best-0.45 then
-                        progress,best,tries=now,d,0
-                    end
-                    if untilTime>0 then
-                        if now<untilTime then
-                            h:Move(direction(side),false)
-                            continue
-                        end
-                        h:MoveTo(q)
-                        issued,untilTime=now,0
-                    end
-                    if now-progress>1.45 then return false
+                        best,progress,tries=d,now,0
+                    elseif now-progress>1.45 then
+                        return false
                     elseif (tries==0 and now-progress>0.32) or (tries==1 and now-progress>0.88) then
-                        side=0
                         if tries==1 then
-                            side=turn*0.75
+                            side,sideUntil=turn*0.7,now+math.clamp(10/math.max(1,h.WalkSpeed),0.14,0.32)
                             turn=-turn
                         end
-                        launch(side)
                         tries+=1
-                        untilTime=now+math.clamp(10/math.max(1,h.WalkSpeed),0.15,0.28)
-                    elseif now-issued>3 then
-                        h:MoveTo(q)
-                        issued=now
+                        jumpPending=true
                     end
+                    if now>=sideUntil then side=0 end
+                    local x,z=delta.X,delta.Z
+                    if d<0.5 then
+                        local nextPoint=points[i+1] and points[i+1].Position or dest
+                        x,z=nextPoint.X-pos.X,nextPoint.Z-pos.Z
+                        if x*x+z*z<0.25 then x,z=r.CFrame.LookVector.X,r.CFrame.LookVector.Z end
+                    end
+                    local len=math.max(0.001,math.sqrt((x*x+z*z)*(1+side*side)))
+                    h:Move(Vector3.new((x-z*side)/len,0,(z+x*side)/len),false)
+                    if jumpPending and not airborne and now-lastJump>0.2 then
+                        h.Jump=true
+                        lastJump,jumpPending=now,false
+                    end
+                    prior=pos
+                    RunService.PreSimulation:Wait()
                 end
             end
-            return near(dest,radius)
+            if near(dest,radius) then h:MoveTo(dest);return true end
+            return false
         end
         local ok,result=pcall(run)
         if (not ok or not result) and r.Parent and h.Health>0 and ticket==trip and player.Character==r.Parent then h:Move(Vector3.zero,false) end
@@ -1793,7 +1782,6 @@ local function travel(h,r,dest,stop,radius,manual)
             end)
             local success=false
             if ok and points and #points>0 and not cancelled() then
-                if #points>1 and near(points[1].Position,4) and points[1].Action~=Enum.PathWaypointAction.Jump then table.remove(points,1) end
                 if (points[#points].Position-dest).Magnitude>radius then table.insert(points,{Position=dest}) end
                 success=follow(points,path)
             end
@@ -1801,7 +1789,6 @@ local function travel(h,r,dest,stop,radius,manual)
             if success then return true end
             if cancelled() then return false end
             if not ok or not points or #points==0 then break end
-            task.wait(0.1)
         end
     end
     if cancelled() then return false end
