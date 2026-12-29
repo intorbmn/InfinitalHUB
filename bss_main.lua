@@ -389,24 +389,35 @@ local function makeLabel(parent, pos, size, text)
 	applyStyle(l); return l
 end
 local function makeBeeFrame(parent, beeName)
-	local frame = Instance.new("Frame", parent)
-	frame.Size = UDim2.new(0,144,0,72)
-	frame.BackgroundColor3 = Color3.fromRGB(65,65,65)
-	frame.BorderSizePixel = 0
-	frame.BackgroundTransparency = 0.5
-	createUICorner(frame)
-	local lbl = Instance.new("TextLabel", frame)
-	lbl.Position = UDim2.new(0,6,0,4); lbl.Size = UDim2.new(0,96,0,30)
-	lbl.BackgroundTransparency = 1; lbl.Text = beeName
-	lbl.TextColor3 = Color3.new(1,1,1); lbl.Font = Enum.Font.Gotham
-	lbl.TextSize = 14; lbl.TextXAlignment = Enum.TextXAlignment.Left
-	local status = Instance.new("TextLabel", frame)
-	status.Position = UDim2.new(1,-42,0,4); status.Size = UDim2.new(0,36,0,30)
-	status.Text = ""; status.TextColor3 = Color3.new(1,1,1)
-	status.Font = Enum.Font.GothamBold; status.TextSize = 14
-	createUICorner(status)
-	local locBtn = makeBtn(frame, UDim2.new(0,6,0,38), UDim2.new(1,-12,0,28), "Locate")
-	return frame, status, locBtn
+    local u,c=UDim2.fromOffset,Color3.fromRGB
+    local frame=Instance.new("Frame",parent)
+    frame.Size=u(218,76)
+    frame.BackgroundColor3=c(30,39,53)
+    frame.BorderSizePixel=0
+    createUICorner(frame,10)
+    local accent=beeName=="Sticker" and c(255,197,88) or beeName=="Windy Bee" and c(103,202,255) or c(255,124,144)
+    local function label(x,y,w,h,title,size,color)
+        local l=Instance.new("TextLabel",frame)
+        l.Position=u(x,y);l.Size=u(w,h);l.BackgroundTransparency=1
+        l.Text=title;l.TextColor3=color;l.TextSize=size;l.Font=Enum.Font.GothamMedium
+        l.TextXAlignment=Enum.TextXAlignment.Left
+        return l
+    end
+    label(13,6,130,28,beeName,15,accent)
+    local status=label(142,10,64,21,"",11,c(226,237,249))
+    status.TextXAlignment=Enum.TextXAlignment.Center
+    status.BackgroundTransparency=0
+    createUICorner(status,7)
+    label(13,38,90,28,"Locate",13,c(198,211,229))
+    local track=Instance.new("TextButton",frame)
+    track.Size=u(48,24);track.Position=u(158,40)
+    track.Text="";track.AutoButtonColor=false;track.BackgroundColor3=c(68,82,102)
+    createUICorner(track,12)
+    local knob=Instance.new("Frame",track)
+    knob.Name="Thumb";knob.Size=u(18,18);knob.Position=u(3,3)
+    knob.BackgroundColor3=c(247,251,255);knob.BorderSizePixel=0
+    createUICorner(knob,9)
+    return frame,status,track
 end
 local gui = Instance.new("ScreenGui", pg)
 activeGui=gui
@@ -424,8 +435,8 @@ do
 		if state.stopDig then state.stopDig() end
 		for _,c in ipairs(listeners) do c:Disconnect() end
 		table.clear(listeners)
-		for bb,record in pairs(markers) do
-			record.conn:Disconnect();record.ind:Destroy();bb:Destroy()
+        for _,record in pairs(markers) do
+            record.ind:Destroy()
 		end
 		table.clear(markers)
 	end
@@ -479,13 +490,25 @@ contentFrame.Size = UDim2.new(1,0,0,270); contentFrame.Position = UDim2.new(0,0,
 contentFrame.BackgroundColor3 = Color3.fromRGB(40,40,40); contentFrame.BorderSizePixel = 0
 contentFrame.BackgroundTransparency = 0.2; createUICorner(contentFrame)
 local mainTab = Instance.new("Frame", contentFrame)
-mainTab.Size = UDim2.new(1,0,1,0); mainTab.BackgroundTransparency = 1; mainTab.Visible = true
+mainTab.Size=UDim2.fromScale(1,1);mainTab.BackgroundTransparency=1;mainTab.Visible=true
+do
+    local u=UDim2.fromOffset
+    for _,v in ipairs({{12,122,"Di chuyển"},{143,115,"Bệ dịch chuyển"}}) do
+        local card=Instance.new("Frame",mainTab)
+        card.Size=u(246,v[2]);card.Position=u(12,v[1])
+        card.BorderSizePixel=0;card.BackgroundColor3=Color3.fromRGB(30,39,53)
+        createUICorner(card,10)
+        local title=makeLabel(card,u(12,6),u(214,23),v[3])
+        title.BackgroundTransparency=1;title.TextXAlignment=Enum.TextXAlignment.Left
+        title.TextColor3=Color3.fromRGB(135,202,255);title.TextSize=14
+    end
+end
 local beeContainer = Instance.new("Frame", mainTab)
 beeContainer.Name = "BeeContainer"
-beeContainer.Position = UDim2.new(0,250,0,10); beeContainer.Size = UDim2.new(0,160,0,250)
+beeContainer.Position=UDim2.fromOffset(270,12);beeContainer.Size=UDim2.fromOffset(218,246)
 beeContainer.BackgroundTransparency = 1
 local beeList = Instance.new("UIListLayout", beeContainer)
-beeList.Padding = UDim.new(0,8); beeList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+beeList.Padding=UDim.new(0,9);beeList.HorizontalAlignment=Enum.HorizontalAlignment.Center
 beeList.SortOrder = Enum.SortOrder.LayoutOrder
 local wsBox  = makeBox(mainTab, UDim2.new(0,20,0,15),  UDim2.new(0,180,0,35), "WalkSpeed (max 80)")
 local wsBtn  = makeBtn(mainTab, UDim2.new(0,205,0,15), UDim2.new(0,40,0,35),  "Apply")
@@ -538,7 +561,8 @@ do
     end
     local u=UDim2.fromOffset
     local function row(y,label,box,btn,key)
-        makeLabel(mainTab,u(20,y),u(53,35),label)
+        local l=makeLabel(mainTab,u(22,y),u(53,35),label)
+        l.BackgroundTransparency=1;l.TextSize=13
         box.Position=u(77,y);box.Size=u(70,35)
         btn.Position=u(151,y);btn.Size=u(48,35)
         local _,set=makeBoolBtn(mainTab,u(205,y+7),u(40,20),true,function(on)
@@ -548,17 +572,23 @@ do
         return set
     end
     state.speedOn,state.jumpOn=true,true
-    state.setSpeed=row(15,"Speed",wsBox,wsBtn,"speedOn")
-    state.setJump=row(55,"Jump",jpBox,jpBtn,"jumpOn")
+    state.setSpeed=row(46,"Speed",wsBox,wsBtn,"speedOn")
+    state.setJump=row(88,"Jump",jpBox,jpBtn,"jumpOn")
     wsBox.Text=tostring(state.walkSpeed)
     jpBox.Text=tostring(state.jumpPower)
 end
 
-makeLabel(mainTab, UDim2.new(0,20,0,100), UDim2.new(0,225,0,35), "Create Part")
-local kcBox  = makeBox(mainTab, UDim2.new(0,20,0,140), UDim2.new(0,180,0,35), "Khoảng Cách")
-local kcBtn  = makeBtn(mainTab, UDim2.new(0,205,0,140),UDim2.new(0,40,0,35),  "Apply")
-local createPartBtn = makeBtn(mainTab, UDim2.new(0,20,0,185), UDim2.new(0,220,0,30), "Tạo/TP")
-local deletePartBtn = makeBtn(mainTab, UDim2.new(0,20,0,225), UDim2.new(0,220,0,30), "Xóa Part")
+makeLabel(mainTab,UDim2.fromOffset(20,177),UDim2.fromOffset(86,30),"Độ cao").BackgroundTransparency=1
+local kcBox=makeBox(mainTab,UDim2.fromOffset(109,177),UDim2.fromOffset(70,30),"1–50")
+kcBox.Text=tostring(state.khoangcachpart)
+local kcBtn=makeBtn(mainTab,UDim2.fromOffset(185,177),UDim2.fromOffset(60,30),"Apply")
+local createPartBtn=makeBtn(mainTab,UDim2.fromOffset(24,215),UDim2.fromOffset(128,32),"Tạo / TP")
+local deletePartBtn=makeBtn(mainTab,UDim2.fromOffset(159,215),UDim2.fromOffset(86,32),"Xóa bệ")
+for _,b in ipairs({wsBox,jpBox,kcBox,wsBtn,jpBtn,kcBtn,createPartBtn,deletePartBtn}) do
+    b.TextSize=12;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(240,246,255)
+    b.BackgroundColor3=b:IsA("TextBox") and Color3.fromRGB(17,25,37) or Color3.fromRGB(36,83,145)
+end
+deletePartBtn.BackgroundColor3=Color3.fromRGB(108,50,67)
 local _, vicBeeTF,    locateVicBtn     = makeBeeFrame(beeContainer, "Vicious Bee")
 local _, windyBeeTF,  locateWindyBtn   = makeBeeFrame(beeContainer, "Windy Bee")
 local _, stickerTF,   locateStickerBtn = makeBeeFrame(beeContainer, "Sticker")
@@ -1288,8 +1318,8 @@ local function getHumanoid()
 	return c, c:WaitForChild("Humanoid")
 end
 local function updateBeeStatus(lbl, exists)
-	lbl.Text = exists and "True" or "False"
-	lbl.BackgroundColor3 = exists and Color3.fromRGB(13,126,110) or Color3.fromRGB(200,0,0)
+    lbl.Text=exists and "Có mặt" or "Vắng"
+    lbl.BackgroundColor3=exists and Color3.fromRGB(20,107,89) or Color3.fromRGB(60,74,93)
 end
 local function checkViciousMob()
 	for _, c in ipairs(monsters:GetChildren()) do
@@ -1312,75 +1342,73 @@ local function getBeePartFromModel(model)
 		if c:IsA("BasePart") then return c end
 	end
 end
-local function removeLocate(parent)
-	if not parent then return end
-	local g = parent:FindFirstChild("LocateGui"); if g then g:Destroy() end
-	local sg = player.PlayerGui:FindFirstChild("LocateIndicators")
-	if sg then local i = sg:FindFirstChild("Indicator_"..tostring(parent)); if i then i:Destroy() end end
+local function removeLocate(part)
+    local record=state.markers[part]
+    if record then
+        state.markers[part]=nil
+        record.ind:Destroy()
+    end
 end
-local function createLocate(parent, text, color)
-	if not parent or parent:FindFirstChild("LocateGui") then return end
-	local bb = Instance.new("BillboardGui")
-	bb.Name = "LocateGui"; bb.Parent = parent
-	bb.Size = UDim2.new(0,100,0,40); bb.StudsOffset = Vector3.new(0,3,0); bb.AlwaysOnTop = true
-	local lbl = Instance.new("TextLabel", bb)
-	lbl.Size = UDim2.new(1,0,1,0); lbl.BackgroundTransparency = 1
-	lbl.Text = text or "📍"; lbl.TextColor3 = color or Color3.fromRGB(255,0,0); lbl.TextScaled = true
-	local sg = player.PlayerGui:FindFirstChild("LocateIndicators")
-	if not sg then
-		sg = Instance.new("ScreenGui"); sg.Name = "LocateIndicators"
-		sg.ResetOnSpawn = false; sg.Parent = player.PlayerGui
-	end
-	local ind = Instance.new("Frame", sg)
-	ind.Name = "Indicator_"..tostring(parent)
-	ind.Size = UDim2.new(0,150,0,50)
-	ind.BackgroundColor3 = Color3.fromRGB(13,24,39); ind.BackgroundTransparency = 0.3
-	ind.BorderSizePixel = 0; createUICorner(ind, 8)
-	local stroke = Instance.new("UIStroke", ind); stroke.Color = color or Color3.fromRGB(255,0,0); stroke.Thickness = 2
-	local arrow = Instance.new("TextLabel", ind)
-	arrow.Size = UDim2.new(0,30,1,0); arrow.Position = UDim2.new(0,5,0,0)
-	arrow.BackgroundTransparency = 1; arrow.Text = "➤"
-	arrow.TextColor3 = color or Color3.fromRGB(255,0,0); arrow.Font = Enum.Font.GothamBold; arrow.TextSize = 24
-	local tl = Instance.new("TextLabel", ind)
-	tl.Size = UDim2.new(1,-40,0.5,0); tl.Position = UDim2.new(0,35,0,0)
-	tl.BackgroundTransparency = 1; tl.Text = text or "📍"
-	tl.TextColor3 = Color3.new(1,1,1); tl.Font = Enum.Font.GothamBold; tl.TextSize = 14
-	tl.TextXAlignment = Enum.TextXAlignment.Left; tl.TextWrapped = true
-	tl.TextTruncate = Enum.TextTruncate.None; tl.TextYAlignment = Enum.TextYAlignment.Top
-	local dl = Instance.new("TextLabel", ind)
-	dl.Size = UDim2.new(1,-40,0.5,0); dl.Position = UDim2.new(0,35,0.5,0)
-	dl.BackgroundTransparency = 1; dl.Text = "..."
-	dl.TextColor3 = Color3.fromRGB(200,200,200); dl.Font = Enum.Font.Gotham; dl.TextSize = 12
-	dl.TextXAlignment = Enum.TextXAlignment.Left
-	local conn
-	local updated=0
-	conn = RunService.RenderStepped:Connect(function()
-		local now=os.clock()
-		if now-updated<0.08 then return end
-		updated=now
-		if not bb.Parent or not state.scriptEnabled then
-			conn:Disconnect();state.markers[bb]=nil;ind:Destroy();return
-		end
-		if not parent or not parent.Parent then state.markers[bb]=nil;ind:Destroy();conn:Disconnect();bb:Destroy();return end
-		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if not hrp then return end
-		dl.Text = string.format("%.1f studs", (parent.Position-hrp.Position).Magnitude)
-		local sp, onScreen = workspace.CurrentCamera:WorldToViewportPoint(parent.Position)
-		if onScreen then
-			ind.Position = UDim2.new(0,sp.X-75,0,sp.Y-25)
-			arrow.Text = "●"; stroke.Color = Color3.fromRGB(0,255,0)
-		else
-			local vs = workspace.CurrentCamera.ViewportSize
-			local cx,cy = vs.X/2, vs.Y/2
-			local a = math.atan2(sp.Y-cy, sp.X-cx)
-			ind.Position = UDim2.new(0,cx+math.cos(a)*(vs.X/2-100)-75, 0, cy+math.sin(a)*(vs.Y/2-100)-25)
-			arrow.Text = "➤"; arrow.Rotation = math.deg(a); stroke.Color = color or Color3.fromRGB(255,0,0)
-		end
-	end)
-	state.markers[bb]={conn=conn,ind=ind}
-	bb.Destroying:Connect(function() conn:Disconnect();state.markers[bb]=nil;ind:Destroy() end)
-	bb.AncestryChanged:Connect(function() if not bb.Parent then state.markers[bb]=nil;ind:Destroy();conn:Disconnect() end end)
+local function createLocate(part,title,color)
+    local existing=state.markers[part]
+    if existing then
+        if existing.name.Text~=title then existing.name.Text=title end
+        return
+    end
+    local u=UDim2.fromOffset
+    local ind=Instance.new("Frame",gui)
+    ind.Name="LocateIndicator";ind.Size=u(144,40);ind.AnchorPoint=Vector2.new(0.5,0.5)
+    ind.Visible=false;ind.BorderSizePixel=0;ind.BackgroundTransparency=0.08
+    ind.BackgroundColor3=Color3.fromRGB(16,25,40)
+    createUICorner(ind,10)
+    local stroke=Instance.new("UIStroke",ind)
+    stroke.Color=color;stroke.Transparency=0.58
+    local function line(x,y,w,h,txt,size,tint)
+        local l=Instance.new("TextLabel",ind)
+        l.Position=u(x,y);l.Size=u(w,h);l.Text=txt;l.TextColor3=tint
+        l.TextSize=size;l.Font=Enum.Font.GothamMedium;l.BackgroundTransparency=1
+        l.TextXAlignment=Enum.TextXAlignment.Left
+        return l
+    end
+    local arrow=line(5,8,24,24,"●",16,color)
+    arrow.TextXAlignment=Enum.TextXAlignment.Center
+    local name=line(33,3,108,17,title,12,Color3.new(1,1,1))
+    local distance=line(33,20,108,16,"",11,Color3.fromRGB(172,192,215))
+    local scale=Instance.new("UIScale",ind);scale.Scale=0.82
+    TweenService:Create(scale,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1}):Play()
+    state.markers[part]={ind=ind,arrow=arrow,name=name,distance=distance,updated=0}
 end
+state.connect(RunService.RenderStepped,function(dt)
+    if not next(state.markers) then return end
+    local cam=workspace.CurrentCamera
+    local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    local now=os.clock()
+    for part,m in pairs(state.markers) do
+        if not part.Parent then removeLocate(part);continue end
+        if not cam or not root then m.ind.Visible=false;continue end
+        local pt,visible=cam:WorldToScreenPoint(part.Position)
+        local size=gui.AbsoluteSize
+        local cx,cy=size.X/2,size.Y/2
+        local rx,ry=math.max(1,cx-81),math.max(1,cy-30)
+        local dx,dy=pt.X-cx,pt.Y-cy
+        if pt.Z<0 then dx,dy=-dx,-dy end
+        if not visible then
+            if dx==0 and dy==0 then dy=1 end
+            local ratio=math.max(math.abs(dx)/rx,math.abs(dy)/ry)
+            dx,dy=dx/ratio,dy/ratio
+        else dy-=36 end
+        local goal=Vector2.new(cx+math.clamp(dx,-rx,rx),cy+math.clamp(dy,-ry,ry))
+        m.pos=m.pos and m.pos:Lerp(goal,1-math.exp(-24*dt)) or goal
+        m.ind.Position=UDim2.fromOffset(m.pos.X,m.pos.Y)
+        m.ind.Visible=true
+        m.arrow.Text=visible and "●" or "➤"
+        m.arrow.Rotation=visible and 0 or math.deg(math.atan2(dy,dx))
+        if now-m.updated>=0.15 then
+            m.updated=now
+            m.distance.Text=string.format("%.0f studs",(part.Position-root.Position).Magnitude)
+        end
+    end
+end)
 local function getWindyInfoFromMonsters()
 	for _, c in ipairs(monsters:GetChildren()) do
 		if c:IsA("Model") and string.find(string.lower(c.Name),"windy") then
@@ -1390,10 +1418,7 @@ local function getWindyInfoFromMonsters()
 	return nil, nil
 end
 local function updateWindyLocate()
-	local wp = npcBee:FindFirstChild("Windy")
-	if not wp or not wp:IsA("BasePart") or not wp:FindFirstChild("LocateGui") then return end
-	removeLocate(wp)
-	createLocate(wp, "📍 WINDY LV."..(getWindyInfoFromMonsters() or "?"), Color3.fromRGB(0,150,255))
+    if state.refreshLocate then state.refreshLocate() end
 end
 local function checkBees()
 	if not state.scriptEnabled then return end
@@ -1405,27 +1430,12 @@ local function checkBees()
 	if count > 0 then stickerTF.Text = tostring(count) end
 end
 checkBees()
-task.spawn(function()
-	while state.scriptEnabled do
-		if checkWindyNPC() then
-			local wp = npcBee:FindFirstChild("Windy")
-			if wp and wp:IsA("BasePart") then
-				local loc = wp:FindFirstChild("LocateGui")
-				if loc then
-					local lv = getWindyInfoFromMonsters()
-					local bl = loc:FindFirstChild("TextLabel")
-					if bl and bl.Text ~= "📍 WINDY LV."..(lv or "?") then updateWindyLocate() end
-				end
-			end
-		end
-		task.wait(1)
-	end
-end)
+
 local function updateStickerStatus()
 	local count = 0
 	for _, c in ipairs(sticker:GetChildren()) do if c.Name == "HiddenStickerPart" then count += 1 end end
 	stickerTF.Text = count > 0 and tostring(count) or "0"
-	stickerTF.BackgroundColor3 = count > 0 and Color3.fromRGB(13,126,110) or Color3.fromRGB(200,0,0)
+    stickerTF.BackgroundColor3=count>0 and Color3.fromRGB(20,107,89) or Color3.fromRGB(60,74,93)
 end
 updateStickerStatus()
 state.connect(sticker.ChildAdded,function(c) if state.scriptEnabled and c.Name=="HiddenStickerPart" then updateStickerStatus() end end)
@@ -3603,66 +3613,62 @@ kcBtn.MouseButton1Click:Connect(function()
 		if head then p.CFrame = head.CFrame * CFrame.new(0,state.khoangcachpart,0) end
 	end
 end)
-locateVicBtn.MouseButton1Click:Connect(function()
-	if state.minimized then return end
-	local wt = WTsFolder:FindFirstChild("WaitingThorn")
-	if wt then
-		if wt:FindFirstChild("LocateGui") then removeLocate(wt) else createLocate(wt,"📍 VICIOUS THORN",Color3.fromRGB(255,0,0)) end
-		return
-	end
-	local hasAny = false
-	for _, c in ipairs(monsters:GetChildren()) do
-		if c:IsA("Model") and string.find(string.lower(c.Name),"vicious") then
-			local bp = getBeePartFromModel(c); if bp and bp:FindFirstChild("LocateGui") then hasAny = true; break end
-		end
-	end
-	for _, c in ipairs(monsters:GetChildren()) do
-		if c:IsA("Model") and string.find(string.lower(c.Name),"vicious") then
-			local bp = getBeePartFromModel(c); if bp then
-				if hasAny then removeLocate(bp)
-				else createLocate(bp,"📍 VICIOUS BEE LV."..(string.match(c.Name,"%d+") or "?"),Color3.fromRGB(255,0,0)) end
-			end
-		end
-	end
-end)
-locateWindyBtn.MouseButton1Click:Connect(function()
-	if state.minimized then return end
-	local wp = npcBee:FindFirstChild("Windy")
-	if not wp or not wp:IsA("BasePart") then return end
-	if wp:FindFirstChild("LocateGui") then removeLocate(wp)
-	else createLocate(wp,"📍 WINDY LV."..(getWindyInfoFromMonsters() or "?"),Color3.fromRGB(0,150,255)) end
-end)
-locateStickerBtn.MouseButton1Click:Connect(function()
-	if state.minimized then return end
-	local stickers = {}
-	for _, c in ipairs(sticker:GetChildren()) do if c.Name=="HiddenStickerPart" then table.insert(stickers,c) end end
-	if #stickers == 0 then return end
-	local hasLoc = false
-	for _, sp in ipairs(stickers) do if sp:FindFirstChild("LocateGui") then hasLoc = true; break end end
-	for i, sp in ipairs(stickers) do
-		if hasLoc then removeLocate(sp) else createLocate(sp,"📍 STICKER #"..i,Color3.fromRGB(255,215,0)) end
-	end
-end)
-stickerTF:GetPropertyChangedSignal("Text"):Connect(function()
-	if stickerTF.Text == "0" then
-		for _, c in ipairs(sticker:GetChildren()) do if c.Name=="HiddenStickerPart" then removeLocate(c) end end
-	end
-end)
-vicBeeTF:GetPropertyChangedSignal("Text"):Connect(function()
-	if vicBeeTF.Text ~= "True" then
-		local wt = WTsFolder:FindFirstChild("WaitingThorn"); if wt then removeLocate(wt) end
-		for _, c in ipairs(monsters:GetChildren()) do
-			if c:IsA("Model") and string.find(string.lower(c.Name),"vicious") then
-				local bp = getBeePartFromModel(c); if bp then removeLocate(bp) end
-			end
-		end
-	end
-end)
-windyBeeTF:GetPropertyChangedSignal("Text"):Connect(function()
-	if windyBeeTF.Text ~= "True" then
-		local wp = npcBee:FindFirstChild("Windy"); if wp and wp:IsA("BasePart") then removeLocate(wp) end
-	end
-end)
+do
+    local active={}
+    function state.refreshLocate()
+        local wanted={}
+        local function mark(part,title,tint)
+            if not part or not part:IsA("BasePart") then return end
+            wanted[part]=true
+            createLocate(part,title,tint)
+        end
+        if active.vic then
+            local tint=Color3.fromRGB(255,124,144)
+            local thorn=WTsFolder:FindFirstChild("WaitingThorn")
+            if thorn then mark(thorn,"Vicious Thorn",tint)
+            else
+                for _,mob in ipairs(monsters:GetChildren()) do
+                    if mob:IsA("Model") and mob.Name:lower():find("vicious") then
+                        mark(getBeePartFromModel(mob),"Vicious · Lv "..(mob.Name:match("%d+") or "?"),tint)
+                    end
+                end
+            end
+        end
+        if active.windy then
+            mark(npcBee:FindFirstChild("Windy"),"Windy · Lv "..(getWindyInfoFromMonsters() or "?"),Color3.fromRGB(103,202,255))
+        end
+        if active.stickers then
+            local n=0
+            for _,part in ipairs(sticker:GetChildren()) do
+                if part.Name=="HiddenStickerPart" then
+                    n+=1
+                    mark(part,"Sticker #"..n,Color3.fromRGB(255,197,88))
+                end
+            end
+        end
+        for part in pairs(state.markers) do if not wanted[part] then removeLocate(part) end end
+    end
+    local function bind(track,key)
+        local info=TweenInfo.new(0.2,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+        track.Activated:Connect(function()
+            if state.minimized then return end
+            local on=not active[key]
+            active[key]=on or nil
+            TweenService:Create(track.Thumb,info,{Position=UDim2.fromOffset(on and 27 or 3,3)}):Play()
+            TweenService:Create(track,info,{BackgroundColor3=on and Color3.fromRGB(31,133,246) or Color3.fromRGB(68,82,102)}):Play()
+            state.refreshLocate()
+        end)
+    end
+    bind(locateVicBtn,"vic")
+    bind(locateWindyBtn,"windy")
+    bind(locateStickerBtn,"stickers")
+    task.spawn(function()
+        while state.scriptEnabled do
+            if next(active) then state.refreshLocate() end
+            task.wait(0.6)
+        end
+    end)
+end
 state.connect(player.CharacterAdded,function()
 	task.wait(0.1)
 	if not state.scriptEnabled then return end
