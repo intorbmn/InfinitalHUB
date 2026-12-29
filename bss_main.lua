@@ -875,7 +875,10 @@ do
 			ui.set[key]=set
 		end
 	end
-	row(12,34,"petal","Nhặt Petal")
+	row(12,7,"petal","Nhặt Petal")
+    caption(miscLeft,36,42,152,20,"↳ Đào cây Petal")
+    local _,digBloom=makeBoolBtn(miscLeft,u(193,44),u(34,17),false,function(v) opt.digBloom=v end)
+    ui.set.digBloom=digBloom
     row(12,70,"precise","Precise Bee")
     caption(miscLeft,36,99,148,20,"↳ Chỉ ô cuối")
     local _,lastOnly=makeBoolBtn(miscLeft,u(193,101),u(34,17),false,function(v) opt.preciseLast=v end)
@@ -1135,7 +1138,19 @@ do
 		task.wait(0.05)
 		if not finishPress() then error("Input release failed") end
 	end
-	local function toggle(enabled)
+	local bloomBusy,nextBloomDig=false,0
+    function state.digBloomOnce(now)
+        if state.digEnabled or bloomBusy or now<nextBloomDig then return end
+        bloomBusy=true
+        nextBloomDig=now+math.max(0.15,opt.delay)
+        task.spawn(function()
+            local ok=pcall(dig)
+            if not ok then finishPress() end
+            bloomBusy=false
+            if not state.digEnabled and state.scriptEnabled then status("Tắt") end
+        end)
+    end
+    local function toggle(enabled)
 		state.digEnabled=enabled
 		stop()
 		if not enabled or not state.scriptEnabled then return end
@@ -2334,7 +2349,9 @@ local function setupMisc()
 		ui.live.Text="Đang né  ·  "..#hazards.." vùng"
 		return true
 	end
-	local function reset()
+	local previous,previousAt
+    local function reset()
+        previous=nil
 		active=nil;interlude=nil;current=nil;lastGoal=nil;nextScan=0
 		table.clear(blocked);table.clear(visited);count=0
 	end
@@ -2392,7 +2409,25 @@ local function setupMisc()
 			return false
 		end
 		local pos,now=r.Position,os.clock()
-		if opt.petal then observeBlooms(now) else active=nil;interlude=nil end
+		local sampleStart=previousAt or now
+        local from=previous and now-previousAt<0.25 and dist(pos,previous)<20 and previous or pos
+        previous,previousAt=pos,now
+        local walk=flat(pos-from)
+        local function crossed(p,x)
+            local start=math.clamp(((born[x] or sampleStart)-sampleStart)/math.max(0.001,now-sampleStart),0,1)
+            local t=math.clamp(flat(p-from):Dot(walk)/math.max(0.001,walk:Dot(walk)),start,1)
+            return dist(from+walk*t,p)<1.75
+        end
+        local function beyond(q,dir,allowed)
+            local extra=math.clamp((h.WalkSpeed or 16)*0.18,6,14)
+            for _=1,4 do
+                local finish=q+dir*extra
+                if inside(finish,f) and clear(pos,finish) and (not allowed or allowed(pos,finish)) then return finish end
+                extra*=0.5
+            end
+            return q
+        end
+        if opt.petal then observeBlooms(now) else active=nil;interlude=nil end
 		if (opt.mobs or opt.red) and nav.escape(h,r,f) then return true end
 		if not (opt.mobs or opt.red) then table.clear(hazards) end
 		if not opt.precise and not opt.petal and not opt.bubble then return false end
@@ -2451,8 +2486,7 @@ local function setupMisc()
                 if (priority and not preferredColor) or (priority==preferredColor and d<bestCost) then
                     bestCost,choice,kind,batch,preferredColor=d,x,k,b,priority
                     local dir=flight.axis or (flat(q-pos)*(1/d))
-                    local pass=q+dir*3.5
-                    goal=inside(pass,f) and clear(pos,pass) and pass or q
+                    goal=beyond(q,dir)
                 end
                 continue
             end
@@ -2473,11 +2507,11 @@ local function setupMisc()
                 
             else continue end
             if (blocked[x] or 0)>now then continue end
-            if d<1.75 and math.abs(pos.Y-p.Y)<5 then
+            if crossed(p,x) and math.abs(pos.Y-p.Y)<5 then
                 if k=="precise" then
                     visited[x]=true;count=opt.preciseLast and 3 or count%3+1;round=now
                 end
-                blocked[x]=now+0.45
+                blocked[x]=k=="bubble" and math.huge or now+0.45
                 continue
             end
             if not clear(pos,p) then continue end
@@ -2515,11 +2549,15 @@ local function setupMisc()
                         end
                     end
                     if via then goal=via end
+                else
+                    goal=beyond(goal,flat(goal-pos)*(1/math.max(0.001,preciseDist)),misses)
                 end
+            else
+                goal=beyond(goal,flat(goal-pos)*(1/math.max(0.001,preciseDist)))
             end
         else
             if bubble and (not choice or bubbleDist<bestCost) then
-                choice,kind,batch,goal,bestCost=bubble,"bubble",nil,bubble.Position,bubbleDist
+                choice,kind,batch,goal,bestCost=bubble,"bubble",nil,beyond(bubble.Position,flat(bubble.Position-pos)*(1/math.max(0.001,bubbleDist))),bubbleDist
             end
             if choice or active then
                 local token,n,priority=nav.bestToken(r,f,exclude)
@@ -2535,8 +2573,30 @@ local function setupMisc()
 
 
 		if not choice then
-			current=nil;lastGoal=nil
-            -- Give movement back to token collection or patrol without circling the plant.
+			current=nil
+            if opt.petal and opt.digBloom and not active and not interlude and f then
+                local plant,point,nearest=nil,nil,math.huge
+                for tree,center in pairs(plants) do
+                    local q=Vector3.new(center.X,pos.Y,center.Z)
+                    local d=dist(pos,q)
+                    if not tree.Parent or d>opt.radius or d>=nearest or not inside(q,f) or not clear(pos,q) then continue end
+                    local spent=false
+                    for _,b in ipairs(bursts) do if b.plant==tree then spent=true;break end end
+                    if not spent and (blocked[tree] or 0)<=now then plant,point,nearest=tree,q,d end
+                end
+                if plant then
+                    if nav.tree~=plant or nearest<nav.treeBest-0.6 then
+                        nav.tree,nav.treeBest,nav.treeAt=plant,nearest,now
+                    elseif now-nav.treeAt>(nearest<=4 and 12 or 2) then
+                        blocked[plant]=now+5;nav.tree=nil;return false
+                    end
+                    targetLabel.Text="Đào cây Petal"
+                    if nearest>4 then go(h,point,now)
+                    else state.digBloomOnce(now) end
+                    return true
+                end
+            end
+            nav.tree=nil;lastGoal=nil
 			return false
 		end
 		if batch then active=batch end
