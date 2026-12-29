@@ -2256,6 +2256,32 @@ local function setupMisc()
 	end
     local cross=setmetatable({},{__mode="k"})
     local series={}
+    local ownerKeys={"Owner","Player","UserId","OwnerUserId","PlayerUserId","OwnerId","PlayerName","OwnerName"}
+    local function mine(x)
+        local c=x.Color
+        if math.max(c.R,c.G,c.B)-math.min(c.R,c.G,c.B)<=0.10 then return false end
+        local node=x
+        local found=false
+        for _=1,4 do
+            if not node or node==particles or node==workspace or node.Name=="Crosshairs" then break end
+            for _,key in ipairs(ownerKeys) do
+                local value=node:GetAttribute(key)
+                local ref=node:FindFirstChild(key)
+                if ref and ref:IsA("ValueBase") then
+                    local v=ref.Value
+                    if v==nil or not (v==player or v==player.Character or v==player.Name or tonumber(v)==player.UserId) then return false end
+                    found=true
+                end
+                if value~=nil then
+                    if value~=player.Name and tonumber(value)~=player.UserId then return false end
+                    found=true
+                end
+            end
+            if found then return true end
+            node=node.Parent
+        end
+        return true
+    end
     local function trackCross(x)
         if cross[x] then return end
         local now=os.clock()
@@ -2279,12 +2305,12 @@ local function setupMisc()
         local k=classify(x)
         if k=="effect" then effects[x]=true
         elseif k then
-            if k=="precise" then trackCross(x) end
+            if k=="precise" and mine(x) then trackCross(x) end
             items[x]=k;born[x]=os.clock()
         end
 	end
 	local function remove(x)
-        meta[x]=nil;effects[x]=nil;items[x]=nil;blocked[x]=nil;visited[x]=nil;born[x]=nil
+        meta[x]=nil;effects[x]=nil;items[x]=nil;blocked[x]=nil;visited[x]=nil;born[x]=nil;cross[x]=nil
 	end
 	local connections={}
 	local function watch(root)
@@ -2544,6 +2570,11 @@ local function setupMisc()
             if x.Transparency>=0.99 and not x:FindFirstChildOfClass("Decal") and not x:FindFirstChildOfClass("SurfaceGui") then continue end
             local d=dist(pos,p)
             if k=="precise" then
+                if not mine(x) then
+                    table.insert(avoid,p)
+                    continue
+                end
+                trackCross(x)
                 if opt.preciseLast and cross[x].index~=3 then
                     table.insert(avoid,p)
                     continue
@@ -2575,7 +2606,7 @@ local function setupMisc()
 		end
         if precise then
             choice,kind,batch,goal=precise,"precise",nil,precise.Position
-            if opt.preciseLast then
+            if #avoid>0 then
                 local function misses(a,b)
                     local line=flat(b-a)
                     for _,p in ipairs(avoid) do
@@ -2596,7 +2627,7 @@ local function setupMisc()
                                 and misses(pos,q) and misses(q,goal) then via,shortest=q,length end
                         end
                     end
-                    if via then goal=via end
+                    if via then goal=via else current=nil;lastGoal=nil;return false end
                 else
                     goal=beyond(goal,flat(goal-pos)*(1/math.max(0.001,preciseDist)),misses)
                 end
