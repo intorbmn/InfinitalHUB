@@ -3263,7 +3263,7 @@ local function setupQuests()
         l.TextXAlignment=Enum.TextXAlignment.Left;l.TextTruncate=Enum.TextTruncate.AtEnd
         return l
     end
-    local title=label(2,25,13);title.Text="Auto Quest"
+    local title=label(2,25,13);title.Text="Auto Quest Q30"
     local note=label(109,21,11);note.Text="Mở Quests trong game để đồng bộ"
     local list=Instance.new("ScrollingFrame",panel)
     list.Position=u(6,29);list.Size=u(225,79);list.BackgroundTransparency=1
@@ -3535,9 +3535,9 @@ local function setupQuests()
     local function inherit(all)
         for name,q in pairs(all) do
             local pending=q.npc and repeatNpc[q.npc]
-            if not pending or not recurring(q) or q.ready then continue end
+            if not pending or not recurring(q) then continue end
             if os.clock()>pending.expires then repeatNpc[q.npc]=nil;continue end
-            if not all[pending.old] and not pending.before[name] then
+            if (not all[pending.old] and not pending.before[name]) or (name==pending.old and pending.removed and not q.ready) then
                 chosen[pending.old]=nil;chosen[name]=true;repeatNpc[q.npc]=nil
             end
         end
@@ -3577,7 +3577,7 @@ local function setupQuests()
                     b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
                     b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
                 end
-                title.Text="Auto Quest  ·  "..count.."/"..#names
+                title.Text="Auto Quest Q30 · "..count.."/"..#names
                 list.CanvasSize=u(0,#names*27)
                 rendered=key
             end
@@ -3736,7 +3736,7 @@ local function setupQuests()
             end
         end
         if #lines==0 and not prompt then return end
-        local overlay=dialog:FindFirstChild("ButtonOverlay",true)
+        local overlay=dialog:FindFirstChild("ButtonOverlay") or dialog:FindFirstChild("ButtonOverlay",true)
         if overlay and (not overlay:IsA("GuiButton") or not overlay.Visible) then overlay=nil end
         return dialog,matched and not choice and (prompt or overlay),table.concat(lines,"\n"),matched,overlay
     end
@@ -3812,7 +3812,7 @@ local function setupQuests()
             end
             return nil,reason
         end
-        local first=attempt==1 and overlay or prompt
+        local first=(attempt~=1 and overlay) or prompt
         local x,y,mx,my=locate(first)
         if not x and overlay and overlay~=prompt then
             local ax,ay,bx,by=locate(first==prompt and overlay or prompt)
@@ -3868,6 +3868,7 @@ local function setupQuests()
         local before={}
         for name in pairs(readQuests()) do before[name]=true end
         local presses,again,retried=0,0,false
+        local requesting=false
         local lastPage,retryAt,attempts=nil,0,0
         while not stop() do
             task.wait(0.35)
@@ -3920,8 +3921,23 @@ local function setupQuests()
                 local all=readQuests()
                 if presses>0 then
                     if not renew and not all[q.name] then return end
-                    for name,nextQ in pairs(all) do
-                        if not before[name] and nextQ.npc==q.npc and recurring(nextQ) then return end
+                    if renew then
+                        local pending=repeatNpc[q.npc]
+                        if not all[q.name] and pending then pending.removed=true end
+                        for name,nextQ in pairs(all) do
+                            if nextQ.npc==q.npc and recurring(nextQ) and ((not before[name] and not all[q.name]) or
+                                (name==q.name and pending and pending.removed and not nextQ.ready)) then
+                                status("Đã nhận • "..q.npc)
+                                return
+                            end
+                        end
+                        if requesting then
+                            status("Chờ quest mới • "..q.npc)
+                            continue
+                        end
+                        if not all[q.name] then
+                            status("Nhận tiếp • "..q.npc)
+                        end
                     end
                     if all[q.name] or not renew then
                         status("Chưa thấy thoại • "..q.npc)
@@ -3942,12 +3958,13 @@ local function setupQuests()
                 end
                 if not text:find(q.npc:lower(),1,true) then status("Chưa đúng E • "..q.npc);continue end
                 if not text:find("talk") or text:find("buy") or text:find("cost") then return end
-                if presses>=2 then return end
+                if presses>=2 then status("Chờ quest mới • "..q.npc);continue end
                 if presses==0 then
                     if not all[q.name] or not all[q.name].ready then return end
                     if renew then repeatNpc[q.npc]={old=q.name,before=before,expires=os.clock()+120} end
                 end
-                status("Nhấn E • "..q.npc)
+                requesting=presses>0 and renew
+                status((requesting and "E nhận tiếp • " or "Nhấn E • ")..q.npc)
                 pressE();presses+=1;again=os.clock()+2
             end
         end
@@ -3974,7 +3991,11 @@ local function setupQuests()
         local ok,err=pcall(talk,q,h,r)
         local returned=false
         local readOK,after=pcall(readQuests)
-        if readOK and next(after) and not after[q.name] then returned=true end
+        if readOK then
+            local pending=repeatNpc[q.npc]
+            returned=(not after[q.name] and (next(after)~=nil or (pending and pending.removed))) or
+                (pending and pending.removed and after[q.name] and not after[q.name].ready)
+        end
         if returned and routes[q.npc] and active(q) and player.Character==r.Parent and h.Health>0 then
             local deadline=os.clock()+45
             local function stopExit()
