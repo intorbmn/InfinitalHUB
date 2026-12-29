@@ -799,7 +799,10 @@ do
 		end
 	end
 	row(12,34,"petal","Nhặt Petal")
-	row(12,76,"precise","Precise Bee · 3 ô")
+    row(12,70,"precise","Precise Bee")
+    caption(miscTab,36,99,148,20,"↳ Chỉ ô cuối")
+    local _,lastOnly=makeBoolBtn(miscTab,u(193,101),u(34,17),false,function(v) opt.preciseLast=v end)
+    ui.set.preciseLast=lastOnly
 	row(12,118,"bubble","Chạm Bubble")
 	row(256,34,"mobs","Giữ khoảng cách quái")
 	row(256,76,"red","Né vùng đỏ")
@@ -1990,10 +1993,34 @@ local function setupMisc()
         if n=="petal" or n=="bloompetal" or n=="petaldrop" or n=="petalpart" then return "petal" end
 		if x:IsDescendantOf(particles) or (x.Parent and x.Parent.Name=="Warnings") then return "effect" end
 	end
-	local function add(x)
-		local k=classify(x)
-		if k=="effect" then effects[x]=true
-		elseif k then items[x]=k; born[x]=os.clock() end
+    local cross=setmetatable({},{__mode="k"})
+    local series={}
+    local function trackCross(x)
+        if cross[x] then return end
+        local now=os.clock()
+        local field=getCurrentField(x) or "_"
+        local group=series[field]
+        local index=tonumber(x:GetAttribute("CrosshairIndex") or x:GetAttribute("TargetIndex"))
+        if index~=1 and index~=2 and index~=3 then index=nil end
+        if not group or now-group.time>1.5 or group.n>=3 or (index and group.used[index]) then
+            group={time=now,n=0,used={}}
+            series[field]=group
+        end
+        if not index then
+            index=1
+            while group.used[index] do index+=1 end
+        end
+        group.used[index]=true
+        group.n+=1
+        cross[x]={index=index,group=group}
+    end
+    local function add(x)
+        local k=classify(x)
+        if k=="effect" then effects[x]=true
+        elseif k then
+            if k=="precise" then trackCross(x) end
+            items[x]=k;born[x]=os.clock()
+        end
 	end
 	local function remove(x)
         meta[x]=nil;effects[x]=nil;items[x]=nil;blocked[x]=nil;visited[x]=nil;born[x]=nil
@@ -2156,7 +2183,8 @@ local function setupMisc()
         if shift.Magnitude>9 then shift=shift*(9/shift.Magnitude) end
         return Vector3.new(p.X,pos.Y,p.Z)+shift,a.v.Y
     end
-	function nav.step(h,r,f)
+    function nav.step(h,r,f,exclude)
+        nav.preferred=nil
 		if not (opt.mobs or opt.red or opt.petal or opt.precise or opt.bubble) then
 			if current or active then reset() end
 			return false
@@ -2168,8 +2196,12 @@ local function setupMisc()
 		if not opt.precise and not opt.petal and not opt.bubble then return false end
 		if count>0 and now-round>5 then table.clear(visited);count=0 end
 		if interlude and now-interlude>1.2 then interlude=nil end
-		local bestCost,choice,kind,batch=math.huge
+        local bestCost,choice,kind,batch=math.huge
         local left,bubbles,goal=0,0,nil
+        local bubble,bubbleDist=nil,math.huge
+        local precise,preciseDist=nil,math.huge
+        local preferredColor=false
+        local avoid={}
         for x,k in pairs(items) do
             if not x.Parent then remove(x);continue end
             if k=="petal" then
@@ -2189,9 +2221,9 @@ local function setupMisc()
                 if not inside(q,f) then q=Vector3.new(p.X,pos.Y,p.Z) end
                 if not clear(pos,q) then continue end
                 local d=dist(pos,q)
-                local cost=(opt.petalMode==2 and not selected and 650 or 250)+d+math.max(0,p.Y-ground)*0.3+(vy>0 and 6 or 0)-(current==x and 5 or 0)
-                if cost<bestCost then
-                    bestCost,choice,kind,batch=cost,x,k,b
+                local priority=opt.petalMode==2 and selected==true
+                if (priority and not preferredColor) or (priority==preferredColor and d<bestCost) then
+                    bestCost,choice,kind,batch,preferredColor=d,x,k,b,priority
                     local dir=flat(q-pos)
                     if d<0.5 then dir=flat(q-b.p) end
                     if dir.Magnitude<0.5 then dir=Vector3.new(1,0,0) end
@@ -2200,26 +2232,34 @@ local function setupMisc()
                 end
                 continue
             end
-            if active or not opt[k] then continue end
+            if not opt[k] then continue end
             local p=x.Position
             if not inside(p,f) or math.abs(p.Y-pos.Y)>10 then continue end
             if x.Transparency>=0.99 and not x:FindFirstChildOfClass("Decal") and not x:FindFirstChildOfClass("SurfaceGui") then continue end
             local d=dist(pos,p)
-            if d>opt.radius then continue
-			elseif k=="precise" then
-				if visited[x] or (x.Color.G>x.Color.R*1.4 and x.Color.G>x.Color.B*1.4) then continue end
-			elseif k=="bubble" then bubbles+=1 end
-			if (blocked[x] or 0)>now then continue end
-			if d<1.75 and math.abs(pos.Y-p.Y)<5 then
-				if k=="precise" then
-					visited[x]=true;count=count%3+1;round=now
-				end
-				blocked[x]=now+0.45
-				continue
-			end
-			if not clear(pos,p) then continue end
-            local cost=(k=="precise" and 0 or 500)+d-(current==x and 4 or 0)
-            if cost<bestCost then bestCost,choice,kind,batch,goal=cost,x,k,nil,p end
+            if k=="precise" then
+                if opt.preciseLast and cross[x].index~=3 then
+                    table.insert(avoid,p)
+                    continue
+                end
+                if visited[x] or (x.Color.G>x.Color.R*1.4 and x.Color.G>x.Color.B*1.4) then continue end
+                if d>opt.radius and current~=x and not (count>0 and count<3) then continue end
+            elseif k=="bubble" then
+                if d>opt.radius then continue end
+                bubbles+=1
+            else continue end
+            if (blocked[x] or 0)>now then continue end
+            if d<1.75 and math.abs(pos.Y-p.Y)<5 then
+                if k=="precise" then
+                    visited[x]=true;count=opt.preciseLast and 3 or count%3+1;round=now
+                end
+                blocked[x]=now+0.45
+                continue
+            end
+            if not clear(pos,p) then continue end
+            if k=="precise" then
+                if d<preciseDist then precise,preciseDist=x,d end
+            elseif d<bubbleDist then bubble,bubbleDist=x,d end
 		end
 		if active then
 			if left>0 then active.empty=nil else active.empty=active.empty or now end
@@ -2227,7 +2267,46 @@ local function setupMisc()
 				active=nil;interlude=now;choice=nil
 			end
 		end
-		if now>=nextUI then
+        if precise then
+            choice,kind,batch,goal=precise,"precise",nil,precise.Position
+            if opt.preciseLast then
+                local function misses(a,b)
+                    local line=flat(b-a)
+                    for _,p in ipairs(avoid) do
+                        local u=math.clamp(flat(p-a):Dot(line)/math.max(0.001,line:Dot(line)),0,1)
+                        if u>0 and dist(a+line*u,p)<3.2 then return false end
+                    end
+                    return true
+                end
+                if not misses(pos,goal) then
+                    local line=flat(goal-pos)
+                    local side=Vector3.new(-line.Z,0,line.X)*(1/math.max(1,line.Magnitude))
+                    local via,shortest=nil,math.huge
+                    for _,p in ipairs(avoid) do
+                        for _,offset in ipairs({5,-5,8,-8,12,-12}) do
+                            local q=Vector3.new(p.X,pos.Y,p.Z)+side*offset
+                            local length=dist(pos,q)+dist(q,goal)
+                            if length<shortest and inside(q,f) and clear(pos,q) and clear(q,goal)
+                                and misses(pos,q) and misses(q,goal) then via,shortest=q,length end
+                        end
+                    end
+                    if via then goal=via end
+                end
+            end
+        else
+            if bubble and (not choice or bubbleDist<bestCost) then
+                choice,kind,batch,goal,bestCost=bubble,"bubble",nil,bubble.Position,bubbleDist
+            end
+            if choice or active then
+                local token,n,priority=nav.bestToken(r,f,exclude)
+                if priority and (not choice or dist(pos,token.Position)<=bestCost) then
+                    nav.preferred={token,n}
+                    current=nil;lastGoal=nil
+                    return false
+                end
+            end
+        end
+        if now>=nextUI then
 			ui.live.Text=string.format("Petal %d   •   Ô %d/3   •   Bubble %d",left,count,bubbles)
 			nextUI=now+0.15
 		end
@@ -2257,7 +2336,7 @@ local function setupMisc()
 		if current~=choice or d<best-0.6 then current=choice;progress=now;best=d
 		elseif now-progress>1.15 then blocked[choice]=now+1.2;current=nil;lastGoal=nil;return false end
 		targetLabel.Text=names[kind].." • "..math.floor(d).." stud"
-		go(h,choice.Position,now)
+        go(h,goal,now)
 		return true
 	end
 end
@@ -2307,7 +2386,10 @@ local function findBestTokenFast(hrp, fieldData, excludeToken)
 	for child in pairs(tokenCache) do
 		if child ~= excludeToken and skip.allowed(child,now)
 			and child.Parent and isInField(child.Position, fieldData) and nav.safe(hrp.Position,child.Position) then
-			local ok, dist = pcall(function() return (hrp.Position - child.Position).Magnitude end)
+            local ok, dist = pcall(function()
+                local delta=hrp.Position-child.Position
+                return math.sqrt(delta.X*delta.X+delta.Z*delta.Z)
+            end)
 			if ok then
 				local tex = getTexture(child)
 				if tex and tokenPriorityMap[tex] then
@@ -2322,6 +2404,7 @@ local function findBestTokenFast(hrp, fieldData, excludeToken)
 	if bNor then local t = getTexture(bNor); return bNor, (t and tokenNameMap[t] or "🍯"), false end
 	return nil, nil, false
 end
+nav.bestToken=findBestTokenFast
 local function setupAirRoutes()
 	local nextTrip={}
 	local function horizontal(v) return Vector3.new(v.X,0,v.Z) end
@@ -2714,12 +2797,16 @@ task.spawn(function()
                 if touched then skip.mark(target,true) end
                 nav.tokenTurn()
             end
+            if expired and not (gone or touched or unsafe) then skip.mark(target,false) end
+            local preferred
             if handoff or now>=nextMisc then
                 nextMisc=now+0.05
-                if nav.step(hum,hrp,fieldData) then break end
+                if nav.step(hum,hrp,fieldData,handoff and target or nil) then break end
+                preferred=nav.preferred
             end
-            if handoff then
-                if expired and not (gone or touched or unsafe) then skip.mark(target,false) end
+            if not handoff and preferred and preferred[1]~=target then
+                pursue(preferred[1],preferred[2],true)
+            elseif handoff then
                 local t,n,p=findBestTokenFast(hrp,fieldData,target)
                 if not t then
                     targetLabel.Text="["..fieldName.."] Đang di chuyển trong ruộng"
