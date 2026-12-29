@@ -2168,15 +2168,19 @@ local function setupMisc()
             a.p,a.t=p,now
         end
         local height=p.Y-ground
-        local rel=flat(p-pos)
-        local sampled=a.rel~=nil
-        local before=a.rel or rel
-        a.rel=rel
-        local delta=rel-before
-        local u=math.clamp(-before:Dot(delta)/math.max(delta:Dot(delta),0.001),0,1)
-        if sampled and a.v.Y<=0.5 and height<5 and (before+delta*u).Magnitude<2.2 then
-            a.done=true
-            return
+        -- Test the player's horizontal path against the previous landing estimate.
+        -- A moving petal alone must not count as the player crossing the point.
+        if a.landing and a.player and now-a.sampleTime<0.45 then
+            local walk=flat(pos-a.player)
+            local offset=flat(a.landing-a.player)
+            local length2=walk:Dot(walk)
+            if length2>0.0001 and length2<400 then
+                local u=math.clamp(offset:Dot(walk)/length2,0,1)
+                if (offset-walk*u).Magnitude<=2.2 then
+                    a.done=true
+                    return
+                end
+            end
         end
         local lead=math.clamp(height/math.max(12,-a.v.Y),0,0.42)
         local shift=flat(a.v)*lead
@@ -2214,11 +2218,17 @@ local function setupMisc()
                 local b=groupFor(x,p,now)
                 if active and b~=active then continue end
                 if not b.seen[x] then b.seen[x]=true;b.total+=1 end
-                local q,vy=intercept(x,p,pos,ground,now)
+                local q=intercept(x,p,pos,ground,now)
                 if not q then continue end
+                if not inside(q,f) then q=Vector3.new(p.X,pos.Y,p.Z) end
+                local flight=flights[x]
+                if dist(pos,q)<=2.2 then
+                    flight.done=true
+                    continue
+                end
+                flight.landing,flight.player,flight.sampleTime=q,pos,now
                 if active==b then left+=1 end
                 if (blocked[x] or 0)>now then continue end
-                if not inside(q,f) then q=Vector3.new(p.X,pos.Y,p.Z) end
                 if not clear(pos,q) then continue end
                 local d=dist(pos,q)
                 local priority=opt.petalMode==2 and selected==true
@@ -2312,17 +2322,7 @@ local function setupMisc()
 		end
 		if not choice then
 			current=nil;lastGoal=nil
-			if active and (left>0 or active.empty) then
-				targetLabel.Text="Đang theo dõi Petal cùng cây"
-                local center=active.p
-                local phase=math.floor((now-active.t)*4)
-                for k=0,7 do
-                    local a=(phase+k)*math.pi/4
-                    local q=Vector3.new(center.X+6*math.cos(a),pos.Y,center.Z+6*math.sin(a))
-                    if dist(pos,q)>3 and inside(q,f) and clear(pos,q) then go(h,q,now);break end
-                end
-				return true
-			end
+            -- Give movement back to token collection or patrol without circling the plant.
 			return false
 		end
 		if batch then active=batch end
