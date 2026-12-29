@@ -2225,6 +2225,24 @@ local function setupMisc()
                 if not q then continue end
                 if not inside(q,f) then q=Vector3.new(p.X,pos.Y,p.Z) end
                 local flight=flights[x]
+                -- Commit only the selected petal. Never steer back across its approach line.
+                if flight.axis then
+                    local remaining=flat(flight.point-pos)
+                    if remaining:Dot(flight.axis)<=0 or now>=flight.deadline then
+                        flight.done=true
+                        continue
+                    end
+                    if flight.refine and now>flight.started+0.015 then
+                        flight.refine=false
+                        local nextDir=flat(q-pos)
+                        if now-flight.started<0.18 and remaining.Magnitude>3.5
+                            and nextDir:Dot(flight.axis)>0.7*nextDir.Magnitude and clear(pos,q) then
+                            flight.point=q
+                            flight.axis=nextDir*(1/math.max(0.001,nextDir.Magnitude))
+                        end
+                    end
+                    q=flight.point
+                end
                 if dist(pos,q)<=2.2 then
                     flight.done=true
                     continue
@@ -2237,10 +2255,8 @@ local function setupMisc()
                 local priority=opt.petalMode==2 and selected==true
                 if (priority and not preferredColor) or (priority==preferredColor and d<bestCost) then
                     bestCost,choice,kind,batch,preferredColor=d,x,k,b,priority
-                    local dir=flat(q-pos)
-                    if d<0.5 then dir=flat(q-b.p) end
-                    if dir.Magnitude<0.5 then dir=Vector3.new(1,0,0) end
-                    local pass=q+dir*(3.5/dir.Magnitude)
+                    local dir=flight.axis or (flat(q-pos)*(1/d))
+                    local pass=q+dir*3.5
                     goal=inside(pass,f) and clear(pos,pass) and pass or q
                 end
                 continue
@@ -2330,6 +2346,15 @@ local function setupMisc()
 		end
 		if batch then active=batch end
         if batch then
+            local flight=flights[choice]
+            if not flight.axis then
+                local dir=flat(flight.landing-pos)
+                flight.axis=dir*(1/math.max(0.001,dir.Magnitude))
+                flight.point=flight.landing
+                flight.started=now
+                flight.refine=flight.v.Magnitude<0.01
+                flight.deadline=now+math.clamp(dir.Magnitude/math.max(8,h.WalkSpeed or 16)+0.65,0.85,4)
+            end
             current=choice
             targetLabel.Text="Petal • "..math.floor(dist(pos,goal)).." stud"
             go(h,goal,now)
