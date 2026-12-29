@@ -827,8 +827,8 @@ local function caption(parent,x,y,w,h,txt,accent)
 end
 do
 	local u=UDim2.fromOffset
-	caption(miscLeft,16,7,215,24,"NHẶT TRONG RUỘNG",true)
-	caption(miscLeft,260,7,216,24,"DI CHUYỂN",true)
+
+
 	local function row(x,y,key,name)
 		local card=Instance.new("Frame",miscLeft)
 		card.Position=u(x,y); card.Size=u(230,36); card.BorderSizePixel=0
@@ -854,7 +854,7 @@ do
 	row(256,34,"mobs","Giữ khoảng cách quái")
 	row(256,76,"red","Né vùng đỏ")
 	row(256,118,nil,"")
-	row(12,160,nil,"Vòi phun tự động")
+	row(12,160,nil,"Auto Sprinkler")
 	local function number(key,x,y,name,lo,hi)
 		caption(miscLeft,x+10,y,155,36,name)
 		local box=makeBox(miscLeft,u(x+160,y+4),u(60,28),"")
@@ -1142,16 +1142,16 @@ do
     page.Position=u(500,0)
     page.BackgroundTransparency=1
     local function arrow(parent,x,y,w,title,to)
-        local b=makeBtn(parent,u(x,y),u(w,21),title)
+        local b=makeBtn(parent,u(x,y),u(w,24),title); b.BackgroundColor3=Color3.fromRGB(12,57,126); b.TextColor3=Color3.new(1,1,1)
         b.TextSize=11
         createUICorner(b,5)
         b.Activated:Connect(function()
             TweenService:Create(miscTab,TweenInfo.new(0.2),{CanvasPosition=Vector2.new(to,0)}):Play()
         end)
     end
-    arrow(miscLeft,286,240,198,"Booster & Dispenser  ›",500)
-    arrow(page,10,6,71,"‹  Misc",0)
-    caption(page,94,5,386,22,"FIELD BOOSTER  /  DISPENSER MIỄN PHÍ",true)
+    arrow(miscLeft,286,234,198,"Booster & Dispenser  ›",500)
+    arrow(page,14,10,92,"‹  Misc",0)
+
     local specs={
         {"Red Field Booster","Red Booster"},{"Blue Field Booster","Blue Booster"},{"Field Booster","Field Booster"},
         {"Wealth Clock","Wealth Clock"},{"Free Ant Pass Dispenser","Free Ant Pass"},
@@ -1170,15 +1170,15 @@ do
     end
     local function group(y,title,key,first,last,boost)
         local card=Instance.new("Frame",page)
-        card.Size=u(468,48);card.Position=u(14,y)
+        card.Size=u(468,36);card.Position=u(14,y)
         card.BackgroundColor3=Color3.fromRGB(46,46,46)
         card.BorderSizePixel=0;createUICorner(card,6)
-        caption(card,12,1,194,24,title,true)
-        local summary=caption(card,12,23,288,20,"")
+        caption(card,10,0,122,36,title,true)
+        local summary=caption(card,138,0,184,36,"")
         summary.TextSize=11
-        local config=makeBtn(card,u(308,10),u(85,28),"config")
+        local config=makeBtn(card,u(328,6),u(76,24),"config")
         createUICorner(config,5)
-        switch(card,416,15,key)
+        switch(card,420,9,key)
         local panel=Instance.new("Frame",page)
         panel.Size=u(500,260);panel.BackgroundColor3=Color3.fromRGB(35,35,35)
         panel.Active=true;panel.BorderSizePixel=0;panel.Visible=false
@@ -1228,17 +1228,17 @@ do
                     if e.left==0 and e.pad and (e.retry or 0)<=os.clock() then ready+=1 end
                 end
             end
-            summary.Text=string.format("Đã chọn %d/%d    •    Sẵn sàng %d",n,last-first+1,ready)
+            summary.Text=string.format("Chọn %d/%d  •  Sẵn sàng %d",n,last-first+1,ready)
         end
     end
-    local boosters=group(40,"Auto Booster","autoBooster",1,3,true)
-    local dispensers=group(97,"Auto Dispenser","autoDispenser",4,#specs,false)
+    local boosters=group(44,"Auto Booster","autoBooster",1,3,true)
+    local dispensers=group(86,"Auto Dispenser","autoDispenser",4,#specs,false)
     function ui.stationCounts() boosters();dispensers() end
     ui.stationCounts()
-    ui.once=makeBtn(page,u(14,158),u(468,32),"Use All")
+    ui.once=makeBtn(page,u(14,132),u(112,28),"Use All")
     ui.once.BackgroundColor3=COL_ON;createUICorner(ui.once,5)
-    caption(page,16,194,470,20,"Dùng một lượt các máy đã chọn đang sẵn sàng, kể cả khi tắt Auto.").TextSize=12
-    ui.stationInfo=caption(page,16,220,470,32,"Mở config để chọn máy",true)
+
+    ui.stationInfo=caption(page,138,130,344,32,"Mở config để chọn máy",true)
     ui.stationInfo.TextWrapped=true
 end
 
@@ -2085,7 +2085,7 @@ stage="Misc"
 local function setupMisc()
 	local items,blocked,hazards={}, {}, {}
 	local effects,meta={},{}
-	local lastTick,nextUI=0,0
+	local lastTick=0
 	local particles=particlesRoot
 	local current,progress,best,lastMove,lastGoal,visited,count,round=nil,0,math.huge,0,nil,{},0,0
 	local nextScan,nextSp=0,0
@@ -2389,7 +2389,7 @@ local function setupMisc()
 		if count>0 and now-round>5 then table.clear(visited);count=0 end
 		if interlude and now-interlude>1.2 then interlude=nil end
         local bestCost,choice,kind,batch=math.huge
-        local left,bubbles,goal=0,0,nil
+        local left,goal=0,nil
         local bubble,bubbleDist=nil,math.huge
         local precise,preciseDist=nil,math.huge
         local preferredColor=false
@@ -2460,7 +2460,7 @@ local function setupMisc()
                 if d>opt.radius and current~=x and not (count>0 and count<3) then continue end
             elseif k=="bubble" then
                 if d>opt.radius then continue end
-                bubbles+=1
+                
             else continue end
             if (blocked[x] or 0)>now then continue end
             if d<1.75 and math.abs(pos.Y-p.Y)<5 then
@@ -2520,10 +2520,10 @@ local function setupMisc()
                 end
             end
         end
-        if now>=nextUI then
-			ui.live.Text=string.format("Petal %d   •   Ô %d/3   •   Bubble %d",left,count,bubbles)
-			nextUI=now+0.15
-		end
+
+			if ui.live.Text~="" then ui.live.Text="" end
+
+
 		if not choice then
 			current=nil;lastGoal=nil
             -- Give movement back to token collection or patrol without circling the plant.
