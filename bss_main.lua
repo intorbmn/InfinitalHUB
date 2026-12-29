@@ -1426,6 +1426,7 @@ end
 local trip=0
 local function travel(h,r,dest,stop,radius,manual)
     local ticket=trip
+    local turn=1
     local function cancelled()
         return ticket~=trip or not state.scriptEnabled or not state.autoFarm or not r.Parent
             or player.Character~=r.Parent or h.Health<=0 or (stop and stop())
@@ -1449,15 +1450,40 @@ local function travel(h,r,dest,stop,radius,manual)
                 local jump=wp.Action==Enum.PathWaypointAction.Jump
                 local limit=last and radius or (jump and 1.8 or math.clamp(h.WalkSpeed*0.052,2,4))
                 if cancelled() or blocked then return false end
-                if jump and h.FloorMaterial~=Enum.Material.Air then h.Jump=true end
-                if near(q,limit) then continue end
+                local function direction(side)
+                    local offset=q-r.Position
+                    local x,z=offset.X,offset.Z
+                    if x*x+z*z<0.25 then
+                        local ahead=(points[i+1] and points[i+1].Position or dest)-r.Position
+                        x,z=ahead.X,ahead.Z
+                        if x*x+z*z<0.25 then x,z=r.CFrame.LookVector.X,r.CFrame.LookVector.Z end
+                    end
+                    local len=math.max(0.001,math.sqrt((x*x+z*z)*(1+side*side)))
+                    return Vector3.new((x-z*side)/len,0,(z+x*side)/len)
+                end
+                local function launch(side)
+                    h:Move(direction(side),false)
+                    if h.FloorMaterial~=Enum.Material.Air then h.Jump=true end
+                end
+                if near(q,limit) then
+                    if jump and not last then
+                        h:MoveTo(points[i+1].Position)
+                        if h.FloorMaterial~=Enum.Material.Air then h.Jump=true end
+                    end
+                    continue
+                end
                 local best,progress,issued=math.huge,os.clock(),os.clock()
-                local retried=false
-                h:MoveTo(q)
+                local tries,untilTime,side=0,0,0
+                if jump then
+                    launch(0)
+                    untilTime=issued+0.2
+                else
+                    h:MoveTo(q)
+                end
                 while true do
-                    task.wait(0.03)
+                    task.wait(untilTime>0 and 0.015 or 0.03)
                     if cancelled() or blocked then return false end
-                    if near(dest,radius) then return true end
+                    if near(dest,radius) then h:MoveTo(dest);return true end
                     local now=os.clock()
                     if state.avoidDuringMove and state.avoidDuringMove(h,r) then
                         dodgeAt=dodgeAt or now
@@ -1466,15 +1492,33 @@ local function travel(h,r,dest,stop,radius,manual)
                     elseif dodgeAt then
                         return false
                     end
-                    if near(q,limit) then break end
-                    local d=(q-r.Position).Magnitude
+                    if near(q,limit) then
+                        if untilTime>0 then h:MoveTo(q) end
+                        break
+                    end
+                    local delta=q-r.Position
+                    local d=math.sqrt(delta.X*delta.X+delta.Z*delta.Z)
                     if d<best-0.45 then
-                        progress,best,retried=now,d,false
-                    elseif now-progress>1.1 then return false
-                    elseif now-progress>0.42 and not retried then
-                        if h.FloorMaterial~=Enum.Material.Air then h.Jump=true end
+                        progress,best,tries=now,d,0
+                    end
+                    if untilTime>0 then
+                        if now<untilTime then
+                            h:Move(direction(side),false)
+                            continue
+                        end
                         h:MoveTo(q)
-                        retried,issued=true,now
+                        issued,untilTime=now,0
+                    end
+                    if now-progress>1.45 then return false
+                    elseif (tries==0 and now-progress>0.32) or (tries==1 and now-progress>0.88) then
+                        side=0
+                        if tries==1 then
+                            side=turn*0.75
+                            turn=-turn
+                        end
+                        launch(side)
+                        tries+=1
+                        untilTime=now+math.clamp(10/math.max(1,h.WalkSpeed),0.15,0.28)
                     elseif now-issued>3 then
                         h:MoveTo(q)
                         issued=now
@@ -1484,6 +1528,7 @@ local function travel(h,r,dest,stop,radius,manual)
             return near(dest,radius)
         end
         local ok,result=pcall(run)
+        if (not ok or not result) and r.Parent and h.Health>0 and ticket==trip and player.Character==r.Parent then h:Move(Vector3.zero,false) end
         if conn then conn:Disconnect() end
         if not ok then warn("BeeField travel",result) end
         return ok and result
