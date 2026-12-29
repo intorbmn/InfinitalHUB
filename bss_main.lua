@@ -3715,6 +3715,41 @@ local function setupQuests()
         if r.Position.Z< -100 and not travel(h,r,WP.giua_doc_mountain_4,stop,3,false,true) then return false end
         return travel(h,r,pad.Position,stop,3,false,true)
     end
+    local function npcPage(root,npc)
+        local dialog=root and root:FindFirstChild("NPC")
+        if not dialog or not dialog:IsA("GuiObject") or not dialog.Visible then return end
+        local prompt,matched,choice
+        local lines={}
+        for _,v in ipairs(dialog:GetDescendants()) do
+            if not (v:IsA("TextLabel") or v:IsA("TextButton")) then continue end
+            local node=v
+            while node and node~=dialog and (not node:IsA("GuiObject") or node.Visible) do node=node.Parent end
+            if node~=dialog then continue end
+            local t=v.ContentText:match("^%s*(.-)%s*$")
+            if t=="" then continue end
+            if t==npc or t=="Gifted "..npc then matched=true end
+            if t:lower():find("click to continue",1,true) then
+                prompt=v
+            else
+                if v:IsA("TextButton") and v.Name~="ButtonOverlay" then choice=true end
+                table.insert(lines,t)
+            end
+        end
+        if #lines==0 and not prompt then return end
+        return dialog,matched and not choice and prompt,table.concat(lines,"\n"),matched
+    end
+    local function advancePage(dialog,prompt)
+        if not VIM or prompt.AbsoluteSize.X<1 or prompt.AbsoluteSize.Y<1 then return false end
+        local p=prompt.AbsolutePosition+prompt.AbsoluteSize*0.5
+        local x,y=math.round(p.X),math.round(p.Y)
+        local hit=pg:GetGuiObjectsAtPosition(x,y)[1]
+        if not hit or (hit~=dialog and not hit:IsDescendantOf(dialog)) then return false end
+        VIM:SendMouseMoveEvent(x,y,game)
+        VIM:SendMouseButtonEvent(x,y,0,true,game,0)
+        task.wait(0.06)
+        VIM:SendMouseButtonEvent(x,y,0,false,game,0)
+        return true
+    end
     local function talk(q,h,r)
         local folder=workspace:FindFirstChild("NPCs")
         local npc=folder and folder:FindFirstChild(q.npc)
@@ -3725,7 +3760,9 @@ local function setupQuests()
             return not active(q) or not pad.Parent or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
         end
         targetLabel.Text="Trả quest • "..q.npc
-        if q.npc=="Polar Bear" then
+        if npcPage(screen(),q.npc) then
+            -- Resume the open conversation before routing.
+        elseif q.npc=="Polar Bear" then
             if not polar(h,r,pad,stop) then return end
         elseif routes[q.npc] then
             if (r.Position-pad.Position).Magnitude>=7 then
@@ -3739,31 +3776,52 @@ local function setupQuests()
         local before={}
         for name in pairs(readQuests()) do before[name]=true end
         local presses,again=0,0
-        while not stop() and (r.Position-pad.Position).Magnitude<8 do
+        local lastPage,retryAt,attempts=nil,0,0
+        while not stop() do
             task.wait(0.35)
-            if stop() or UIS:GetFocusedTextBox() then return end
+            if stop() then return end
+            if UIS:GetFocusedTextBox() then continue end
             local root=screen()
             if not root then return end
             local button=root:FindFirstChild("ActivateButton")
             local box=button and button:FindFirstChild("TextBox")
-            local dialog=root:FindFirstChild("NPC")
-            local overlay=dialog and dialog:FindFirstChild("ButtonOverlay",true)
-            if presses>0 and dialog and dialog:IsA("GuiObject") and dialog.Visible and overlay and overlay:IsA("GuiButton") and overlay.Visible then
-                local pos=overlay.AbsolutePosition+overlay.AbsoluteSize*0.5
-                if not VIM or overlay.AbsoluteSize.X<1 then return end
-                local hit=pg:GetGuiObjectsAtPosition(pos.X,pos.Y)
-                if not hit[1] or not (hit[1]==overlay or hit[1]:IsDescendantOf(dialog)) then return end
-                VIM:SendMouseButtonEvent(pos.X,pos.Y,0,true,game,0)
-                VIM:SendMouseButtonEvent(pos.X,pos.Y,0,false,game,0)
+            local dialog,prompt,page,matched=npcPage(root,q.npc)
+            if dialog then
+                deadline=os.clock()+40
+                if not matched then
+                    note.Text="Chờ đóng hội thoại khác"
+                    continue
+                end
+                if presses==0 then
+                    presses=1
+                    if renew then repeatNpc[q.npc]={old=q.name,before=before,expires=os.clock()+120} end
+                end
+                if renew and repeatNpc[q.npc] then repeatNpc[q.npc].expires=os.clock()+120 end
                 again=os.clock()+1
+                if page~=lastPage then
+                    lastPage,retryAt,attempts=page,os.clock()+0.2,0
+                    continue
+                end
+                if not prompt or attempts>=3 then
+                    note.Text="Chờ hội thoại • "..q.npc
+                    continue
+                end
+                if os.clock()>=retryAt then
+                    local ok,clicked=pcall(advancePage,dialog,prompt)
+                    if ok and clicked then attempts+=1 end
+                    retryAt=os.clock()+1.5
+                end
+            elseif (r.Position-pad.Position).Magnitude>=8 then
+                return
             elseif os.clock()>again then
+                lastPage=nil
                 local all=readQuests()
                 if presses>0 then
-                    if not renew then return end
+                    if not renew and not all[q.name] then return end
                     for name,nextQ in pairs(all) do
                         if not before[name] and nextQ.npc==q.npc and recurring(nextQ) then return end
                     end
-                    if all[q.name] then continue end
+                    if all[q.name] or not renew then continue end
                 end
                 if not box or not button.Visible or not box.Text:find(q.npc,1,true) then continue end
                 local text=box.Text:lower()
