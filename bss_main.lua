@@ -14,8 +14,8 @@ local function required(root,name)
 		local label=Instance.new("TextLabel",loading)
 		label.Size=UDim2.fromOffset(330,36)
 		label.Position=UDim2.fromOffset(12,90)
-		label.BackgroundColor3=Color3.fromRGB(32,38,46)
-		label.TextColor3=Color3.new(1,1,1)
+		label.BackgroundColor3=Color3.fromRGB(30,25,48)
+		label.TextColor3=Color3.fromRGB(222,215,244)
 		label.Text="BeeField • Đang chờ "..name
 		loading.Parent=pg
 	end
@@ -53,10 +53,10 @@ local previousError=pg:FindFirstChild("BeeFieldError")
 if previousError and previousError:GetAttribute("BeeFieldManaged")==true then previousError:Destroy() end
 local PART_NAME = "HeadPlatform_" .. player.UserId
 local CONFIG = { maxWalkSpeed = 80, maxJumpPower = 200, checkInterval = 0.2 }
-local COL_ON  = Color3.fromRGB(0, 140, 60)
-local COL_OFF = Color3.fromRGB(60, 60, 60)
-local COL_TOKEN_ACTIVE = Color3.fromRGB(0, 120, 180)
-local COL_FIELD_ACTIVE = Color3.fromRGB(0, 150, 60)
+local COL_ON  = Color3.fromRGB(98,69,168)
+local COL_OFF = Color3.fromRGB(56,47,83)
+local COL_TOKEN_ACTIVE = Color3.fromRGB(98,69,168)
+local COL_FIELD_ACTIVE = Color3.fromRGB(98,69,168)
 local state = {
 	scriptEnabled = true,
 	walkSpeed = 65, jumpPower = 90, khoangcachpart = 5,
@@ -298,8 +298,8 @@ local SPRINKLER_POSITIONS = {
 }
 local DISPENSERS = { "Strawberry Dispenser", "Blueberry Dispenser", "Treat Dispenser", "Coconut Dispenser", "Royal Jelly Dispenser", "Honey Dispenser", "Glue Dispenser" }
 local function applyStyle(e)
-	e.BackgroundColor3 = Color3.fromRGB(55,55,55); e.BorderSizePixel = 0
-	e.Font = Enum.Font.Gotham; e.TextColor3 = Color3.new(1,1,1); e.TextSize = 14
+	e.BackgroundColor3 = Color3.fromRGB(56,47,83); e.BorderSizePixel = 0
+	e.Font = Enum.Font.Gotham; e.TextColor3 = Color3.fromRGB(222,215,244); e.TextSize = 14
 end
 local function createUICorner(e, r)
 	local c = Instance.new("UICorner", e); c.CornerRadius = UDim.new(0, r or 6); return c
@@ -312,7 +312,7 @@ local function makeBoolBtn(parent, pos, size, defaultValue, onChange)
 	container.Parent = parent
 	local track = Instance.new("Frame")
 	track.Size = UDim2.new(1, 0, 1, 0)
-	track.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+	track.BackgroundColor3 = Color3.fromRGB(88,76,117)
 	track.BorderSizePixel = 0
 	track.Parent = container
 	createUICorner(track, 999)
@@ -340,7 +340,7 @@ local function makeBoolBtn(parent, pos, size, defaultValue, onChange)
 	local function setToggle(on, animate)
 		value = on
 		local knobPos  = getKnobPos(on)
-		local trackColor = on and Color3.fromRGB(0, 180, 80) or Color3.fromRGB(80, 80, 80)
+		local trackColor = on and Color3.fromRGB(137,99,222) or Color3.fromRGB(88,76,117)
 		if animate then
 			local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 			TweenService:Create(knob,  info, {Position = knobPos}):Play()
@@ -381,7 +381,7 @@ local function makeLabel(parent, pos, size, text)
 	local l = Instance.new("TextLabel", parent)
 	l.Position, l.Size, l.Text = pos, size, text
 	l.TextColor3 = Color3.new(1,1,1)
-	l.BackgroundColor3 = Color3.fromRGB(25,25,25)
+	l.BackgroundColor3 = Color3.fromRGB(20,17,34)
 	l.Font = Enum.Font.GothamBold
 	l.TextSize = 14
 	l.TextXAlignment = Enum.TextXAlignment.Center
@@ -391,7 +391,7 @@ local function makeBeeFrame(parent, beeName)
     local u,c=UDim2.fromOffset,Color3.fromRGB
     local frame=Instance.new("Frame",parent)
     frame.Size=u(218,76)
-    frame.BackgroundColor3=c(50,50,50)
+    frame.BackgroundColor3=c(43,36,66)
     frame.BorderSizePixel=0
     createUICorner(frame,10)
     local accent=c(255,255,255)
@@ -407,10 +407,10 @@ local function makeBeeFrame(parent, beeName)
     status.TextXAlignment=Enum.TextXAlignment.Center
     status.BackgroundTransparency=0
     createUICorner(status,7)
-    label(13,38,90,28,"Locate",13,c(230,230,230))
+    label(13,38,90,28,"Locate",13,c(190,178,216))
     local track=Instance.new("TextButton",frame)
     track.Size=u(48,24);track.Position=u(158,40)
-    track.Text="";track.AutoButtonColor=false;track.BackgroundColor3=c(80,80,80)
+    track.Text="";track.AutoButtonColor=false;track.BackgroundColor3=c(88,76,117)
     createUICorner(track,12)
     local knob=Instance.new("Frame",track)
     knob.Name="Thumb";knob.Size=u(18,18);knob.Position=u(3,3)
@@ -451,16 +451,16 @@ frame0.Position = UDim2.fromScale(0.2, 0.075)
 frame0.BackgroundTransparency = 1
 local title = Instance.new("TextLabel", frame0)
 title.Size = UDim2.new(1,0,0,35); title.Position = UDim2.new(0,0,0,0)
-title.BackgroundColor3 = Color3.fromRGB(30,30,30)
+title.BackgroundColor3 = Color3.fromRGB(20,17,34)
 title.Text = "fnnguyen's Script - Bee Swarm Simulator"
 title.TextColor3 = Color3.new(1,1,1); title.Font = Enum.Font.GothamBold
 title.TextSize = 16; title.TextTransparency = 0.2
 title.TextXAlignment = Enum.TextXAlignment.Left
 createUICorner(title)
 local closeBtn = makeBtn(title, UDim2.new(1,-35,0,2), UDim2.new(0,30,0,30), "X")
-closeBtn.BackgroundColor3 = Color3.fromRGB(180,50,50); closeBtn.Font = Enum.Font.GothamBold
+closeBtn.BackgroundColor3 = Color3.fromRGB(137,56,89); closeBtn.Font = Enum.Font.GothamBold
 local minimizeBtn = makeBtn(title, UDim2.new(1,-70,0,2), UDim2.new(0,30,0,30), "-")
-minimizeBtn.BackgroundColor3 = Color3.fromRGB(100,100,100); minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(56,47,83); minimizeBtn.Font = Enum.Font.GothamBold
 -- Fixed layout below the draggable title. Only visibility changes on toggle.
 state.body=Instance.new("Frame",frame0)
 state.body.Name="WindowBody"
@@ -469,31 +469,31 @@ state.body.Size=UDim2.fromOffset(500,300)
 state.body.BackgroundTransparency=1
 local tabRow = Instance.new("Frame", state.body)
 tabRow.Size = UDim2.new(1,0,0,30); tabRow.Position = UDim2.fromOffset(0,0)
-tabRow.BackgroundColor3 = Color3.fromRGB(25,25,25); tabRow.BorderSizePixel = 0
+tabRow.BackgroundColor3 = Color3.fromRGB(20,17,34); tabRow.BorderSizePixel = 0
 local tabMainBtn = Instance.new("TextButton", tabRow)
 tabMainBtn.Size = UDim2.new(0.25,0,1,0); tabMainBtn.Position = UDim2.new(0,0,0,0)
 tabMainBtn.Text = "⚙ Main"; tabMainBtn.Font = Enum.Font.GothamBold
 tabMainBtn.TextSize = 13; tabMainBtn.TextColor3 = Color3.new(1,1,1)
-tabMainBtn.BackgroundColor3 = Color3.fromRGB(60,60,60); tabMainBtn.BorderSizePixel = 0
+tabMainBtn.BackgroundColor3 = Color3.fromRGB(95,67,160); tabMainBtn.BorderSizePixel = 0
 local tabFarmBtn = Instance.new("TextButton", tabRow)
 tabFarmBtn.Size = UDim2.new(0.25,0,1,0); tabFarmBtn.Position = UDim2.new(0.25,0,0,0)
 tabFarmBtn.Text = "🍯 Farm"; tabFarmBtn.Font = Enum.Font.GothamBold
 tabFarmBtn.TextSize = 13; tabFarmBtn.TextColor3 = Color3.new(1,1,1)
-tabFarmBtn.BackgroundColor3 = Color3.fromRGB(40,40,40); tabFarmBtn.BorderSizePixel = 0
+tabFarmBtn.BackgroundColor3 = Color3.fromRGB(30,25,48); tabFarmBtn.BorderSizePixel = 0
 local tabMiscBtn = Instance.new("TextButton", tabRow)
 tabMiscBtn.Size = UDim2.new(0.25,0,1,0); tabMiscBtn.Position = UDim2.new(0.5,0,0,0)
 tabMiscBtn.Text = "Misc"; tabMiscBtn.Font = Enum.Font.GothamBold
 tabMiscBtn.TextSize = 13; tabMiscBtn.TextColor3 = Color3.new(1,1,1)
-tabMiscBtn.BackgroundColor3 = Color3.fromRGB(40,40,40); tabMiscBtn.BorderSizePixel = 0
+tabMiscBtn.BackgroundColor3 = Color3.fromRGB(30,25,48); tabMiscBtn.BorderSizePixel = 0
 local tabSettingBtn = Instance.new("TextButton", tabRow)
 tabSettingBtn.Size = UDim2.new(0.25,0,1,0); tabSettingBtn.Position = UDim2.new(0.75,0,0,0)
 tabSettingBtn.Text = "Setting"; tabSettingBtn.Font = Enum.Font.GothamBold
 tabSettingBtn.TextSize = 13; tabSettingBtn.TextColor3 = Color3.new(1,1,1)
-tabSettingBtn.BackgroundColor3 = Color3.fromRGB(40,40,40); tabSettingBtn.BorderSizePixel = 0
+tabSettingBtn.BackgroundColor3 = Color3.fromRGB(30,25,48); tabSettingBtn.BorderSizePixel = 0
 local contentFrame = Instance.new("Frame", state.body)
 contentFrame.Size = UDim2.new(1,0,0,270); contentFrame.Position = UDim2.fromOffset(0,30)
-contentFrame.BackgroundColor3 = Color3.fromRGB(40,40,40); contentFrame.BorderSizePixel = 0
-contentFrame.BackgroundTransparency = 0.2; createUICorner(contentFrame)
+contentFrame.BackgroundColor3 = Color3.fromRGB(30,25,48); contentFrame.BorderSizePixel = 0
+contentFrame.BackgroundTransparency = 0.05; createUICorner(contentFrame)
 local mainTab = Instance.new("Frame", contentFrame)
 mainTab.Size=UDim2.fromScale(1,1);mainTab.BackgroundTransparency=1;mainTab.Visible=true
 do
@@ -501,7 +501,7 @@ do
     for _,v in ipairs({{12,122,"Di chuyển"},{143,115,"Bệ dịch chuyển"}}) do
         local card=Instance.new("Frame",mainTab)
         card.Size=u(246,v[2]);card.Position=u(12,v[1])
-        card.BorderSizePixel=0;card.BackgroundColor3=Color3.fromRGB(50,50,50)
+        card.BorderSizePixel=0;card.BackgroundColor3=Color3.fromRGB(43,36,66)
         createUICorner(card,10)
         local title=makeLabel(card,u(12,6),u(214,23),v[3])
         title.BackgroundTransparency=1;title.TextXAlignment=Enum.TextXAlignment.Left
@@ -591,9 +591,9 @@ local createPartBtn=makeBtn(mainTab,UDim2.fromOffset(24,215),UDim2.fromOffset(12
 local deletePartBtn=makeBtn(mainTab,UDim2.fromOffset(159,215),UDim2.fromOffset(86,32),"Xóa bệ")
 for _,b in ipairs({wsBox,jpBox,kcBox,wsBtn,jpBtn,kcBtn,createPartBtn,deletePartBtn}) do
     b.TextSize=12;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(255,255,255)
-    b.BackgroundColor3=b:IsA("TextBox") and Color3.fromRGB(40,40,40) or Color3.fromRGB(60,60,60)
+    b.BackgroundColor3=b:IsA("TextBox") and Color3.fromRGB(24,20,40) or Color3.fromRGB(56,47,83)
 end
-deletePartBtn.BackgroundColor3=Color3.fromRGB(180,50,50)
+deletePartBtn.BackgroundColor3=Color3.fromRGB(137,56,89)
 local _, vicBeeTF,    locateVicBtn     = makeBeeFrame(beeContainer, "Vicious Bee")
 local _, windyBeeTF,  locateWindyBtn   = makeBeeFrame(beeContainer, "Windy Bee")
 local _, stickerTF,   locateStickerBtn = makeBeeFrame(beeContainer, "Sticker")
@@ -601,7 +601,7 @@ local farmTab = Instance.new("Frame", contentFrame)
 farmTab.Size = UDim2.new(1,0,1,0); farmTab.BackgroundTransparency = 1; farmTab.Visible = false
 local farmStatusFrame = Instance.new("Frame", farmTab)
 farmStatusFrame.Position = UDim2.fromOffset(253,10); farmStatusFrame.Size = UDim2.fromOffset(115,40)
-farmStatusFrame.BackgroundColor3 = Color3.fromRGB(65,65,65); farmStatusFrame.BorderSizePixel = 0
+farmStatusFrame.BackgroundColor3 = Color3.fromRGB(43,36,66); farmStatusFrame.BorderSizePixel = 0
 farmStatusFrame.BackgroundTransparency = 0.3; createUICorner(farmStatusFrame)
 local farmLbl = Instance.new("TextLabel", farmStatusFrame)
 farmLbl.Position = UDim2.fromOffset(5,0); farmLbl.Size = UDim2.fromOffset(63,40)
@@ -612,14 +612,14 @@ local farmStatusBadge = Instance.new("TextLabel", farmStatusFrame)
 farmStatusBadge.Position = UDim2.fromOffset(69,7); farmStatusBadge.Size = UDim2.fromOffset(41,26)
 farmStatusBadge.Text = "False"; farmStatusBadge.TextColor3 = Color3.new(1,1,1)
 farmStatusBadge.Font = Enum.Font.GothamBold; farmStatusBadge.TextSize = 11
-farmStatusBadge.BackgroundColor3 = Color3.fromRGB(200,0,0); farmStatusBadge.BorderSizePixel = 0
+farmStatusBadge.BackgroundColor3 = Color3.fromRGB(137,56,89); farmStatusBadge.BorderSizePixel = 0
 createUICorner(farmStatusBadge)
 local toggleFarmBtn = makeBtn(farmTab, UDim2.new(0,253,0,60), UDim2.new(0.514,-20,0,35), "▶ Bật Auto Farm")
-toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(55,55,55)
+toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(56,47,83)
 local targetLabel = Instance.new("TextLabel", farmTab)
 targetLabel.Position = UDim2.new(0,253,0,100); targetLabel.Size = UDim2.new(0.514,-20,0,25)
-targetLabel.BackgroundColor3 = Color3.fromRGB(50,50,50); targetLabel.Text = "Mục tiêu: --"
-targetLabel.TextColor3 = Color3.new(1,1,1); targetLabel.Font = Enum.Font.Gotham; targetLabel.TextSize = 12
+targetLabel.BackgroundColor3 = Color3.fromRGB(43,36,66); targetLabel.Text = "Mục tiêu: --"
+targetLabel.TextColor3 = Color3.fromRGB(222,215,244); targetLabel.Font = Enum.Font.Gotham; targetLabel.TextSize = 12
 createUICorner(targetLabel)
 local leftColumn = Instance.new("Frame", farmTab)
 leftColumn.Size = UDim2.new(0.486,0,1,0); leftColumn.BackgroundTransparency = 1
@@ -640,7 +640,7 @@ fieldPanelBtn.TextSize = 13; fieldPanelBtn.TextColor3 = Color3.new(1,1,1)
 createUICorner(fieldPanelBtn, 6)
 local tokenScroll = Instance.new("ScrollingFrame", leftColumn)
 tokenScroll.Size = UDim2.new(1,-20,0,210); tokenScroll.Position = UDim2.new(0,10,0,50)
-tokenScroll.BackgroundColor3 = Color3.fromRGB(35,35,35); tokenScroll.BorderSizePixel = 0
+tokenScroll.BackgroundColor3 = Color3.fromRGB(30,25,48); tokenScroll.BorderSizePixel = 0
 tokenScroll.ScrollBarThickness = 6; tokenScroll.CanvasSize = UDim2.new(0,0,0,0)
 createUICorner(tokenScroll)
 local tokenGrid = Instance.new("UIGridLayout", tokenScroll)
@@ -652,7 +652,7 @@ local tPad = Instance.new("UIPadding", tokenScroll)
 tPad.PaddingLeft = UDim.new(0,5); tPad.PaddingTop = UDim.new(0,4)
 local fieldScroll = Instance.new("ScrollingFrame", leftColumn)
 fieldScroll.Size = UDim2.new(1,-20,0,210); fieldScroll.Position = UDim2.new(0,10,0,50)
-fieldScroll.BackgroundColor3 = Color3.fromRGB(35,35,35); fieldScroll.BorderSizePixel = 0
+fieldScroll.BackgroundColor3 = Color3.fromRGB(30,25,48); fieldScroll.BorderSizePixel = 0
 fieldScroll.ScrollBarThickness = 6; fieldScroll.CanvasSize = UDim2.new(0,0,0,0)
 fieldScroll.Visible = false
 createUICorner(fieldScroll)
@@ -670,7 +670,7 @@ function catalog.draw(t,i)
 	btn.Text = t.name
 	btn.Font = Enum.Font.Gotham
 	btn.TextSize = 11
-	btn.TextColor3 = Color3.new(1,1,1)
+	btn.TextColor3 = Color3.fromRGB(222,215,244)
 	btn.TextXAlignment = Enum.TextXAlignment.Left
 	btn.LayoutOrder = i
 	createUICorner(btn, 4)
@@ -727,7 +727,7 @@ for i, n in ipairs(fieldNameList) do
 	fb.Text = n
 	fb.Font = Enum.Font.Gotham
 	fb.TextSize = 12
-	fb.TextColor3 = Color3.new(1,1,1)
+	fb.TextColor3 = Color3.fromRGB(222,215,244)
 	fb.TextXAlignment = Enum.TextXAlignment.Left
 	fb.BackgroundColor3 = COL_OFF
 	fb.LayoutOrder = i
@@ -845,7 +845,7 @@ miscTab.Active=true
 miscTab.ScrollingDirection=Enum.ScrollingDirection.X
 miscTab.CanvasSize=UDim2.fromOffset(1000,0)
 miscTab.ScrollBarThickness=6
-miscTab.ScrollBarImageColor3=Color3.fromRGB(173,183,196)
+miscTab.ScrollBarImageColor3=Color3.fromRGB(190,178,216)
 local miscLeft=Instance.new("Frame",miscTab)
 miscLeft.Size=UDim2.fromOffset(500,270)
 miscLeft.BackgroundTransparency=1
@@ -857,7 +857,7 @@ local function caption(parent,x,y,w,h,txt,accent)
 	l.BackgroundTransparency=1; l.TextXAlignment=Enum.TextXAlignment.Left
 	l.Font=accent and Enum.Font.GothamBold or Enum.Font.GothamMedium
 	l.TextSize=accent and 12 or 13
-	l.TextColor3=accent and Color3.fromRGB(255,202,108) or Color3.fromRGB(223,234,246)
+	l.TextColor3=accent and Color3.fromRGB(204,183,255) or Color3.fromRGB(221,214,242)
 	return l
 end
 do
@@ -896,7 +896,7 @@ do
 	local function number(key,x,y,name,lo,hi)
 		caption(miscLeft,x+10,y,155,36,name)
 		local box=makeBox(miscLeft,u(x+160,y+4),u(60,28),"")
-		box.BackgroundColor3=Color3.fromRGB(55,55,55)
+		box.BackgroundColor3=Color3.fromRGB(56,47,83)
 		local function commit(value)
 			local n=tonumber(value)
 			if n and n==n then opt[key]=math.clamp(n,lo,hi) end
@@ -930,7 +930,7 @@ do
     end
     local panel=Instance.new("Frame",miscLeft)
     panel.Size=UDim2.fromScale(1,1)
-    panel.BackgroundColor3=Color3.fromRGB(35,35,35)
+    panel.BackgroundColor3=Color3.fromRGB(30,25,48)
     panel.BorderSizePixel=0
     panel.Active=true
     panel.ZIndex=30
@@ -951,7 +951,7 @@ do
     local menu=Instance.new("Frame",panel)
     menu.Position=u(16,47)
     menu.Size=u(320,110)
-    menu.BackgroundColor3=Color3.fromRGB(23,23,23)
+    menu.BackgroundColor3=Color3.fromRGB(20,17,34)
     menu.BorderSizePixel=0
     menu.ZIndex=33
     menu.Visible=false
@@ -997,7 +997,7 @@ do
         b.TextSize=12
         b.BackgroundColor3=Color3.fromRGB(c[2],c[3],c[4])
         b.TextColor3=(i==2 or i>=7 and i~=9) and Color3.new(1,1,1) or Color3.new(0,0,0)
-        b.BorderColor3=Color3.fromRGB(255,226,100)
+        b.BorderColor3=Color3.fromRGB(204,183,255)
         b.ZIndex=31
         buttons[i]=b
         b.Activated:Connect(function()
@@ -1065,7 +1065,7 @@ do
 	label.BackgroundTransparency = 1
 	label.TextColor3 = Color3.new(1,1,1)
 	label.TextSize = 11
-	label.TextColor3=Color3.fromRGB(220,220,220)
+	label.TextColor3=Color3.fromRGB(190,178,216)
 	label.Text = "phím tắt P"
 	local function status(value)
 		state.digStatus = value
@@ -1208,7 +1208,7 @@ do
     page.Position=u(500,0)
     page.BackgroundTransparency=1
     local function arrow(parent,x,y,w,title,to)
-        local b=makeBtn(parent,u(x,y),u(w,24),title); b.BackgroundColor3=Color3.fromRGB(12,57,126); b.TextColor3=Color3.new(1,1,1)
+        local b=makeBtn(parent,u(x,y),u(w,24),title); b.BackgroundColor3=Color3.fromRGB(98,69,168); b.TextColor3=Color3.new(1,1,1)
         b.TextSize=11
         createUICorner(b,5)
         b.Activated:Connect(function()
@@ -1237,7 +1237,7 @@ do
     local function group(y,title,key,first,last,boost)
         local card=Instance.new("Frame",page)
         card.Size=u(468,36);card.Position=u(14,y)
-        card.BackgroundColor3=Color3.fromRGB(46,46,46)
+        card.BackgroundColor3=Color3.fromRGB(43,36,66)
         card.BorderSizePixel=0;createUICorner(card,6)
         caption(card,10,0,122,36,title,true)
         local summary=caption(card,138,0,184,36,"")
@@ -1246,7 +1246,7 @@ do
         createUICorner(config,5)
         switch(card,420,9,key)
         local panel=Instance.new("Frame",page)
-        panel.Size=u(500,260);panel.BackgroundColor3=Color3.fromRGB(35,35,35)
+        panel.Size=u(500,260);panel.BackgroundColor3=Color3.fromRGB(30,25,48)
         panel.Active=true;panel.BorderSizePixel=0;panel.Visible=false
         caption(panel,15,7,310,26,title.."  /  Chọn máy",true)
         local close=makeBtn(panel,u(395,7),u(88,26),"Xong")
@@ -1317,10 +1317,10 @@ local function setActiveTab(tabName)
 	farmTab.Visible    = tabName == "farm"
 	miscTab.Visible    = tabName == "misc"
 	settingTab.Visible = tabName == "setting"
-	tabMainBtn.BackgroundColor3    = tabName == "main"    and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
-	tabFarmBtn.BackgroundColor3    = tabName == "farm"    and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
-	tabMiscBtn.BackgroundColor3    = tabName == "misc"    and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
-	tabSettingBtn.BackgroundColor3 = tabName == "setting" and Color3.fromRGB(60,60,60) or Color3.fromRGB(40,40,40)
+	tabMainBtn.BackgroundColor3    = tabName == "main"    and Color3.fromRGB(95,67,160) or Color3.fromRGB(31,26,50)
+	tabFarmBtn.BackgroundColor3    = tabName == "farm"    and Color3.fromRGB(95,67,160) or Color3.fromRGB(31,26,50)
+	tabMiscBtn.BackgroundColor3    = tabName == "misc"    and Color3.fromRGB(95,67,160) or Color3.fromRGB(31,26,50)
+	tabSettingBtn.BackgroundColor3 = tabName == "setting" and Color3.fromRGB(95,67,160) or Color3.fromRGB(31,26,50)
 end
 tabMainBtn.MouseButton1Click:Connect(function() setActiveTab("main") end)
 tabFarmBtn.MouseButton1Click:Connect(function() setActiveTab("farm") end)
@@ -1348,7 +1348,7 @@ local function getHumanoid()
 end
 local function updateBeeStatus(lbl, exists)
     lbl.Text=exists and "Có mặt" or "Vắng"
-    lbl.BackgroundColor3=exists and Color3.fromRGB(20,107,89) or Color3.fromRGB(60,74,93)
+    lbl.BackgroundColor3=exists and Color3.fromRGB(94,62,157) or Color3.fromRGB(56,47,83)
 end
 local function checkViciousMob()
 	for _, c in ipairs(monsters:GetChildren()) do
@@ -1388,7 +1388,7 @@ local function createLocate(part,title,color)
     local ind=Instance.new("Frame",gui)
     ind.Name="LocateIndicator";ind.Size=u(144,40);ind.AnchorPoint=Vector2.new(0.5,0.5)
     ind.Visible=false;ind.BorderSizePixel=0;ind.BackgroundTransparency=0.08
-    ind.BackgroundColor3=Color3.fromRGB(16,25,40)
+    ind.BackgroundColor3=Color3.fromRGB(20,17,34)
     createUICorner(ind,10)
     local stroke=Instance.new("UIStroke",ind)
     stroke.Color=color;stroke.Transparency=0.58
@@ -1402,7 +1402,7 @@ local function createLocate(part,title,color)
     local arrow=line(5,8,24,24,"●",16,color)
     arrow.TextXAlignment=Enum.TextXAlignment.Center
     local name=line(33,3,108,17,title,12,Color3.new(1,1,1))
-    local distance=line(33,20,108,16,"",11,Color3.fromRGB(172,192,215))
+    local distance=line(33,20,108,16,"",11,Color3.fromRGB(190,178,216))
     local scale=Instance.new("UIScale",ind);scale.Scale=0.82
     TweenService:Create(scale,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1}):Play()
     state.markers[part]={ind=ind,arrow=arrow,name=name,distance=distance,updated=0}
@@ -1464,7 +1464,7 @@ local function updateStickerStatus()
 	local count = 0
 	for _, c in ipairs(sticker:GetChildren()) do if c.Name == "HiddenStickerPart" then count += 1 end end
 	stickerTF.Text = count > 0 and tostring(count) or "0"
-    stickerTF.BackgroundColor3=count>0 and Color3.fromRGB(20,107,89) or Color3.fromRGB(60,74,93)
+    stickerTF.BackgroundColor3=count>0 and Color3.fromRGB(94,62,157) or Color3.fromRGB(56,47,83)
 end
 updateStickerStatus()
 state.connect(sticker.ChildAdded,function(c) if state.scriptEnabled and c.Name=="HiddenStickerPart" then updateStickerStatus() end end)
@@ -1513,11 +1513,11 @@ local function getTexture(child)
 end
 local function updateFarmStatus(on)
 	if on then
-		farmStatusBadge.Text = "True"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(0,200,0)
-		toggleFarmBtn.Text = "⏹ Tắt Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(0,130,50)
+		farmStatusBadge.Text = "True"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(94,62,157)
+		toggleFarmBtn.Text = "⏹ Tắt Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(98,69,168)
 	else
-		farmStatusBadge.Text = "False"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(200,0,0)
-		toggleFarmBtn.Text = "▶ Bật Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(55,55,55)
+		farmStatusBadge.Text = "False"; farmStatusBadge.BackgroundColor3 = Color3.fromRGB(137,56,89)
+		toggleFarmBtn.Text = "▶ Bật Auto Farm"; toggleFarmBtn.BackgroundColor3 = Color3.fromRGB(56,47,83)
 		targetLabel.Text = "Mục tiêu: --"
 	end
 end
@@ -3322,7 +3322,7 @@ do
             elseif (entry.left or 0)==0 and (entry.retry or 0)>os.clock() then status="Thử lại sau"
             elseif entry.left==nil then status=state.usingStation==entry and "Đang kiểm tra" or "Cần đến máy" end
             entry.clock.Text=status
-            entry.clock.TextColor3=status=="Sẵn sàng" and Color3.fromRGB(110,232,146) or Color3.fromRGB(212,216,225)
+            entry.clock.TextColor3=status=="Sẵn sàng" and Color3.fromRGB(204,183,255) or Color3.fromRGB(190,178,216)
         end
         ui.stationCounts()
         if opt.followBoost then
@@ -3504,7 +3504,7 @@ local function setupQuests()
     local function card(parent,x,y,w,h)
         local f=Instance.new("Frame",parent)
         f.Position=u(x,y);f.Size=u(w,h);f.BorderSizePixel=0
-        f.BackgroundColor3=c(50,50,50);createUICorner(f,7)
+        f.BackgroundColor3=c(43,36,66);createUICorner(f,7)
         return f
     end
     local function label(parent,x,y,w,h,size,text,color)
@@ -3518,7 +3518,7 @@ local function setupQuests()
     local panel=card(farmTab,253,231,237,32)
     label(panel,8,0,82,32,12,"Auto Quest")
     local open=makeBtn(panel,u(139,3),u(94,26),"Danh sách ›")
-    open.TextSize=12;open.BackgroundColor3=c(65,65,65);createUICorner(open,5)
+    open.TextSize=12;open.BackgroundColor3=c(98,69,168);createUICorner(open,5)
     local drawer=card(farmTab,510,-65,338,335)
     drawer.Visible=false
     local title=label(drawer,14,4,275,32,15,"Danh sách quest")
@@ -3530,7 +3530,7 @@ local function setupQuests()
     end
     open.Activated:Connect(function() showList(not drawer.Visible) end)
     close.Activated:Connect(function() showList(false) end)
-    local note=label(drawer,12,305,314,26,12,"Mở Quests trong game để đồng bộ",c(220,220,220))
+    local note=label(drawer,12,305,314,26,12,"Mở Quests trong game để đồng bộ",c(190,178,216))
     local list=Instance.new("ScrollingFrame",drawer)
     list.Position=u(10,40);list.Size=u(318,263);list.BackgroundTransparency=1
     list.BorderSizePixel=0;list.ScrollBarThickness=4;list.CanvasSize=u(0,0)
@@ -3539,20 +3539,22 @@ local function setupQuests()
     targetLabel.Position=u(4,2);targetLabel.Size=u(229,19)
     targetLabel.TextSize=11;targetLabel.TextTruncate=Enum.TextTruncate.AtEnd
     targetLabel.BackgroundTransparency=1
-    local line=card(stats,124,25,1,96);line.BackgroundColor3=c(80,80,80)
-    local muted=c(200,200,200)
+    local line=card(stats,124,25,1,96);line.BackgroundColor3=c(88,76,117)
+    local muted=c(190,178,216)
+    local honeyGold=c(255,208,83)
     local function metric(x,y,w,key,ink)
-        label(stats,x,y,w,11,10,key,muted)
+        label(stats,x,y,w,11,10,key,ink==honeyGold and honeyGold or muted)
         return label(stats,x,y+11,w,14,11,"—",ink)
     end
     local selected=metric(7,24,114,"Field đã chọn")
     local farming=metric(7,51,114,"Field đang farm",c(255,255,255))
     local current=metric(7,78,114,"Quest đang làm")
-    local liveRate=label(stats,7,112,115,13,10,"P/s —  H/s —",muted)
+    local liveRate=label(stats,7,112,115,13,10,"P/s —  H/s —",c(255,255,255))
+    liveRate.RichText=true
     current.Size=u(114,22);current.TextWrapped=true;current.TextYAlignment=Enum.TextYAlignment.Top
     local rates={}
     for i,k in ipairs({"Average pollen/sec","Average honey/sec","Highest pollen/sec","Highest honey/sec"}) do
-        rates[i]=metric(131,24+(i-1)*25,104,k,c(255,255,255))
+        rates[i]=metric(131,24+(i-1)*25,104,k,i%2==0 and honeyGold or c(255,255,255))
     end
     local rows,chosen,blocked,repeatNpc={},{},{},{}
     state.questChoices=chosen
@@ -3940,7 +3942,7 @@ local function setupQuests()
                         end)
                     end
                     b.Position=u(0,(i-1)*38)
-                    b.BackgroundColor3=chosen[name] and c(0,140,60) or c(60,60,60)
+                    b.BackgroundColor3=chosen[name] and c(98,69,168) or c(56,47,83)
                     b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
                 end
                 title.Text="Danh sách quest  ·  "..count.."/"..#names
@@ -4526,7 +4528,7 @@ local function setupQuests()
                 selected.Text=selectedFields[1] or "Chưa chọn"
                 farming.Text=field or "Không farm"
                 current.Text=doing and chosen[doing] and doing or "Không làm"
-                liveRate.Text="P/s "..fmt(pRate).."  H/s "..fmt(hRate)
+                liveRate.Text='P/s '..fmt(pRate)..'  <font color="#FFD053">H/s '..fmt(hRate)..'</font>'
                 rates[1].Text=fmt(pTime>0 and pTotal/pTime)
                 rates[2].Text=fmt(hTime>0 and hTotal/hTime)
                 rates[3].Text=fmt(state.peakPollen);rates[4].Text=fmt(state.peakHoney)
@@ -5058,7 +5060,7 @@ do
             local on=not active[key]
             active[key]=on or nil
             TweenService:Create(track.Thumb,info,{Position=UDim2.fromOffset(on and 27 or 3,3)}):Play()
-            TweenService:Create(track,info,{BackgroundColor3=on and Color3.fromRGB(0,180,80) or Color3.fromRGB(80,80,80)}):Play()
+            TweenService:Create(track,info,{BackgroundColor3=on and Color3.fromRGB(137,99,222) or Color3.fromRGB(88,76,117)}):Play()
             state.refreshLocate()
         end)
     end
