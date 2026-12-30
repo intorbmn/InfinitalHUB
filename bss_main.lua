@@ -1933,6 +1933,56 @@ function state.route35(h,r,name,dest,interrupt)
     if pepper and (p-Vector3.new(-359,81.5,456)).Magnitude<=6 and h.FloorMaterial~=Enum.Material.Air then
         state.middleRoot,state.middleTrip=r,trip
     end
+    local function climbSteps()
+        local steps={
+            Vector3.new(-296,18.4,322),
+            Vector3.new(-315,33,342),
+            Vector3.new(-337,45.7,352),
+            Vector3.new(-337,50,375)
+        }
+        local function landed(q)
+            local v=r.Position-q
+            return h.FloorMaterial~=Enum.Material.Air and math.abs(v.Y)<=3 and v.X*v.X+v.Z*v.Z<=36
+        end
+        local first=1
+        if h.FloorMaterial==Enum.Material.Air then return false end
+        local pos=r.Position
+        if pos.Y>=43 and pos.Z>=343 and pos.Z<=374 and pos.X< -325 and pos.X> -396 then first=4
+        elseif pos.Y>=30 and pos.Z>=336 and pos.Z<=366 and pos.X< -306 and pos.X> -357 then first=3
+        elseif pos.Y>=15 and pos.Z>=294 and pos.Z<=336 and pos.X< -270 and pos.X> -319 then first=2 end
+        for i=first,#steps do
+            local q=steps[i]
+            if stop() then return false end
+            targetLabel.Text=name.." • Bậc đá "..i.."/4"
+            if not landed(q) then
+                if i==1 and (r.Position-q).Magnitude>32 then
+                    if not leg(-272,5,318,"Chân đá") then return false end
+                end
+                local start,lastJump=os.clock(),-math.huge
+                while not landed(q) do
+                    if stop() then return false end
+                    local now=os.clock()
+                    if now-start>5 or (i>1 and r.Position.Y<steps[i-1].Y-6) then
+                        h:Move(Vector3.zero,false)
+                        return false
+                    end
+                    local delta=q-r.Position
+                    local distance=math.sqrt(delta.X^2+delta.Z^2)
+                    h:MoveTo(q)
+                    if delta.Y>3 and distance<22 and h.FloorMaterial~=Enum.Material.Air and now-lastJump>0.32 then
+                        lastJump=now
+                        h.Jump=true
+                    end
+                    RunService.PreSimulation:Wait()
+                end
+            end
+        end
+        return true
+    end
+    if p.Y<47 and p.Z<420 then
+        if not climbSteps() or stop() then return false end
+        p=r.Position
+    end
     local function climbGap()
         if not leg(-328,50,398,"Đến khe đá") or stop() then return false end
         targetLabel.Text=name.." • Nhảy khe đá"
@@ -4432,7 +4482,7 @@ task.spawn(function()
 			if interrupt() or not hrp.Parent or hum.Health<=0 then continue end
 			if isInField(hrp.Position,targetFieldData) then nav.reset();continue end
             if state.route35(hum,hrp,targetFieldName,destPos,interrupt) or interrupt() then continue end
-            if targetFieldName=="Pepper Patch" and state.middleRoot==hrp then task.wait(0.35);continue end
+            if (targetFieldName=="Pepper Patch" or targetFieldName=="Coconut Field") and ((hrp.Position.Y<47 and hrp.Position.Z<420) or state.middleRoot==hrp) then task.wait(0.35);continue end
 			local path      = nil
 			local fromField = getAnyCurrentField(hrp)
 			if fromField and fromField ~= targetFieldName then
