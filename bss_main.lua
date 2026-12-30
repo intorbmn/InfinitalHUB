@@ -1216,7 +1216,7 @@ do
         end)
     end
     arrow(miscLeft,286,234,198,"Booster & Dispenser  ›",500)
-    arrow(page,14,10,92,"‹  Misc",0)
+    arrow(page,14,234,92,"‹  Misc",0)
 
     local specs={
         {"Red Field Booster","Red Booster"},{"Blue Field Booster","Blue Booster"},{"Field Booster","Field Booster"},
@@ -3501,21 +3501,58 @@ local function toggleFarm()
 end
 local function setupQuests()
     local u,c=UDim2.fromOffset,Color3.fromRGB
-    local panel=Instance.new("Frame",farmTab)
-    panel.Position=u(253,130);panel.Size=u(237,133)
-    panel.BackgroundColor3=c(30,39,53);panel.BorderSizePixel=0;createUICorner(panel,8)
-    local function label(y,h,size)
-        local l=Instance.new("TextLabel",panel)
-        l.Position=u(9,y);l.Size=u(218,h);l.BackgroundTransparency=1
-        l.TextColor3=c(204,221,245);l.Font=Enum.Font.GothamMedium;l.TextSize=size
+    local function card(parent,x,y,w,h)
+        local f=Instance.new("Frame",parent)
+        f.Position=u(x,y);f.Size=u(w,h);f.BorderSizePixel=0
+        f.BackgroundColor3=c(29,38,51);createUICorner(f,7)
+        return f
+    end
+    local function label(parent,x,y,w,h,size,text,color)
+        local l=Instance.new("TextLabel",parent)
+        l.Position=u(x,y);l.Size=u(w,h);l.BackgroundTransparency=1
+        l.TextColor3=color or c(232,240,251);l.Font=Enum.Font.GothamMedium;l.TextSize=size
         l.TextXAlignment=Enum.TextXAlignment.Left;l.TextTruncate=Enum.TextTruncate.AtEnd
+        l.Text=text
         return l
     end
-    local title=label(2,25,13);title.Text="Auto Quest Q33"
-    local note=label(109,21,11);note.Text="Mở Quests trong game để đồng bộ"
-    local list=Instance.new("ScrollingFrame",panel)
-    list.Position=u(6,29);list.Size=u(225,79);list.BackgroundTransparency=1
-    list.BorderSizePixel=0;list.ScrollBarThickness=3;list.CanvasSize=u(0,0)
+    local panel=card(farmTab,253,231,237,32)
+    label(panel,8,0,82,32,12,"Auto Quest")
+    local open=makeBtn(panel,u(139,3),u(94,26),"Danh sách ›")
+    open.TextSize=12;open.BackgroundColor3=c(34,80,137);createUICorner(open,5)
+    local drawer=card(farmTab,510,-65,338,335)
+    drawer.Visible=false
+    local title=label(drawer,14,4,275,32,15,"Danh sách quest")
+    local close=makeBtn(drawer,u(302,6),u(28,26),"×")
+    close.TextSize=18;createUICorner(close,5)
+    local function showList(on)
+        drawer.Visible=on
+        open.Text=on and "Thu gọn ‹" or "Danh sách ›"
+    end
+    open.Activated:Connect(function() showList(not drawer.Visible) end)
+    close.Activated:Connect(function() showList(false) end)
+    local note=label(drawer,12,305,314,26,12,"Mở Quests trong game để đồng bộ",c(171,202,233))
+    local list=Instance.new("ScrollingFrame",drawer)
+    list.Position=u(10,40);list.Size=u(318,263);list.BackgroundTransparency=1
+    list.BorderSizePixel=0;list.ScrollBarThickness=4;list.CanvasSize=u(0,0)
+    local stats=card(farmTab,253,99,237,127)
+    targetLabel.Parent=stats
+    targetLabel.Position=u(4,2);targetLabel.Size=u(229,19)
+    targetLabel.TextSize=11;targetLabel.TextTruncate=Enum.TextTruncate.AtEnd
+    targetLabel.BackgroundTransparency=1
+    local line=card(stats,124,25,1,96);line.BackgroundColor3=c(63,80,101)
+    local muted=c(156,185,216)
+    local function metric(x,y,w,key,ink)
+        label(stats,x,y,w,11,10,key,muted)
+        return label(stats,x,y+11,w,14,11,"—",ink)
+    end
+    local selected=metric(7,24,114,"Field đã chọn")
+    local farming=metric(7,51,114,"Field đang farm",c(99,230,188))
+    local current=metric(7,78,114,"Quest đang làm")
+    current.Size=u(114,35);current.TextWrapped=true;current.TextYAlignment=Enum.TextYAlignment.Top
+    local rates={}
+    for i,k in ipairs({"Pollen/sec","Honey/sec","Highest pollen/sec","Highest honey/sec"}) do
+        rates[i]=metric(131,24+(i-1)*25,104,k,i%2==1 and c(137,228,192) or c(255,207,104))
+    end
     local rows,chosen,blocked,repeatNpc={},{},{},{}
     state.questChoices=chosen
     local npcs={"Polar Bear","Bucko Bee","Riley Bee"}
@@ -3713,7 +3750,7 @@ local function setupQuests()
             for _,t in ipairs(q.tasks) do
                 if t:find("complete!",1,true) or t:find("robo bear",1,true) or not (t:find("defeat") or t:find("kill")) then continue end
                 for _,k in ipairs({"ladybug","rhino","mantis","spider","scorpion"}) do
-                    if t:find(k,1,true) then needed[k=="rhino" and "rhino beetle" or k]=true end
+                    if t:find(k,1,true) then needed[k=="rhino" and "rhino beetle" or k]=name end
                 end
             end
         end
@@ -3746,6 +3783,7 @@ local function setupQuests()
             end
         end
         probe=nextProbe
+        if probe then probe.quest=needed[species(probe.id)] end
         for _,mob in ipairs(monsters:GetChildren()) do
             local part=getBeePartFromModel(mob)
             if part then
@@ -3789,6 +3827,7 @@ local function setupQuests()
     end
     local function plan(all,live,waits,now)
         local scores,progress={},{}
+        local owners,owner={},nil
         local general=false
         local soon,turn
         local function offer(field,t,weight)
@@ -3796,9 +3835,11 @@ local function setupQuests()
             scores[field]=(scores[field] or 0)+weight
             progress[field]=progress[field] or {}
             table.insert(progress[field],t)
+            if not owners[field] or weight>owners[field].weight then owners[field]={name=owner,weight=weight} end
         end
         for name,q in pairs(all) do
             if not chosen[name] then continue end
+            owner=name
             if q.ready and q.npc and (blocked[q.npc] or 0)<=now then turn=turn or q end
             for _,t in ipairs(q.tasks) do
                 if t:find("complete!",1,true) or t:find("robo bear",1,true) then continue end
@@ -3818,7 +3859,7 @@ local function setupQuests()
                         if t:find("red pollen") then field="Rose Field"
                         elseif t:find("blue pollen") then field="Pine Tree Forest"
                         elseif t:find("white pollen") then field="Spider Field"
-                        elseif t:find("pollen") or t:find("collect %d+ tokens") then general=true end
+                        elseif t:find("pollen") or t:find("collect %d+ tokens") then general=name end
                     end
                     offer(field,t,1)
                 end
@@ -3828,8 +3869,8 @@ local function setupQuests()
         for field,n in pairs(scores) do
             if n>score or (n==score and field==state.questField) then best,score=field,n end
         end
-        if best then table.sort(progress[best]) elseif general then return selectedFields[1],"general",turn,soon end
-        return best,best and table.concat(progress[best],"|"),turn,soon
+        if best then table.sort(progress[best]) elseif general then return selectedFields[1],"general",turn,soon,general end
+        return best,best and table.concat(progress[best],"|"),turn,soon,best and owners[best].name
     end
     local function inherit(all)
         for name,q in pairs(all) do
@@ -3847,6 +3888,7 @@ local function setupQuests()
         if state.talking then return end
         local all=readQuests()
         snapshot=all
+        state.plannedQuest=nil
         inherit(all)
         local count=0
         for name in pairs(all) do if chosen[name] then count+=1 end end
@@ -3863,8 +3905,8 @@ local function setupQuests()
                 for i,name in ipairs(names) do
                     local b=rows[name]
                     if not b then
-                        b=makeBtn(list,u(0,0),u(219,24),"")
-                        rows[name]=b;b.TextSize=11;b.TextTruncate=Enum.TextTruncate.AtEnd
+                        b=makeBtn(list,u(0,0),u(310,34),"")
+                        rows[name]=b;b.TextSize=14;b.TextTruncate=Enum.TextTruncate.AtEnd
                         b.TextXAlignment=Enum.TextXAlignment.Left;createUICorner(b,5)
                         b.Activated:Connect(function()
                             chosen[name]=not chosen[name] or nil
@@ -3872,12 +3914,12 @@ local function setupQuests()
                             state.questField=nil;turn=nil;stamp=nil;table.clear(blocked)
                         end)
                     end
-                    b.Position=u(0,(i-1)*27)
+                    b.Position=u(0,(i-1)*38)
                     b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
                     b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
                 end
-                title.Text="Auto Quest Q33 · "..count.."/"..#names
-                list.CanvasSize=u(0,#names*27)
+                title.Text="Danh sách quest  ·  "..count.."/"..#names
+                list.CanvasSize=u(0,#names*38)
                 rendered=key
             end
         end
@@ -3902,20 +3944,22 @@ local function setupQuests()
         local live,waits=mobs(all)
         if probe then
             state.questField=probe.field;turn=nil;stamp=nil
+            state.plannedQuest=probe.quest
             note.Text="Dò • "..probe.id
             return
         end
         local now=os.clock()
-        local field,sig,npc,soon=plan(all,live,waits,now)
+        local field,sig,npc,soon,activeName=plan(all,live,waits,now)
         if field and (sig~=stamp or field~=state.questField) then stamp=sig;since=now end
         local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
         if field and (not root or not FIELDS[field] or not isInField(root.Position,FIELDS[field])) then since=now end
         if field and sig~="general" and now-since>90 then
             blocked[field]=now+120
-            field,sig,npc,soon=plan(all,live,waits,now)
+            field,sig,npc,soon,activeName=plan(all,live,waits,now)
             stamp=sig;since=now
         end
         state.questField=field;turn=npc
+        state.plannedQuest=field and activeName or nil
         local fallback=selectedFields[1] or "Chọn field dự phòng"
         note.Text=npc and ("Trả • "..npc.npc) or (field and ("Quest → "..field) or ("Dự phòng • "..fallback))
         if soon and not npc and not field then note.Text=string.format("%s %d:%02d · %s",soon.name,math.floor(soon.time/60),soon.time%60,field or fallback) end
@@ -4316,7 +4360,7 @@ local function setupQuests()
             end
         end
         if not q or not active(q) then return false end
-        turn=nil;state.talking=true
+        turn=nil;state.talking=true;state.dialogQuest=q.name
         local ok,err=pcall(talk,q,h,r)
         while not ok and state.scriptEnabled and state.autoFarm and state.autoQuest and chosen[q.name]
             and r.Parent and player.Character==r.Parent and h.Health>0 do
@@ -4343,7 +4387,7 @@ local function setupQuests()
             local exited,done=pcall(walkHQ,q,h,r,stopExit,true)
             if not exited or not done then note.Text="Chưa ra được HQ • "..q.npc end
         end
-        state.talking=false
+        state.talking=false;state.dialogQuest=nil
         if returned then
             failures[q.name]=nil
             blocked[q.npc]=nil
@@ -4384,12 +4428,57 @@ local function setupQuests()
         end
         return false
     end
-    local _,set=makeBoolBtn(panel,u(184,5),u(40,19),false,function(on)
+    local _,set=makeBoolBtn(panel,u(92,6),u(40,19),false,function(on)
         state.autoQuest=on
         if on and not state.autoFarm then toggleFarm() end
         if not on then state.questField=nil;turn=nil;stamp=nil;state.retryQuest=nil end
     end)
     state.setQuest=set
+    task.spawn(function()
+        local function fmt(n)
+            if not n then return "—" end
+            for _,suffix in ipairs({"","K","M","B","T","Qa","Qi"}) do
+                if n<1000 then return suffix=="" and tostring(math.floor(n+0.5)) or string.format("%.2f%s",n,suffix) end
+                n=n/1000
+            end
+            return "999+ Qi"
+        end
+        local function honey()
+            local v=coreStats:FindFirstChild("Honey") or coreStats:FindFirstChild("Money")
+            return v and tonumber(v.Value)
+        end
+        local lastP,lastH,at=tonumber(pollenVal.Value),honey(),os.clock()
+        local pRate,hRate,pMax,hMax
+        while state.scriptEnabled do
+            local now=os.clock()
+            local elapsed=now-at
+            if elapsed>=1 then
+                local p,h=tonumber(pollenVal.Value),honey()
+                pRate=p and lastP and math.max(0,p-lastP)/elapsed
+                hRate=h and lastH and math.max(0,h-lastH)/elapsed
+                if pRate then pMax=math.max(pMax or 0,pRate) end
+                if hRate then hMax=math.max(hMax or 0,hRate) end
+                lastP,lastH,at=p,h,now
+            end
+            if not state.minimized and state.activeTab=="farm" then
+                local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+                local here=root and getAnyCurrentField(root)
+                local running=state.autoFarm and not returningToHive and not state.usingStation
+                local field=running and not capFull and not state.talking and here==state.field() and here
+                local doing
+                if running and state.autoQuest then
+                    if state.talking then doing=state.dialogQuest
+                    elseif not capFull and state.questField and not turn then doing=state.plannedQuest end
+                end
+                selected.Text=selectedFields[1] or "Chưa chọn"
+                farming.Text=field or "Không farm"
+                current.Text=doing and chosen[doing] and doing or "Không làm"
+                rates[1].Text=fmt(pRate);rates[2].Text=fmt(hRate)
+                rates[3].Text=fmt(pMax);rates[4].Text=fmt(hMax)
+            end
+            task.wait(0.25)
+        end
+    end)
     task.spawn(function()
         while state.scriptEnabled do
             if state.autoQuest or (not state.minimized and state.activeTab=="farm" and os.clock()>=(state.resumeUI or 0)) then
