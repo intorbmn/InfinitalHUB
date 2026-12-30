@@ -55,7 +55,7 @@ _G.HUB_CONFIG = {
 
 -- ========== LOAD HUB UI ==========
 local ok3, uiRaw = pcall(function()
-    return game:HttpGet(BASE_URL .. "hub_ui.lua")
+    return game:HttpGet(BASE_URL .. "hub_ui.lua?v=6cb94de1")
 end)
 
 if not ok3 then
