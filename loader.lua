@@ -7,9 +7,10 @@ local HttpService = game:GetService("HttpService")
 
 local BASE_URL = "https://raw.githubusercontent.com/intorbmn/InfinitalHUB/main/"
 
+local requestId = HttpService:GenerateGUID(false)
 -- ========== FETCH CONFIG ==========
 local ok, configRaw = pcall(function()
-    return game:HttpGet(BASE_URL .. "config.json")
+    return game:HttpGet(BASE_URL .. "config.json?run=" .. requestId)
 end)
 
 if not ok then
@@ -48,6 +49,12 @@ print(string.rep("─", 40))
 
 -- ========== INJECT CONFIG VÀO GLOBAL ==========
 -- hub_ui.lua sẽ đọc _G.HUB_CONFIG để biết BASE_URL và config
+for _, entry in ipairs(config.games or {}) do
+    if type(entry.script_url) == "string" and entry.script_url ~= "" then
+        local sep = entry.script_url:find("?", 1, true) and "&" or "?"
+        entry.script_url = entry.script_url .. sep .. "run=" .. requestId
+    end
+end
 _G.HUB_CONFIG = {
     base_url   = BASE_URL,
     remote_cfg = config,
@@ -55,7 +62,7 @@ _G.HUB_CONFIG = {
 
 -- ========== LOAD HUB UI ==========
 local ok3, uiRaw = pcall(function()
-    return game:HttpGet(BASE_URL .. "hub_ui.lua?v=6cb94de1")
+    return game:HttpGet(BASE_URL .. "hub_ui.lua?run=" .. requestId)
 end)
 
 if not ok3 then
