@@ -1933,7 +1933,43 @@ function state.route35(h,r,name,dest,interrupt)
     if pepper and (p-Vector3.new(-359,81.5,456)).Magnitude<=6 and h.FloorMaterial~=Enum.Material.Air then
         state.middleRoot,state.middleTrip=r,trip
     end
-    if p.Y<64 or p.Z<385 then
+    local function climbGap()
+        if not leg(-328,50,398,"Đến khe đá") or stop() then return false end
+        targetLabel.Text=name.." • Nhảy khe đá"
+        local start=os.clock()
+        local lastJump=start-1
+        local high,progress=r.Position.Y,start
+        while not stop() do
+            local now,pos=os.clock(),r.Position
+            local grounded=h.FloorMaterial~=Enum.Material.Air
+            if grounded and pos.Z>=431 and pos.Y>=77 and pos.X< -317 then
+                return leg(-335,81.5,448,"Bậc giữa")
+            end
+            if pos.Y>high+1 then high,progress=pos.Y,now end
+            if now-start>8 or now-progress>3.2 or pos.Y<40 or pos.Z>454 then break end
+            local x=-326.7-math.clamp((pos.Y-50)/27,0,1)*0.9
+            if pos.Y>=80 then x=-323 elseif pos.Z>420 then x=-325 end
+            if pos.Z>=425 then x=-331 end
+            local aim=Vector3.new(math.clamp((x-pos.X)*0.55,-1,1),0,1)
+            h:Move(aim.Unit,false)
+            if grounded and now-lastJump>=0.23 then
+                lastJump=now
+                h.Jump=true
+            end
+            RunService.PreSimulation:Wait()
+        end
+        if not stop() then h:Move(Vector3.zero,false) end
+        return false
+    end
+    local shortcut=false
+    if p.Y<64 and p.Z<420 and (os.clock()>=(state.gapRetry or 0)) then
+        shortcut=climbGap()
+        if stop() then return false end
+        p=r.Position
+        if not shortcut then state.gapRetry=os.clock()+20 end
+    end
+    if shortcut and pepper then state.middleRoot,state.middleTrip=r,trip end
+    if not shortcut and (p.Y<64 or p.Z<385) then
         if not leg(-368,50,385,"Cổng 35") then return false end
         if not leg(-399,50,406,"Qua cổng") then return false end
     end
@@ -1958,7 +1994,7 @@ function state.route35(h,r,name,dest,interrupt)
         end
         if r.Position.Y<105 and not leg(-411,111,535,"Bậc trên") then return false end
         if r.Position.Y<119 and not leg(-452,123.5,535,"Vào Pepper") then return false end
-    elseif p.X< -318 then
+    elseif p.X< -318 and not shortcut then
         if p.Y>90 and not leg(-385,97.5,483,"Spirit Bear") then return false end
         if not leg(-381,71.5,453,"Xuống Coconut") then return false end
         if not leg(-332,81.5,452,"Mép bậc") then return false end
