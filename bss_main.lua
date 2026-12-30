@@ -600,7 +600,7 @@ local _, stickerTF,   locateStickerBtn = makeBeeFrame(beeContainer, "Sticker")
 local farmTab = Instance.new("Frame", contentFrame)
 farmTab.Size = UDim2.new(1,0,1,0); farmTab.BackgroundTransparency = 1; farmTab.Visible = false
 local farmStatusFrame = Instance.new("Frame", farmTab)
-farmStatusFrame.Position = UDim2.new(1,-125,0,10); farmStatusFrame.Size = UDim2.fromOffset(115,40)
+farmStatusFrame.Position = UDim2.fromOffset(253,10); farmStatusFrame.Size = UDim2.fromOffset(115,40)
 farmStatusFrame.BackgroundColor3 = Color3.fromRGB(65,65,65); farmStatusFrame.BorderSizePixel = 0
 farmStatusFrame.BackgroundTransparency = 0.3; createUICorner(farmStatusFrame)
 local farmLbl = Instance.new("TextLabel", farmStatusFrame)
@@ -1045,7 +1045,7 @@ local _, setUseSpToggle = makeBoolBtn(
 do
 	local collectorName = "Petal Wand"
 	local digFrame=Instance.new("Frame",farmTab)
-	digFrame.Position=UDim2.fromOffset(253,10)
+	digFrame.Position=UDim2.new(1,-125,0,10)
 	digFrame.Size=UDim2.fromOffset(115,40)
 	digFrame.BackgroundColor3=farmStatusFrame.BackgroundColor3
 	digFrame.BackgroundTransparency=0.3
@@ -4681,7 +4681,9 @@ task.spawn(function()
 end)
 toggleFarmBtn.MouseButton1Click:Connect(toggleFarm)
 state.connect(UIS.InputBegan,function(i, gp)
-	if state.scriptEnabled and not gp and i.KeyCode == Enum.KeyCode.T then toggleFarm() end
+	if not state.scriptEnabled or gp or UIS:GetFocusedTextBox() then return end
+	if i.KeyCode == Enum.KeyCode.T then toggleFarm()
+	elseif i.KeyCode == Enum.KeyCode.P then ui.dig(not state.digEnabled) end
 end)
 stage="Settings"
 local SETTINGS_FILE="bss_field_v2.json"
