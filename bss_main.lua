@@ -3280,7 +3280,7 @@ local function setupQuests()
         l.TextXAlignment=Enum.TextXAlignment.Left;l.TextTruncate=Enum.TextTruncate.AtEnd
         return l
     end
-    local title=label(2,25,13);title.Text="Auto Quest Q31"
+    local title=label(2,25,13);title.Text="Auto Quest Q33"
     local note=label(109,21,11);note.Text="Mở Quests trong game để đồng bộ"
     local list=Instance.new("ScrollingFrame",panel)
     list.Position=u(6,29);list.Size=u(225,79);list.BackgroundTransparency=1
@@ -3645,7 +3645,7 @@ local function setupQuests()
                     b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
                     b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
                 end
-                title.Text="Auto Quest Q31 · "..count.."/"..#names
+                title.Text="Auto Quest Q33 · "..count.."/"..#names
                 list.CanvasSize=u(0,#names*27)
                 rendered=key
             end
@@ -3913,8 +3913,13 @@ local function setupQuests()
         if pad and not pad:IsA("BasePart") then pad=nil end
         if not resume and not pad then note.Text="Thiếu bệ • "..q.npc;return end
         local deadline=os.clock()+120
+        local locked=resume
+        local absent
         local function stop()
-            return not active(q) or (not resume and not pad.Parent) or player.Character~=r.Parent or h.Health<=0 or os.clock()>deadline
+            if not state.scriptEnabled or not state.autoQuest or not state.autoFarm or not chosen[q.name]
+                or not r.Parent or player.Character~=r.Parent or h.Health<=0 then return true end
+            if locked then return false end
+            return not active(q) or (not resume and not pad.Parent) or os.clock()>deadline
         end
         local function status(msg)
             note.Text=msg
@@ -3948,11 +3953,28 @@ local function setupQuests()
             if stop() then return end
             if UIS:GetFocusedTextBox() then status("Đang nhập chữ");continue end
             local root=screen()
-            if not root then status("Chờ ScreenGui");continue end
+            if not root then absent=nil;status("Chờ ScreenGui");continue end
             local button=root:FindFirstChild("ActivateButton")
             local box=button and button:FindFirstChild("TextBox",true)
             local dialog,prompt,page,matched,overlay=npcPage(root,q.npc)
+            if locked and not dialog then
+                local frame=root:FindFirstChild("NPC")
+                if frame and frame:IsA("GuiObject") and frame.Visible then
+                    absent=nil
+                    status("Chờ câu tiếp • "..q.npc)
+                    continue
+                end
+                absent=absent or os.clock()
+                if os.clock()-absent<3 then
+                    status("Xác nhận đóng • "..q.npc)
+                    continue
+                end
+                locked=false
+                if stop() then return end
+            end
             if dialog then
+                locked=true
+                absent=nil
                 deadline=os.clock()+40
                 if not matched then
                     status("Chờ đóng hội thoại khác")
@@ -3969,9 +3991,11 @@ local function setupQuests()
                     lastPage,retryAt,attempts=page,os.clock()+0.2,0
                     continue
                 end
-                if not prompt or attempts>=3 then
-                    status((prompt and "Cần click tay • " or "Chờ nút • ")..q.npc)
-                    continue
+                if not prompt then status("Chờ nút • "..q.npc);continue end
+                if attempts>=3 then
+                    status("Thử lại thoại • "..q.npc)
+                    if os.clock()<retryAt+2 then continue end
+                    attempts=0
                 end
                 if os.clock()>=retryAt then
                     local ok,clicked,reason=pcall(advancePage,dialog,prompt,overlay,attempts,q.npc,page)
@@ -4038,6 +4062,7 @@ local function setupQuests()
                 end
                 requesting=presses>0 and renew
                 status((requesting and "E nhận tiếp • " or "Nhấn E • ")..q.npc)
+                locked=true;absent=nil
                 pressE();presses+=1;again=os.clock()+2
             end
         end
@@ -4062,6 +4087,16 @@ local function setupQuests()
         if not q or not active(q) then return false end
         turn=nil;state.talking=true
         local ok,err=pcall(talk,q,h,r)
+        while not ok and state.scriptEnabled and state.autoFarm and state.autoQuest and chosen[q.name]
+            and r.Parent and player.Character==r.Parent and h.Health>0 do
+            local root=screen()
+            local frame=root and root:FindFirstChild("NPC")
+            if not frame or not frame:IsA("GuiObject") or not frame.Visible then break end
+            note.Text="Khôi phục thoại • "..q.npc
+            task.wait(1)
+            if not state.autoQuest or not state.autoFarm then break end
+            ok,err=pcall(talk,q,h,r)
+        end
         local returned=false
         local readOK,after=pcall(readQuests)
         if readOK then
