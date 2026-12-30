@@ -889,9 +889,9 @@ do
     local _,lastOnly=makeBoolBtn(miscLeft,u(193,101),u(34,17),false,function(v) opt.preciseLast=v end)
     ui.set.preciseLast=lastOnly
 	row(12,118,"bubble","Chạm Bubble")
-	row(256,34,"mobs","Giữ khoảng cách quái")
-	row(256,76,"red","Né vùng đỏ")
-	row(256,118,nil,"")
+	row(256,7,"mobs","Giữ khoảng cách quái")
+	row(256,49,"red","Né vùng đỏ")
+	row(256,91,nil,"")
 	row(12,160,nil,"Auto Sprinkler")
 	local function number(key,x,y,name,lo,hi)
 		caption(miscLeft,x+10,y,155,36,name)
@@ -906,9 +906,9 @@ do
 		commit(opt[key])
 		box.FocusLost:Connect(function() commit(box.Text) end)
 	end
-	number("gap",256,118,"Cách quái (stud)",6,36)
-	number("radius",256,160,"Tầm nhặt (stud)",12,150)
-	row(256,199,"balloon","Nộp cả Balloon")
+	number("gap",256,91,"Cách quái (stud)",6,36)
+	number("radius",256,133,"Tầm nhặt (stud)",12,150)
+	row(256,172,"balloon","Nộp cả Balloon")
 	ui.live=caption(miscLeft,16,229,264,17,"Chờ Auto Farm",true)
     local palette={
         {"Trắng",242,242,242},{"Đỏ",240,57,64},{"Cam",255,145,36},{"Vàng",250,221,47},{"Lục",81,204,87},
