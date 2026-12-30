@@ -421,7 +421,7 @@ a0.shade(y3,1,3,8)
 local L0 = Instance.new("TextLabel", y3)
 L0.Size = UDim2.new(1,0,0,35); L0.Position = UDim2.new(0,0,0,0)
 L0.BackgroundTransparency=1
-L0.Text = "fnnguyen's Script - Bee Swarm Simulator  ·  Navy 56"
+L0.Text = "fnnguyen's Script - Bee Swarm Simulator  ·  Navy 57"
 L0.TextColor3 = e0[2]; L0.Font = Enum.Font.GothamBold
 L0.TextSize = 16; L0.TextTransparency = 0
 L0.TextXAlignment = Enum.TextXAlignment.Left
@@ -3635,7 +3635,7 @@ l1.q.npc=M0;l1.q.handIn=true;l1.q.ready=true
 end
 end
 end
-local qc=t:match("^collect ") or t:match("^defeat ") or t:match("^kill ") or t:match("^feed ") or t:match("^catch ") or t:match("^gather ") or t:match("^pick up ") or t:match("^touch ")
+local qc=t:match("^collect ") or t:match("^defeat ") or t:match("^kill ") or t:match("^feed ") or t:match("^catch ") or t:match("^gather ") or t:match("^pick up ") or t:match("^touch ") or (t:match("^make ") and t:find("%f[%a]goo%f[%A]"))
 if qc or t:match("^%d+%s*/") or t=="complete!" then
 j4[l1]=j4[l1] or {}
 table.insert(j4[l1],{y=y,t=t,action=qc})
@@ -3864,8 +3864,8 @@ L6[h0]=L6[h0] or {}
 for k in pairs(o3) do L6[h0][k]=true end
 X9(h0,t,2)
 end
-elseif t:find("pollen") or t:find("goo ") or t:find("token") then
-if t:find("donate") or t:find("use ") or t:find("planter") or t:find("craft") or t:find("goo ") or t:find("feed ") then continue end
+elseif t:find("pollen") or t:find("%f[%a]goo%f[%A]") or t:find("token") then
+if t:find("donate") or t:find("use ") or t:find("planter") or t:find("craft") or t:find("feed ") then continue end
 local h0=vc(t)
 if not h0 and not t:find(" from ") and not t:find(" in ") then
 if t:find("red pollen") then h0="Rose Field"
