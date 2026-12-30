@@ -23,20 +23,20 @@ local GAMES_LIST  = REMOTE_CFG.games       or {}
 
 -- ========== THEME ==========
 local T = {
-	bg          = Color3.fromRGB(12,  12,  18),
-	surface     = Color3.fromRGB(20,  20,  30),
-	surface2    = Color3.fromRGB(28,  28,  42),
-	border      = Color3.fromRGB(45,  45,  65),
-	accent      = Color3.fromRGB(99,  102, 241),   -- indigo
-	accentHover = Color3.fromRGB(118, 120, 255),
-	accentDim   = Color3.fromRGB(40,  42,  100),
-	green       = Color3.fromRGB(34,  197, 94),
-	red         = Color3.fromRGB(239, 68,  68),
-	yellow      = Color3.fromRGB(234, 179, 8),
-	text        = Color3.fromRGB(240, 240, 255),
-	textSub     = Color3.fromRGB(140, 140, 170),
-	textDim     = Color3.fromRGB(80,  80,  110),
-	white       = Color3.new(1, 1, 1),
+	bg          = Color3.fromRGB(17,45,78),
+	surface     = Color3.fromRGB(21,55,94),
+	surface2    = Color3.fromRGB(26,65,107),
+	border      = Color3.fromRGB(52,94,142),
+	accent      = Color3.fromRGB(63,114,175),   -- #3F72AF
+	accentHover = Color3.fromRGB(50,95,151),
+	accentDim   = Color3.fromRGB(34,78,127),
+	green       = Color3.fromRGB(107,232,177),
+	red         = Color3.fromRGB(255,141,151),
+	yellow      = Color3.fromRGB(255,210,104),
+	text        = Color3.fromRGB(249,247,247),
+	textSub     = Color3.fromRGB(219,226,239),
+	textDim     = Color3.fromRGB(182,202,226),
+	white       = Color3.fromRGB(249,247,247),
 }
 
 -- ========== HELPERS ==========
@@ -159,11 +159,11 @@ local logoArea = frame(sidebar, UDim2.new(1,0,0,110), nil, Color3.new(0,0,0), 1)
 logoArea.ZIndex = 4
 
 -- Gradient accent bar at top of sidebar
-local accentBar = frame(sidebar, UDim2.new(1,0,0,3), nil, T.accent)
+local accentBar = frame(sidebar, UDim2.new(1,0,0,3), nil, T.white)
 accentBar.ZIndex = 5
 gradientH(accentBar,
-	Color3.fromRGB(99, 102, 241),
-	Color3.fromRGB(168, 85, 247))
+	T.accent,
+	T.textSub)
 
 -- Hub icon (emoji as TextLabel)
 local hubIcon = Instance.new("TextLabel", logoArea)
@@ -225,7 +225,7 @@ local function setNavActive(id)
 		btn.BackgroundTransparency = isActive and 0 or 1
 		local il = btn:FindFirstChild("IconLabel")
 		local tl = btn:FindFirstChild("TextLabel")
-		if il then il.TextColor3 = isActive and T.accentHover or T.textSub end
+		if il then il.TextColor3 = isActive and T.white or T.textSub end
 		if tl then tl.TextColor3 = isActive and T.text or T.textSub end
 	end
 end
@@ -336,7 +336,7 @@ pageTitleLbl.ZIndex = 5
 local closeBtn = Instance.new("TextButton", titleBar)
 closeBtn.Size = UDim2.new(0,28,0,28)
 closeBtn.Position = UDim2.new(1,-36,0.5,-14)
-closeBtn.BackgroundColor3 = Color3.fromRGB(60,30,30)
+closeBtn.BackgroundColor3 = T.bg
 closeBtn.Text = "✕"
 closeBtn.TextSize = 12
 closeBtn.Font = Enum.Font.GothamBold
@@ -349,7 +349,7 @@ corner(closeBtn, 7)
 local minBtn = Instance.new("TextButton", titleBar)
 minBtn.Size = UDim2.new(0,28,0,28)
 minBtn.Position = UDim2.new(1,-70,0.5,-14)
-minBtn.BackgroundColor3 = Color3.fromRGB(50,45,20)
+minBtn.BackgroundColor3 = T.bg
 minBtn.Text = "–"
 minBtn.TextSize = 14
 minBtn.Font = Enum.Font.GothamBold
@@ -379,7 +379,7 @@ local noticeTxt = REMOTE_CFG.notice or ""
 if noticeTxt ~= "" then
 	local noticeBanner = frame(gamesPage,
 		UDim2.new(1,-24,0,30), UDim2.new(0,12,0,8),
-		Color3.fromRGB(40,35,10))
+		T.bg)
 	noticeBanner.ZIndex = 5
 	corner(noticeBanner, 6)
 	stroke(noticeBanner, T.yellow, 1)
@@ -470,7 +470,7 @@ for i, g in ipairs(GAMES_LIST) do
 	local isActive = g.status == "active"
 
 	local card = frame(gamesScroll, UDim2.new(1,0,0,52), nil,
-		isActive and T.surface2 or Color3.fromRGB(20,18,25))
+		isActive and T.surface2 or T.bg)
 	card.LayoutOrder = i
 	card.ZIndex = 5
 	corner(card, 8)
@@ -496,7 +496,7 @@ for i, g in ipairs(GAMES_LIST) do
 
 	local statusColor = isActive and T.green or T.textDim
 	local statusText  = isActive and "● Active" or "● Coming Soon"
-	if isCurrentGame then statusText = "● Current Game" statusColor = T.accent end
+	if isCurrentGame then statusText = "● Current Game" statusColor = T.textSub end
 	local statusL = lbl(infoF, statusText, 10, statusColor)
 	statusL.Size = UDim2.new(1,0,0,14)
 	statusL.Position = UDim2.new(0,0,0,28)
@@ -574,7 +574,7 @@ sTitle.Size = UDim2.new(1,-24,0,18)
 sTitle.Position = UDim2.new(0,12,0,10)
 sTitle.ZIndex = 5
 
-settingRow(settingsPage, 32,  "Hub Version",  "v" .. HUB_VERSION,  T.accent)
+settingRow(settingsPage, 32,  "Hub Version",  "v" .. HUB_VERSION,  T.text)
 settingRow(settingsPage, 78,  "Author",        HUB_AUTHOR,         T.text)
 settingRow(settingsPage, 124, "Game Detected", detectedGame and detectedGame.name or "None", detectedGame and T.green or T.textDim)
 settingRow(settingsPage, 170, "Place ID",      tostring(game.PlaceId), T.textSub)
@@ -607,7 +607,7 @@ if DISCORD ~= "" then
 	local dcLinkBtn = Instance.new("TextButton", dcCenter)
 	dcLinkBtn.Size = UDim2.new(0.7,0,0,32)
 	dcLinkBtn.Position = UDim2.new(0.15,0,0,86)
-	dcLinkBtn.BackgroundColor3 = Color3.fromRGB(88,101,242)
+	dcLinkBtn.BackgroundColor3 = T.accent
 	dcLinkBtn.Text = "📋  Copy Link"
 	dcLinkBtn.TextSize = 12
 	dcLinkBtn.Font = Enum.Font.GothamBold
