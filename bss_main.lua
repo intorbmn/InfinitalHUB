@@ -3550,7 +3550,7 @@ local function setupQuests()
     local current=metric(7,78,114,"Quest đang làm")
     current.Size=u(114,35);current.TextWrapped=true;current.TextYAlignment=Enum.TextYAlignment.Top
     local rates={}
-    for i,k in ipairs({"Pollen/sec","Honey/sec","Highest pollen/sec","Highest honey/sec"}) do
+    for i,k in ipairs({"Average pollen/sec","Average honey/sec","Highest pollen/sec","Highest honey/sec"}) do
         rates[i]=metric(131,24+(i-1)*25,104,k,i%2==1 and c(137,228,192) or c(255,207,104))
     end
     local rows,chosen,blocked,repeatNpc={},{},{},{}
@@ -4449,6 +4449,7 @@ local function setupQuests()
         end
         local lastP,lastH,at=tonumber(pollenVal.Value),honey(),os.clock()
         local pRate,hRate,pMax,hMax
+        local pTotal,hTotal,pTime,hTime=0,0,0,0
         while state.scriptEnabled do
             local now=os.clock()
             local elapsed=now-at
@@ -4456,8 +4457,14 @@ local function setupQuests()
                 local p,h=tonumber(pollenVal.Value),honey()
                 pRate=p and lastP and math.max(0,p-lastP)/elapsed
                 hRate=h and lastH and math.max(0,h-lastH)/elapsed
-                if pRate then pMax=math.max(pMax or 0,pRate) end
-                if hRate then hMax=math.max(hMax or 0,hRate) end
+                if pRate then
+                    pMax=math.max(pMax or 0,pRate)
+                    pTotal+=pRate*elapsed; pTime+=elapsed
+                end
+                if hRate then
+                    hMax=math.max(hMax or 0,hRate)
+                    hTotal+=hRate*elapsed; hTime+=elapsed
+                end
                 lastP,lastH,at=p,h,now
             end
             if not state.minimized and state.activeTab=="farm" then
@@ -4473,7 +4480,8 @@ local function setupQuests()
                 selected.Text=selectedFields[1] or "Chưa chọn"
                 farming.Text=field or "Không farm"
                 current.Text=doing and chosen[doing] and doing or "Không làm"
-                rates[1].Text=fmt(pRate);rates[2].Text=fmt(hRate)
+                rates[1].Text=fmt(pTime>0 and pTotal/pTime)
+                rates[2].Text=fmt(hTime>0 and hTotal/hTime)
                 rates[3].Text=fmt(pMax);rates[4].Text=fmt(hMax)
             end
             task.wait(0.25)
