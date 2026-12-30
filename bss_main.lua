@@ -453,7 +453,7 @@ frame0.BackgroundTransparency = 1
 local title = Instance.new("TextLabel", frame0)
 title.Size = UDim2.new(1,0,0,35); title.Position = UDim2.new(0,0,0,0)
 title.BackgroundColor3 = Color3.fromRGB(21,55,94)
-title.Text = "fnnguyen's Script - Bee Swarm Simulator"
+title.Text = "fnnguyen's Script - Bee Swarm Simulator  ·  Navy 54"
 title.TextColor3 = Color3.fromRGB(249,247,247); title.Font = Enum.Font.GothamBold
 title.TextSize = 16; title.TextTransparency = 0.2
 title.TextXAlignment = Enum.TextXAlignment.Left
