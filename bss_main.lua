@@ -1989,6 +1989,7 @@ function state.route35(h,r,name,dest,interrupt)
         local start=os.clock()
         local lastJump=start-1
         local high,progress=r.Position.Y,start
+        local forward=r.Position.Z
         while not stop() do
             local now,pos=os.clock(),r.Position
             local grounded=h.FloorMaterial~=Enum.Material.Air
@@ -1996,13 +1997,14 @@ function state.route35(h,r,name,dest,interrupt)
                 return leg(-335,81.5,448,"Bậc giữa")
             end
             if pos.Y>high+1 then high,progress=pos.Y,now end
+            if pos.Z>forward+0.8 then forward,progress=pos.Z,now end
             if now-start>8 or now-progress>3.2 or pos.Y<40 or pos.Z>454 then break end
             local x=-326.7-math.clamp((pos.Y-50)/27,0,1)*0.9
             if pos.Y>=80 then x=-323 elseif pos.Z>420 then x=-325 end
             if pos.Z>=425 then x=-331 end
-            local aim=Vector3.new(math.clamp((x-pos.X)*0.55,-1,1),0,1)
-            h:Move(aim.Unit,false)
-            if grounded and now-lastJump>=0.23 then
+            local aim=Vector3.new(x,pos.Y,math.max(pos.Z+10,411))
+            h:MoveTo(aim)
+            if grounded and pos.Z>=403 and now-lastJump>=0.23 then
                 lastJump=now
                 h.Jump=true
             end
@@ -2012,20 +2014,45 @@ function state.route35(h,r,name,dest,interrupt)
         return false
     end
     local shortcut=false
-    if p.Y<64 and p.Z<420 and (os.clock()>=(state.gapRetry or 0)) then
+    if p.Y<64 and p.Z<420 and not (p.X< -390 and p.Z>=390) and (os.clock()>=(state.gapRetry or 0)) then
         shortcut=climbGap()
         if stop() then return false end
         p=r.Position
         if not shortcut then state.gapRetry=os.clock()+20 end
     end
     if shortcut and pepper then state.middleRoot,state.middleTrip=r,trip end
-    if not shortcut and (p.Y<64 or p.Z<385) then
+    local onRight=p.X>=-448 and p.X<=-418 and p.Z>=411 and p.Z<424 and p.Y>=57 and p.Y<=63
+    if not shortcut and not onRight and (p.Y<64 or p.Z<385) then
         if not leg(-368,50,385,"Cổng 35") then return false end
         if not leg(-399,50,406,"Qua cổng") then return false end
     end
     p=r.Position
     if p.Y<66 or p.Z<423 then
-        if not leg(-390,71.5,445,"Bậc đầu") then return false end
+        if not onRight then
+            if not leg(-423,50,405,"Chân bậc phải") then return false end
+        end
+        local function hop(x,y,z,label)
+            targetLabel.Text=name.." • "..label
+            local goal=Vector3.new(x,y,z)
+            local start,lastJump=os.clock(),-math.huge
+            while not stop() do
+                local now=os.clock()
+                local delta=goal-r.Position
+                local ground=h.FloorMaterial~=Enum.Material.Air
+                if ground and math.abs(delta.Y)<3 and delta.X^2+delta.Z^2<=12 then return true end
+                if now-start>4 then h:Move(Vector3.zero,false);return false end
+                h:MoveTo(goal)
+                if ground and delta.Y>3 and now-lastJump>=0.3 then
+                    lastJump=now
+                    h.Jump=true
+                end
+                RunService.PreSimulation:Wait()
+            end
+            return false
+        end
+        if not hop(-427,59.6,419,"Bậc phải") then return false end
+        if not hop(-425,71.5,435,"Bậc đầu") then return false end
+        if not leg(-390,71.5,445,"Qua bậc đầu") then return false end
     end
     p=r.Position
     if pepper then
@@ -4482,7 +4509,7 @@ task.spawn(function()
 			if interrupt() or not hrp.Parent or hum.Health<=0 then continue end
 			if isInField(hrp.Position,targetFieldData) then nav.reset();continue end
             if state.route35(hum,hrp,targetFieldName,destPos,interrupt) or interrupt() then continue end
-            if (targetFieldName=="Pepper Patch" or targetFieldName=="Coconut Field") and ((hrp.Position.Y<47 and hrp.Position.Z<420) or state.middleRoot==hrp) then task.wait(0.35);continue end
+            if (targetFieldName=="Pepper Patch" or targetFieldName=="Coconut Field") and (hrp.Position.Y<66 or hrp.Position.Z<423 or state.middleRoot==hrp) then task.wait(0.35);continue end
 			local path      = nil
 			local fromField = getAnyCurrentField(hrp)
 			if fromField and fromField ~= targetFieldName then
