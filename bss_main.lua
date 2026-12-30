@@ -1066,9 +1066,9 @@ do
 	label.TextColor3 = Color3.new(1,1,1)
 	label.TextSize = 11
 	label.TextColor3=Color3.fromRGB(201,213,229)
+	label.Text = "phím tắt P"
 	local function status(value)
-		local title = value
-		if label.Text ~= title then label.Text = title end
+		state.digStatus = value
 	end
 	local worker, release
 	local function finishPress()
