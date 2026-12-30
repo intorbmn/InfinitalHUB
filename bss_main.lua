@@ -600,18 +600,18 @@ local _, stickerTF,   locateStickerBtn = makeBeeFrame(beeContainer, "Sticker")
 local farmTab = Instance.new("Frame", contentFrame)
 farmTab.Size = UDim2.new(1,0,1,0); farmTab.BackgroundTransparency = 1; farmTab.Visible = false
 local farmStatusFrame = Instance.new("Frame", farmTab)
-farmStatusFrame.Position = UDim2.new(0,253,0,10); farmStatusFrame.Size = UDim2.new(0.514,-20,0,40)
+farmStatusFrame.Position = UDim2.new(1,-125,0,10); farmStatusFrame.Size = UDim2.fromOffset(115,40)
 farmStatusFrame.BackgroundColor3 = Color3.fromRGB(65,65,65); farmStatusFrame.BorderSizePixel = 0
 farmStatusFrame.BackgroundTransparency = 0.3; createUICorner(farmStatusFrame)
 local farmLbl = Instance.new("TextLabel", farmStatusFrame)
-farmLbl.Position = UDim2.new(0,10,0,0); farmLbl.Size = UDim2.new(0,120,1,0)
-farmLbl.BackgroundTransparency = 1; farmLbl.Text = "🍯 Auto Farm"
+farmLbl.Position = UDim2.fromOffset(5,0); farmLbl.Size = UDim2.fromOffset(63,40)
+farmLbl.BackgroundTransparency = 1; farmLbl.Text = "Auto Farm"
 farmLbl.TextColor3 = Color3.new(1,1,1); farmLbl.Font = Enum.Font.GothamBold
-farmLbl.TextSize = 14; farmLbl.TextXAlignment = Enum.TextXAlignment.Left
+farmLbl.TextSize = 11; farmLbl.TextXAlignment = Enum.TextXAlignment.Left
 local farmStatusBadge = Instance.new("TextLabel", farmStatusFrame)
-farmStatusBadge.Position = UDim2.new(1,-80,0,5); farmStatusBadge.Size = UDim2.new(0,70,0,30)
+farmStatusBadge.Position = UDim2.fromOffset(69,7); farmStatusBadge.Size = UDim2.fromOffset(41,26)
 farmStatusBadge.Text = "False"; farmStatusBadge.TextColor3 = Color3.new(1,1,1)
-farmStatusBadge.Font = Enum.Font.GothamBold; farmStatusBadge.TextSize = 13
+farmStatusBadge.Font = Enum.Font.GothamBold; farmStatusBadge.TextSize = 11
 farmStatusBadge.BackgroundColor3 = Color3.fromRGB(200,0,0); farmStatusBadge.BorderSizePixel = 0
 createUICorner(farmStatusBadge)
 local toggleFarmBtn = makeBtn(farmTab, UDim2.new(0,253,0,60), UDim2.new(0.514,-20,0,35), "▶ Bật Auto Farm")
@@ -1044,14 +1044,30 @@ local _, setUseSpToggle = makeBoolBtn(
 )
 do
 	local collectorName = "Petal Wand"
-	local label = Instance.new("TextLabel", miscLeft)
-	label.Size = UDim2.fromOffset(170,24)
-	label.Position = UDim2.fromOffset(12,204)
+	local digFrame=Instance.new("Frame",farmTab)
+	digFrame.Position=UDim2.fromOffset(253,10)
+	digFrame.Size=UDim2.fromOffset(115,40)
+	digFrame.BackgroundColor3=farmStatusFrame.BackgroundColor3
+	digFrame.BackgroundTransparency=0.3
+	digFrame.BorderSizePixel=0
+	createUICorner(digFrame)
+	local heading=Instance.new("TextLabel",digFrame)
+	heading.BackgroundTransparency=1
+	heading.Size=UDim2.fromOffset(62,22)
+	heading.Position=UDim2.fromOffset(5,1)
+	heading.Text="Auto Dig"
+	heading.Font=Enum.Font.GothamBold
+	heading.TextSize=12
+	heading.TextColor3=Color3.new(1,1,1)
+	local label = Instance.new("TextLabel", digFrame)
+	label.Size = UDim2.fromOffset(107,15)
+	label.Position = UDim2.fromOffset(4,23)
 	label.BackgroundTransparency = 1
 	label.TextColor3 = Color3.new(1,1,1)
-	label.TextSize = 12
+	label.TextSize = 11
+	label.TextColor3=Color3.fromRGB(201,213,229)
 	local function status(value)
-		local title = "Auto Dig · " .. value
+		local title = value
 		if label.Text ~= title then label.Text = title end
 	end
 	local worker, release
@@ -1183,7 +1199,7 @@ do
 		state.autoFarm = false
 		stop()
 	end)
-	local _,setDig=makeBoolBtn(miscLeft, UDim2.fromOffset(190,206), UDim2.fromOffset(40,20), false, toggle)
+	local _,setDig=makeBoolBtn(digFrame, UDim2.fromOffset(69,3), UDim2.fromOffset(40,20), false, toggle)
 	ui.dig=setDig
 do
     local u=UDim2.fromOffset
