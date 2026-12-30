@@ -23,20 +23,20 @@ local GAMES_LIST  = REMOTE_CFG.games       or {}
 
 -- ========== THEME ==========
 local T = {
-	bg          = Color3.fromRGB(17,45,78),
-	surface     = Color3.fromRGB(21,55,94),
-	surface2    = Color3.fromRGB(26,65,107),
-	border      = Color3.fromRGB(52,94,142),
-	accent      = Color3.fromRGB(63,114,175),   -- #3F72AF
-	accentHover = Color3.fromRGB(50,95,151),
-	accentDim   = Color3.fromRGB(34,78,127),
+	bg          = Color3.fromRGB(11,15,26),
+	surface     = Color3.fromRGB(17,24,39),
+	surface2    = Color3.fromRGB(26,35,50),
+	border      = Color3.fromRGB(46,58,82),
+	accent      = Color3.fromRGB(123,186,255),
+	accentHover = Color3.fromRGB(159,210,255),
+	accentDim   = Color3.fromRGB(25,89,138),
 	green       = Color3.fromRGB(107,232,177),
 	red         = Color3.fromRGB(255,141,151),
 	yellow      = Color3.fromRGB(255,210,104),
-	text        = Color3.fromRGB(249,247,247),
-	textSub     = Color3.fromRGB(219,226,239),
-	textDim     = Color3.fromRGB(182,202,226),
-	white       = Color3.fromRGB(249,247,247),
+	text        = Color3.fromRGB(230,237,243),
+	textSub     = Color3.fromRGB(185,199,219),
+	textDim     = Color3.fromRGB(154,164,178),
+	white       = Color3.fromRGB(255,255,255),
 }
 
 -- ========== HELPERS ==========
@@ -144,7 +144,9 @@ local win = frame(gui,
 	T.bg)
 win.ZIndex = 2
 corner(win, 14)
-stroke(win, T.border, 1)
+stroke(win, T.accentDim, 1)
+win.BackgroundColor3=T.white
+gradientH(win,T.surface,T.bg).Rotation=78
 
 -- ===== SIDEBAR =====
 local sidebar = frame(win, UDim2.new(0,170,1,0), nil, T.surface)
@@ -163,7 +165,7 @@ local accentBar = frame(sidebar, UDim2.new(1,0,0,3), nil, T.white)
 accentBar.ZIndex = 5
 gradientH(accentBar,
 	T.accent,
-	T.textSub)
+	T.accentDim).Rotation=8
 
 -- Hub icon (emoji as TextLabel)
 local hubIcon = Instance.new("TextLabel", logoArea)
@@ -183,7 +185,7 @@ hubNameLbl.BackgroundTransparency = 1
 hubNameLbl.Text = HUB_NAME
 hubNameLbl.TextSize = 13
 hubNameLbl.Font = Enum.Font.GothamBold
-hubNameLbl.TextColor3 = T.text
+hubNameLbl.TextColor3 = T.accent
 hubNameLbl.TextXAlignment = Enum.TextXAlignment.Center
 hubNameLbl.ZIndex = 6
 
@@ -225,7 +227,7 @@ local function setNavActive(id)
 		btn.BackgroundTransparency = isActive and 0 or 1
 		local il = btn:FindFirstChild("IconLabel")
 		local tl = btn:FindFirstChild("TextLabel")
-		if il then il.TextColor3 = isActive and T.white or T.textSub end
+		if il then il.TextColor3 = isActive and T.accent or T.textSub end
 		if tl then tl.TextColor3 = isActive and T.text or T.textSub end
 	end
 end
@@ -425,7 +427,7 @@ if detectedGame then
 	autoBtn.Text = "▶  Load"
 	autoBtn.TextSize = 12
 	autoBtn.Font = Enum.Font.GothamBold
-	autoBtn.TextColor3 = T.white
+	autoBtn.TextColor3 = T.bg
 	autoBtn.BorderSizePixel = 0
 	autoBtn.ZIndex = 7
 	corner(autoBtn, 6)
@@ -434,7 +436,7 @@ if detectedGame then
 	autoBtn.MouseLeave:Connect(function() tween(autoBtn, {BackgroundColor3 = T.accent}, 0.1) end)
 	autoBtn.MouseButton1Click:Connect(function()
 		autoBtn.Text = "Loading..."
-		autoBtn.BackgroundColor3 = T.accentDim
+		autoBtn.BackgroundColor3 = T.accentHover
 		-- Animate cửa sổ hub ra
 		tween(win, {Position = UDim2.new(0.5,-WIN_W/2,0.5,-WIN_H/2 - 20), BackgroundTransparency = 0}, 0.3)
 		tween(backdrop, {BackgroundTransparency = 1}, 0.3)
@@ -512,7 +514,7 @@ for i, g in ipairs(GAMES_LIST) do
 	actionBtn.Text = btnText
 	actionBtn.TextSize = 11
 	actionBtn.Font = Enum.Font.GothamBold
-	actionBtn.TextColor3 = isActive and T.white or T.textDim
+	actionBtn.TextColor3 = isCurrentGame and T.bg or (isActive and T.text or T.textDim)
 	actionBtn.BorderSizePixel = 0
 	actionBtn.Active = isActive
 	actionBtn.ZIndex = 7
@@ -520,7 +522,7 @@ for i, g in ipairs(GAMES_LIST) do
 
 	if isActive then
 		actionBtn.MouseEnter:Connect(function()
-			tween(actionBtn, {BackgroundColor3 = T.accentHover}, 0.1)
+			tween(actionBtn, {BackgroundColor3 = isCurrentGame and T.accentHover or T.accentDim}, 0.1)
 		end)
 		actionBtn.MouseLeave:Connect(function()
 			tween(actionBtn, {BackgroundColor3 = isCurrentGame and T.accent or T.surface}, 0.1)
@@ -611,7 +613,7 @@ if DISCORD ~= "" then
 	dcLinkBtn.Text = "📋  Copy Link"
 	dcLinkBtn.TextSize = 12
 	dcLinkBtn.Font = Enum.Font.GothamBold
-	dcLinkBtn.TextColor3 = T.white
+	dcLinkBtn.TextColor3 = T.bg
 	dcLinkBtn.BorderSizePixel = 0
 	dcLinkBtn.ZIndex = 7
 	corner(dcLinkBtn, 8)
