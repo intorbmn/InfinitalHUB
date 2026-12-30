@@ -453,7 +453,7 @@ a0.trim(E3,0)
 local Q0 = Instance.new("TextLabel", E3)
 Q0.Size = UDim2.new(1,0,0,35); Q0.Position = UDim2.new(0,0,0,0)
 Q0.BackgroundTransparency=1
-Q0.Text = "   fnnguyen's Script - Bee Swarm Simulator  ·  v65"
+Q0.Text = "   Infinital - Bee Swarm Simulator"
 Q0.TextColor3 = e0[8]; Q0.Font = Enum.Font.GothamBold
 Q0.TextSize = 16; Q0.TextTransparency = 0
 Q0.TextXAlignment = Enum.TextXAlignment.Left
