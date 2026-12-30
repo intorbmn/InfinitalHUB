@@ -1916,6 +1916,7 @@ function state.climbStump(h,r,stop)
 end
 function state.route35(h,r,name,dest,interrupt)
     local pepper=name=="Pepper Patch"
+    local spirit=Vector3.new(-365.53,97.8,485.64)
     if not pepper and name~="Coconut Field" then return false end
     local ticket=trip
     local function stop()
@@ -1928,6 +1929,10 @@ function state.route35(h,r,name,dest,interrupt)
         return travel(h,r,Vector3.new(x,y,z),stop,3,false,true)
     end
     local p=r.Position
+    if state.middleRoot~=r or state.middleTrip~=trip or p.Y<76 then state.middleRoot=nil end
+    if pepper and (p-Vector3.new(-359,81.5,456)).Magnitude<=6 and h.FloorMaterial~=Enum.Material.Air then
+        state.middleRoot,state.middleTrip=r,trip
+    end
     if p.Y<64 or p.Z<385 then
         if not leg(-368,50,385,"Cổng 35") then return false end
         if not leg(-399,50,406,"Qua cổng") then return false end
@@ -1938,11 +1943,18 @@ function state.route35(h,r,name,dest,interrupt)
     end
     p=r.Position
     if pepper then
-        if p.Y<92 then
+        if not state.middleRoot and p.Y<92 then
             if p.X> -318 and not leg(-315,71.5,512,"Mép Coconut") then return false end
             if not leg(-383,71.5,455,"Chân bậc") then return false end
             if not leg(-359,81.5,456,"Bậc giữa") then return false end
-            if not leg(-387,97.5,483,"Spirit Bear") then return false end
+            state.middleRoot,state.middleTrip=r,trip
+        end
+        if state.middleRoot==r then
+            if (r.Position-spirit).Magnitude>6 or h.FloorMaterial==Enum.Material.Air then
+                if not leg(spirit.X,spirit.Y,spirit.Z,"Spirit Bear") then return false end
+            end
+            if stop() or h.FloorMaterial==Enum.Material.Air or (r.Position-spirit).Magnitude>6 then return false end
+            state.middleRoot=nil
         end
         if r.Position.Y<105 and not leg(-411,111,535,"Bậc trên") then return false end
         if r.Position.Y<119 and not leg(-452,123.5,535,"Vào Pepper") then return false end
@@ -4359,7 +4371,7 @@ task.spawn(function()
 			continue
 		end
 		if state.field() ~= lastSelectedField then
-			lastSelectedField = state.field();tokenCacheDirty=true
+			lastSelectedField = state.field();tokenCacheDirty=true;state.middleRoot=nil
 			nav.reset()
 			table.clear(sprinklerRetryAt)
 			table.clear(sprinklerAttempts)
@@ -4367,6 +4379,7 @@ task.spawn(function()
 		
 		local fieldName, fieldData = getSelectedFieldData()
 		if not isInField(hrp.Position,fieldData) then fieldName=nil end
+        if fieldName then state.middleRoot=nil end
         if fieldName and state.checkSpawn(hum,hrp,fieldName) then continue end
 		if not fieldName then
 			local targetFieldName, targetFieldData = getSelectedFieldData()
@@ -4377,10 +4390,13 @@ task.spawn(function()
 			if isInField(hrp.Position, targetFieldData) then continue end
 			local destPos   = targetFieldData.pos
 			local interrupt = function() return not state.autoFarm or capFull or state.field()~=targetFieldName end
-			state.airTravel(hum,hrp,destPos,targetFieldName,interrupt)
+            if targetFieldName~="Pepper Patch" or state.middleRoot~=hrp or state.middleTrip~=trip then
+                state.airTravel(hum,hrp,destPos,targetFieldName,interrupt)
+            end
 			if interrupt() or not hrp.Parent or hum.Health<=0 then continue end
 			if isInField(hrp.Position,targetFieldData) then nav.reset();continue end
             if state.route35(hum,hrp,targetFieldName,destPos,interrupt) or interrupt() then continue end
+            if targetFieldName=="Pepper Patch" and state.middleRoot==hrp then task.wait(0.35);continue end
 			local path      = nil
 			local fromField = getAnyCurrentField(hrp)
 			if fromField and fromField ~= targetFieldName then
