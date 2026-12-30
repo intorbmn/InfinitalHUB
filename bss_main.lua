@@ -1721,7 +1721,7 @@ local function getPathToHive(fieldName, currentPos)
 	return filtered
 end
 local trip=0
-local function travel(h,r,dest,stop,radius,manual,ramp)
+local function travel(h,r,dest,stop,radius,manual,ramp,exitPoint,approachPoint)
     local ticket=trip
     local turn=1
     local function cancelled()
@@ -1741,6 +1741,7 @@ local function travel(h,r,dest,stop,radius,manual,ramp)
         local function run()
             local dodgeAt
             local prior=r.Position
+            local origin=prior
             local function jumpOnce(now)
                 local prev=state.jumpOrigin
                 local p=r.Position
@@ -1760,6 +1761,16 @@ local function travel(h,r,dest,stop,radius,manual,ramp)
                 local jumpPending=jump
                 local landingAt
                 local entry=q-r.Position
+                local from=points[i-1] and points[i-1].Position or approachPoint or origin
+                local nextPos=points[i+1] and points[i+1].Position or exitPoint
+                local straight=false
+                local incoming=q-from
+                local length=math.sqrt(incoming.X^2+incoming.Z^2)
+                if nextPos and length>0.5 and not jump and not ramp then
+                    local out=nextPos-q
+                    local dot=incoming.X*out.X+incoming.Z*out.Z
+                    straight=dot>0.96*length*math.sqrt(out.X^2+out.Z^2) and math.abs(out.Y)<6
+                end
                 while true do
                     if cancelled() or blocked then return false end
                     if near(dest,radius) and h.FloorMaterial~=Enum.Material.Air then return true end
@@ -1777,6 +1788,15 @@ local function travel(h,r,dest,stop,radius,manual,ramp)
                     local d=math.sqrt(delta.X*delta.X+delta.Z*delta.Z)
                     local airborne=h.FloorMaterial==Enum.Material.Air
                     local limit=last and radius or math.clamp(h.WalkSpeed*0.05,1.6,4)
+                    if straight and (airborne or math.abs(delta.Y)<5.5) and delta.Y<=3 then
+                        local along=-(incoming.X*delta.X+incoming.Z*delta.Z)/length
+                        local lateral=math.abs(incoming.X*delta.Z-incoming.Z*delta.X)/length
+                        if along>=0 and along<24 and lateral<=4 then
+                            h:MoveTo(nextPos)
+                            if last then return true end
+                            break
+                        end
+                    end
                     local passed=false
                     do
                         local dx,dz=pos.X-prior.X,pos.Z-prior.Z
@@ -1956,9 +1976,12 @@ function state.route35(h,r,name,dest,interrupt)
             targetLabel.Text=name.." • Bậc đá "..i.."/4"
             if not landed(q) then
                 if i==1 and (r.Position-q).Magnitude>32 then
-                    if not leg(-272,5,318,"Chân đá") then return false end
+                    local foot=Vector3.new(-272,5,318)
+                    if not leg(foot.X,foot.Y,foot.Z,"Chân đá") and (stop() or (r.Position-foot).Magnitude>9) then return false end
+                    targetLabel.Text=name.." • Bậc đá 1/4"
                 end
                 local start,lastJump=os.clock(),-math.huge
+                local best,lastAdvance=math.huge,start
                 while not landed(q) do
                     if stop() then return false end
                     local now=os.clock()
@@ -1969,9 +1992,18 @@ function state.route35(h,r,name,dest,interrupt)
                     local delta=q-r.Position
                     local distance=math.sqrt(delta.X^2+delta.Z^2)
                     h:MoveTo(q)
-                    if delta.Y>3 and distance<22 and h.FloorMaterial~=Enum.Material.Air and now-lastJump>0.32 then
+                    if distance<best-0.5 then best,lastAdvance=distance,now end
+                    local stalled=now-lastAdvance>=0.35
+                    local close=distance<22 or (i==1 and distance<=28)
+                    if delta.Y>3 and (close or (stalled and distance<=34))
+                        and h.FloorMaterial~=Enum.Material.Air and now-lastJump>0.32 then
                         lastJump=now
                         h.Jump=true
+                        if stalled then
+                            targetLabel.Text=name.." • Nhảy bậc "..i.."/4"
+                            if h.ChangeState then h:ChangeState(Enum.HumanoidStateType.Jumping) end
+                            h:MoveTo(q)
+                        end
                     end
                     RunService.PreSimulation:Wait()
                 end
@@ -1986,32 +2018,48 @@ function state.route35(h,r,name,dest,interrupt)
     local function climbGap()
         if not leg(-328,50,398,"Đến khe đá") or stop() then return false end
         targetLabel.Text=name.." • Nhảy khe đá"
-        local start=os.clock()
-        local lastJump=start-1
-        local high,progress=r.Position.Y,start
-        local forward=r.Position.Z
-        while not stop() do
-            local now,pos=os.clock(),r.Position
-            local grounded=h.FloorMaterial~=Enum.Material.Air
-            if grounded and pos.Z>=431 and pos.Y>=77 and pos.X< -317 then
-                return leg(-335,81.5,448,"Bậc giữa")
-            end
-            if pos.Y>high+1 then high,progress=pos.Y,now end
-            if pos.Z>forward+0.8 then forward,progress=pos.Z,now end
-            if now-start>8 or now-progress>3.2 or pos.Y<40 or pos.Z>454 then break end
-            local x=-326.7-math.clamp((pos.Y-50)/27,0,1)*0.9
-            if pos.Y>=80 then x=-323 elseif pos.Z>420 then x=-325 end
-            if pos.Z>=425 then x=-331 end
-            local aim=Vector3.new(x,pos.Y,math.max(pos.Z+10,411))
-            h:MoveTo(aim)
-            if grounded and pos.Z>=403 and now-lastJump>=0.23 then
-                lastJump=now
-                h.Jump=true
-            end
-            RunService.PreSimulation:Wait()
+        local deep=Vector3.new(-339,81.5,455)
+        local direction=Vector3.new(0,0,1)
+        local key="BeeFieldGap_"..tostring(r)..tostring(os.clock())
+        local function drive()
+            if not stop() then h:Move(direction,false) end
         end
+        local bound=pcall(function()
+            RunService:BindToRenderStep(key,Enum.RenderPriority.Input.Value+1,drive)
+        end)
+        local ok,done=pcall(function()
+            local start=os.clock()
+            local lastJump=start-1
+            local high,progress,forward=r.Position.Y,start,r.Position.Z
+            while not stop() do
+                local now,pos=os.clock(),r.Position
+                local grounded=h.FloorMaterial~=Enum.Material.Air
+                if grounded and pos.Z>=445 and pos.Y>=77 and pos.X< -318 and pos.X> -373 then return true end
+                if pos.Y>high+1 then high,progress=pos.Y,now end
+                if pos.Z>forward+0.8 then forward,progress=pos.Z,now end
+                if now-start>9 or now-progress>3.2 or pos.Y<40 or pos.Z>465 then break end
+                local x=-326.7-math.clamp((pos.Y-50)/27,0,1)*0.9
+                if pos.Y>=80 or pos.Z>420 then x=-323 end
+                local dx=math.clamp((x-pos.X)*0.5,-0.85,0.85)
+                if pos.Z>=425 then
+                    dx=math.clamp((deep.X-pos.X)/math.max(5,deep.Z-pos.Z),-0.85,0.85)
+                elseif now-progress>0.45 then
+                    dx=math.clamp(dx+0.35*math.sin((now-progress)*7),-0.95,0.95)
+                end
+                direction=Vector3.new(dx,0,1).Unit
+                drive()
+                if grounded and pos.Z>=403 and pos.Z<432 and now-lastJump>=0.23 then
+                    lastJump=now
+                    h.Jump=true
+                end
+                RunService.PreSimulation:Wait()
+            end
+            return false
+        end)
+        if bound then RunService:UnbindFromRenderStep(key) end
+        if not ok then warn("BeeField gap",done) end
         if not stop() then h:Move(Vector3.zero,false) end
-        return false
+        return ok and done
     end
     local shortcut=false
     if p.Y<64 and p.Z<420 and not (p.X< -390 and p.Z>=390) and (os.clock()>=(state.gapRetry or 0)) then
@@ -2097,11 +2145,12 @@ local function moveThroughPath(h,r,points,dest,label,interrupt,stump)
     if travel(h,r,dest,stop,4,false) then return true end
     if stop() then return false end
     targetLabel.Text=label.." • Đổi tuyến"
-    for _,p in ipairs(points or {}) do
+    local routeStart=r.Position
+    for i,p in ipairs(points or {}) do
         if stop() then return false end
         if (r.Position-dest).Magnitude<6 then return true end
         if (r.Position-p).Magnitude<=WAYPOINT_SKIP_DIST then continue end
-        if not travel(h,r,p,stop,4,true) and not travel(h,r,p,stop,4,false) then break end
+        if not travel(h,r,p,stop,4,true,false,points[i+1] or dest,points[i-1] or routeStart) and not travel(h,r,p,stop,4,false) then break end
     end
     if stop() then return false end
     local arrived=travel(h,r,dest,stop,4,false)
