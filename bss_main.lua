@@ -1,70 +1,70 @@
-local R3,pg,H8="Start"
-local z3
+local V3,pg,I8="Start"
+local B3
 local function Oa()
-if z3 then z3:Destroy() z3=nil end
+if B3 then B3:Destroy() B3=nil end
 end
-local function e5(m0,c0)
-R3=c0
+local function f5(m0,c0)
+V3=c0
 local N0=m0:FindFirstChild(c0) or m0:WaitForChild(c0,15)
 if not N0 and pg then
-z3=Instance.new("ScreenGui")
-z3.Name="BeeFieldLoading"
-z3.ResetOnSpawn=false
-z3.DisplayOrder=500
-local o0=Instance.new("TextLabel",z3)
+B3=Instance.new("ScreenGui")
+B3.Name="BeeFieldLoading"
+B3.ResetOnSpawn=false
+B3.DisplayOrder=500
+local o0=Instance.new("TextLabel",B3)
 o0.Size=UDim2.fromOffset(330,36)
 o0.Position=UDim2.fromOffset(12,90)
-o0.BackgroundColor3=Color3.fromRGB(17,45,78)
-o0.TextColor3=Color3.fromRGB(249,247,247)
+o0.BackgroundColor3=Color3.fromRGB(11,15,26)
+o0.TextColor3=Color3.fromRGB(230,237,243)
 o0.Text="BeeField • Đang chờ "..c0
-z3.Parent=pg
+B3.Parent=pg
 end
 if not N0 then N0=m0:WaitForChild(c0,75) end
 Oa()
 if not N0 then error("Thiếu "..c0.." sau 90 giây",0) end
 return N0
 end
-local function l7(m0,c0)
-local b1=m0:FindFirstChild(c0)
-if b1 then return b1 end
+local function n7(m0,c0)
+local a1=m0:FindFirstChild(c0)
+if a1 then return a1 end
 warn("BeeField: missing "..c0)
 return Instance.new("Folder")
 end
 local function X0()
 local Pa    = game:GetService("Players")
-local x2        = game:GetService("UserInputService")
-local t4 = game:GetService("TweenService")
+local w2        = game:GetService("UserInputService")
+local v4 = game:GetService("TweenService")
 local N2 = game:GetService("RunService")
-local I8 = game:GetService("HttpService")
-local B2
-pcall(function() B2=game:GetService("VirtualInputManager") end)
+local J8 = game:GetService("HttpService")
+local A2
+pcall(function() A2=game:GetService("VirtualInputManager") end)
 local l0=Pa.LocalPlayer
-R3="LocalPlayer"
+V3="LocalPlayer"
 if not l0 then
-local A3=os.clock()+60
+local C3=os.clock()+60
 repeat
 task.wait(0.1)
 l0=Pa.LocalPlayer
-until l0 or os.clock()>=A3
+until l0 or os.clock()>=C3
 if not l0 then error("LocalPlayer unavailable",0) end
 end
-pg=e5(l0,"PlayerGui")
-local J8=pg:FindFirstChild("BeeFieldError")
-if J8 and J8:GetAttribute("BeeFieldManaged")==true then J8:Destroy() end
-local U5 = "HeadPlatform_" .. l0.UserId
-local V5 = { maxWalkSpeed = 80, maxJumpPower = 200, checkInterval = 0.2 }
-local e0={Color3.fromRGB(17,45,78),Color3.fromRGB(249,247,247),Color3.fromRGB(63,114,175),Color3.fromRGB(26,65,107),Color3.fromRGB(52,94,142),Color3.fromRGB(219,226,239),Color3.fromRGB(21,55,94)}
-local S3  = e0[3]
-local q2 = e0[4]
-local m7 = e0[3]
-local n7 = e0[3]
+pg=f5(l0,"PlayerGui")
+local K8=pg:FindFirstChild("BeeFieldError")
+if K8 and K8:GetAttribute("BeeFieldManaged")==true then K8:Destroy() end
+local W5 = "HeadPlatform_" .. l0.UserId
+local X5 = { maxWalkSpeed = 80, maxJumpPower = 200, checkInterval = 0.2 }
+local e0={Color3.fromRGB(11,15,26),Color3.fromRGB(230,237,243),Color3.fromRGB(25,89,138),Color3.fromRGB(26,35,50),Color3.fromRGB(46,58,82),Color3.fromRGB(154,164,178),Color3.fromRGB(17,24,39),Color3.fromRGB(123,186,255)}
+local W3  = e0[3]
+local p2 = e0[4]
+local o7 = e0[3]
+local p7 = e0[3]
 local a0 = {
 scriptEnabled = true,
 walkSpeed = 65, jumpPower = 90, khoangcachpart = 5,
 minimized = false,
 autoFarm = false, activeTab = "main", farmPanel = "token",
 }
-local T3 = {
+local X3 = {
 {id="rbxassetid://1472425802", name="Bear Morph", emoji="", priority=false},
 {id="rbxassetid://1442700745", name="Rage", emoji="", priority=false},
 {id="rbxassetid://2499514197", name="Honey Mark", emoji="", priority=false},
@@ -144,45 +144,45 @@ local T3 = {
 { id = "rbxassetid://3582519526", name = "Tornado",         emoji = "🌪️", priority = false },
 { id = "rbxassetid://4519523935", name = "Triangulate",     emoji = "🔺", priority = false },
 }
-local W5, o7 = {}, {}
-local l1={byId={},extra={}}
-function l1.texture(L1)
-if type(L1)~="string" then return nil end
-local n=L1:match("[?&]id=(%d+)") or L1:match("^rbxassetid://(%d+)$") or L1:match("^(%d+)$")
+local Y5, q7 = {}, {}
+local k1={byId={},extra={}}
+function k1.texture(K1)
+if type(K1)~="string" then return nil end
+local n=K1:match("[?&]id=(%d+)") or K1:match("^rbxassetid://(%d+)$") or K1:match("^(%d+)$")
 return n and n~="0" and "rbxassetid://"..n or nil
 end
-function l1.insert(L1,c0,X1,B3)
-local id=l1.texture(L1)
+function k1.insert(K1,c0,W1,D3)
+local id=k1.texture(K1)
 if not id then return end
-if l1.byId[id] then return l1.byId[id] end
-if B3 and #T3>=400 then return end
-local t={id=id,name=c0 or ("ID "..id:sub(-7)),priority=X1==true,emoji=""}
-table.insert(T3,t)
-l1.byId[id]=t
-if B3 then l1.extra[id]=t.name end
-W5[id]=t.priority or nil
-if not B3 then o7[id]=t.name end
-if l1.draw then l1.draw(t,#T3) end
+if k1.byId[id] then return k1.byId[id] end
+if D3 and #X3>=400 then return end
+local t={id=id,name=c0 or ("ID "..id:sub(-7)),priority=W1==true,emoji=""}
+table.insert(X3,t)
+k1.byId[id]=t
+if D3 then k1.extra[id]=t.name end
+Y5[id]=t.priority or nil
+if not D3 then q7[id]=t.name end
+if k1.draw then k1.draw(t,#X3) end
 return t
 end
-function l1.observe(x)
+function k1.observe(x)
 if not a0.scriptEnabled then return end
 if not x or not x.Parent or x.Name~="C" then return end
-local K8=x:FindFirstChild("FrontDecal") or x:FindFirstChild("BackDecal")
-if not K8 or not K8:IsA("Decal") then return end
-local id=l1.texture(K8.Texture)
-if not id or l1.byId[id] then return end
-local A1=x:GetAttribute("TokenType")
-if type(A1)~="string" or #A1>32 or A1=="" then A1=nil end
-l1.insert(id,A1,false,true)
+local L8=x:FindFirstChild("FrontDecal") or x:FindFirstChild("BackDecal")
+if not L8 or not L8:IsA("Decal") then return end
+local id=k1.texture(L8.Texture)
+if not id or k1.byId[id] then return end
+local z1=x:GetAttribute("TokenType")
+if type(z1)~="string" or #z1>32 or z1=="" then z1=nil end
+k1.insert(id,z1,false,true)
 end
-for _, t in ipairs(T3) do
+for _, t in ipairs(X3) do
 if t.priority then
-W5[t.id] = true
+Y5[t.id] = true
 end
-o7[t.id] = t.emoji .. " " .. t.name
+q7[t.id] = t.emoji .. " " .. t.name
 end
-local f1 = {
+local e1 = {
 ["Sunflower Field"]   = {pos = Vector3.new(-209.0, 1.5, 176.6),     sizeX = 95,  sizeZ = 145},
 ["Dandelion Field"]   = {pos = Vector3.new(-30.7, 1.5, 220.6),      sizeX = 160, sizeZ = 90},
 ["Mushroom Field"]    = {pos = Vector3.new(-89.7, 2.0, 111.7),      sizeX = 140, sizeZ = 105},
@@ -207,56 +207,56 @@ local f1 = {
 ["Red Brick Field"]   = {pos = Vector3.new(-47104.9, 289.6, -31.8), sizeX = 85,  sizeZ = 85},
 ["White Brick Field"] = {pos = Vector3.new(-47010.1, 289.6, -156.9),sizeX = 85,  sizeZ = 85},
 }
-local M1 = {}
-local L8 = e5(workspace,"Collectibles")
-local Sa = e5(workspace,"Particles")
-local p7 = l7(workspace,"NPCBees")
-local X5 = l7(workspace,"HiddenStickers")
-local f5 = l7(Sa,"WTs")
-local u4 = l7(workspace,"Monsters")
-local q7 = e5(l0,"CoreStats")
-local v4 = e5(q7,"Pollen")
-local Y5 = e5(q7,"Capacity")
-R3="UI"
+local L1 = {}
+local M8 = f5(workspace,"Collectibles")
+local Sa = f5(workspace,"Particles")
+local r7 = n7(workspace,"NPCBees")
+local Z5 = n7(workspace,"HiddenStickers")
+local g5 = n7(Sa,"WTs")
+local w4 = n7(workspace,"Monsters")
+local s7 = f5(l0,"CoreStats")
+local x4 = f5(s7,"Pollen")
+local a6 = f5(s7,"Capacity")
+V3="UI"
 do
-local Z2=workspace:FindFirstChild("FlowerZones")
-if Z2 then
-for c0,p0 in pairs(f1) do
-local r2=Z2:FindFirstChild(c0)
-if r2 and r2:IsA("BasePart") then
-p0.zone=r2
-p0.pos=r2.Position
+local b3=workspace:FindFirstChild("FlowerZones")
+if b3 then
+for c0,p0 in pairs(e1) do
+local q2=b3:FindFirstChild(c0)
+if q2 and q2:IsA("BasePart") then
+p0.zone=q2
+p0.pos=q2.Position
 end
 end
 end
 end
-local function g2(d0, f0)
+local function f2(d0, f0)
 if not f0 then return false end
 if f0.zone and f0.zone.Parent then
-local r2=f0.zone
-local p=r2.CFrame:PointToObjectSpace(d0)
-return math.abs(p.X)<=r2.Size.X/2 and math.abs(p.Z)<=r2.Size.Z/2 and math.abs(p.Y)<15
+local q2=f0.zone
+local p=q2.CFrame:PointToObjectSpace(d0)
+return math.abs(p.X)<=q2.Size.X/2 and math.abs(p.Z)<=q2.Size.Z/2 and math.abs(p.Y)<15
 end
 if math.abs(d0.Y-f0.pos.Y)>=15 then return false end
-local Ld = math.abs(d0.X - f0.pos.X)
-local Md = math.abs(d0.Z - f0.pos.Z)
-return Ld <= f0.sizeX / 2 and Md <= f0.sizeZ / 2
+local Nd = math.abs(d0.X - f0.pos.X)
+local Od = math.abs(d0.Z - f0.pos.Z)
+return Nd <= f0.sizeX / 2 and Od <= f0.sizeZ / 2
 end
-local function g5(s0)
+local function h5(s0)
 local d0 = s0.Position
-for c0, p0 in pairs(f1) do
-if g2(d0, p0) then return c0, p0 end
+for c0, p0 in pairs(e1) do
+if f2(d0, p0) then return c0, p0 end
 end
 return nil, nil
 end
-local function M8(s0)
-local n, _ = g5(s0)
+local function N8(s0)
+local n, _ = h5(s0)
 return n
 end
 function a0.formatAmount(n)
 if not n then return "—" end
-for _,Z5 in ipairs({"","K","M","B","T","Qa","Qi"}) do
-if n<1000 then return Z5=="" and tostring(math.floor(n+0.5)) or string.format("%.2f%s",n,Z5) end
+for _,b6 in ipairs({"","K","M","B","T","Qa","Qi"}) do
+if n<1000 then return b6=="" and tostring(math.floor(n+0.5)) or string.format("%.2f%s",n,b6) end
 n=n/1000
 end
 return "999+ Qi"
@@ -264,57 +264,57 @@ end
 local function n0(o0,E0)
 if o0.Text~=E0 then o0.Text=E0 end
 end
-local function N8(e)
+local function O8(e)
 e.BackgroundColor3 = e0[4]; e.BorderSizePixel = 0
 e.Font = Enum.Font.Gotham; e.TextColor3 = e0[2]; e.TextSize = 14
 end
-local function H0(e, r)
+local function G0(e, r)
 local c = Instance.new("UICorner", e); c.CornerRadius = UDim.new(0, r or 6); return c
 end
-local function a3(k1, d0, B1, Nd, Ta)
-local w4 = Instance.new("Frame")
-w4.Size = B1
-w4.Position = d0
-w4.BackgroundTransparency = 1
-w4.Parent = k1
-local r1 = Instance.new("Frame")
-r1.Size = UDim2.new(1, 0, 1, 0)
-r1.BackgroundColor3 = e0[5]
-r1.BorderSizePixel = 0
-r1.Parent = w4
-H0(r1, 999)
-local i2 = Instance.new("Frame")
-i2.Size = UDim2.new(1, -4, 1, -4)
-i2.BackgroundColor3 = e0[2]
-i2.BorderSizePixel = 0
-i2.AnchorPoint = Vector2.new(0, 0.5)
-i2.Parent = r1
-H0(i2, 999)
-local O8 = Instance.new("UIAspectRatioConstraint", i2)
-O8.AspectRatio = 1
-O8.AspectType = Enum.AspectType.ScaleWithParentSize
-O8.DominantAxis = Enum.DominantAxis.Height
-local E0 = Nd or false
-local function Od(on)
-local Pd = r1.AbsoluteSize.X
-local Qd  = r1.AbsoluteSize.Y - 4
+local function c3(j1, d0, A1, Pd, Ta)
+local y4 = Instance.new("Frame")
+y4.Size = A1
+y4.Position = d0
+y4.BackgroundTransparency = 1
+y4.Parent = j1
+local q1 = Instance.new("Frame")
+q1.Size = UDim2.new(1, 0, 1, 0)
+q1.BackgroundColor3 = e0[5]
+q1.BorderSizePixel = 0
+q1.Parent = y4
+G0(q1, 999)
+local g2 = Instance.new("Frame")
+g2.Size = UDim2.new(1, -4, 1, -4)
+g2.BackgroundColor3 = e0[2]
+g2.BorderSizePixel = 0
+g2.AnchorPoint = Vector2.new(0, 0.5)
+g2.Parent = q1
+G0(g2, 999)
+local P8 = Instance.new("UIAspectRatioConstraint", g2)
+P8.AspectRatio = 1
+P8.AspectType = Enum.AspectType.ScaleWithParentSize
+P8.DominantAxis = Enum.DominantAxis.Height
+local E0 = Pd or false
+local function Qd(on)
+local Rd = q1.AbsoluteSize.X
+local Sd  = q1.AbsoluteSize.Y - 4
 if on then
-return UDim2.new(0, Pd - Qd - 2, 0.5, 0)
+return UDim2.new(0, Rd - Sd - 2, 0.5, 0)
 else
 return UDim2.new(0, 2, 0.5, 0)
 end
 end
-local function P8(on, Rd)
+local function Q8(on, Td)
 E0 = on
-local Ua  = Od(on)
+local Ua  = Qd(on)
 local Va = on and e0[3] or e0[5]
-if Rd then
-local k3 = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-t4:Create(i2,  k3, {Position = Ua}):Play()
-t4:Create(r1, k3, {BackgroundColor3 = Va}):Play()
+if Td then
+local m3 = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+v4:Create(g2,  m3, {Position = Ua}):Play()
+v4:Create(q1, m3, {BackgroundColor3 = Va}):Play()
 else
-i2.Position = Ua
-r1.BackgroundColor3 = Va
+g2.Position = Ua
+q1.BackgroundColor3 = Va
 end
 if Ta then Ta(E0) end
 end
@@ -322,189 +322,212 @@ local T0 = Instance.new("TextButton")
 T0.Size = UDim2.new(1, 0, 1, 0)
 T0.BackgroundTransparency = 1
 T0.Text = ""
-T0.Parent = w4
+T0.Parent = y4
 T0.MouseButton1Click:Connect(function()
-P8(not E0, true)
+Q8(not E0, true)
 end)
 task.defer(function()
-P8(E0, false)
+Q8(E0, false)
 end)
-return w4, function(Sd) P8(Sd, true) end
+return y4, function(Ud) Q8(Ud, true) end
 end
-local function U0(k1, d0, B1, I0)
-local b = Instance.new("TextButton", k1)
-b.Position, b.Size, b.Text = d0, B1, I0
-N8(b); return b
+local function U0(j1, d0, A1, H0)
+local b = Instance.new("TextButton", j1)
+b.Position, b.Size, b.Text = d0, A1, H0
+O8(b); return b
 end
-local function a6(k1, d0, B1, ph)
-local b = Instance.new("TextBox", k1)
-b.Position, b.Size = d0, B1
+local function c6(j1, d0, A1, ph)
+local b = Instance.new("TextBox", j1)
+b.Position, b.Size = d0, A1
 b.PlaceholderColor3 = e0[6]
 b.PlaceholderText = ph
 b.ClearTextOnFocus = false
 b.Text = ""
-N8(b); return b
+O8(b); return b
 end
-local function b6(k1, d0, B1, I0)
-local l = Instance.new("TextLabel", k1)
-l.Position, l.Size, l.Text = d0, B1, I0
+local function d6(j1, d0, A1, H0)
+local l = Instance.new("TextLabel", j1)
+l.Position, l.Size, l.Text = d0, A1, H0
 l.TextColor3 = e0[2]
 l.BackgroundColor3 = e0[4]
 l.Font = Enum.Font.GothamBold
 l.TextSize = 14
 l.TextXAlignment = Enum.TextXAlignment.Center
-N8(l); return l
+O8(l); return l
 end
-local function Q8(k1, Td)
+local function R8(j1, Vd)
 local u=UDim2.fromOffset
-local N1=Instance.new("Frame",k1)
-N1.Size=u(218,76)
-N1.BackgroundColor3=e0[7]
-N1.BorderSizePixel=0
-H0(N1,10)
-local c6=e0[2]
-local function o0(x,y,w,h,O0,B1,l3)
-local l=Instance.new("TextLabel",N1)
+local M1=Instance.new("Frame",j1)
+M1.Size=u(218,76)
+M1.BackgroundColor3=e0[7]
+M1.BorderSizePixel=0
+G0(M1,10)
+local f6=e0[8]
+local function o0(x,y,w,h,O0,A1,n3)
+local l=Instance.new("TextLabel",M1)
 l.Position=u(x,y);l.Size=u(w,h);l.BackgroundTransparency=1
-l.Text=O0;l.TextColor3=l3;l.TextSize=B1;l.Font=Enum.Font.GothamMedium
+l.Text=O0;l.TextColor3=n3;l.TextSize=A1;l.Font=Enum.Font.GothamMedium
 l.TextXAlignment=Enum.TextXAlignment.Left
 return l
 end
-o0(13,6,130,28,Td,15,c6)
+o0(13,6,130,28,Vd,15,f6)
 local r0=o0(142,10,64,21,"",11,e0[2])
 r0.TextXAlignment=Enum.TextXAlignment.Center
 r0.BackgroundTransparency=0
-H0(r0,7)
+G0(r0,7)
 o0(13,38,90,28,"Locate",13,e0[6])
-local r1=Instance.new("TextButton",N1)
-r1.Size=u(48,24);r1.Position=u(158,40)
-r1.Text="";r1.AutoButtonColor=false;r1.BackgroundColor3=e0[5]
-H0(r1,12)
-local i2=Instance.new("Frame",r1)
-i2.Name="Thumb";i2.Size=u(18,18);i2.Position=u(3,3)
-i2.BackgroundColor3=e0[2];i2.BorderSizePixel=0
-H0(i2,9)
-return N1,r0,r1
+local q1=Instance.new("TextButton",M1)
+q1.Size=u(48,24);q1.Position=u(158,40)
+q1.Text="";q1.AutoButtonColor=false;q1.BackgroundColor3=e0[5]
+G0(q1,12)
+local g2=Instance.new("Frame",q1)
+g2.Name="Thumb";g2.Size=u(18,18);g2.Position=u(3,3)
+g2.BackgroundColor3=e0[2];g2.BorderSizePixel=0
+G0(g2,9)
+return M1,r0,q1
 end
-local F1 = Instance.new("ScreenGui", pg)
-H8=F1
-F1.Name = "PlayerControlUI"; F1.ResetOnSpawn = false
+local E1 = Instance.new("ScreenGui", pg)
+I8=E1
+E1.Name = "PlayerControlUI"; E1.ResetOnSpawn = false
 do
-local R8,S8={},{}
-a0.markers=S8
-function a0.connect(Ud,Vd)
-table.insert(R8,Ud:Connect(Vd))
+local S8,i5={},{}
+a0.markers=i5
+function a0.connect(Wd,Xd)
+table.insert(S8,Wd:Connect(Xd))
 end
-local function Wd()
+local function Yd()
 if a0.closed then return end
 a0.closed=true;a0.autoFarm=false;a0.scriptEnabled=false
 if a0.releaseMovement then a0.releaseMovement() end
 if a0.stopDig then a0.stopDig() end
-for _,c in ipairs(R8) do c:Disconnect() end
-table.clear(R8)
-for _,x4 in pairs(S8) do
-x4.ind:Destroy()
-end
+for _,c in ipairs(S8) do c:Disconnect() end
 table.clear(S8)
+for _,z4 in pairs(i5) do
+z4.ind:Destroy()
 end
-F1.Destroying:Connect(Wd)
-F1:SetAttribute("BeeFieldManaged",true)
-for _,j2 in ipairs(F1.Parent:GetChildren()) do
-if j2~=F1 and j2.Name==F1.Name and j2:GetAttribute("BeeFieldManaged")==true then j2:Destroy() end
+table.clear(i5)
+end
+E1.Destroying:Connect(Yd)
+E1:SetAttribute("BeeFieldManaged",true)
+for _,i2 in ipairs(E1.Parent:GetChildren()) do
+if i2~=E1 and i2.Name==E1.Name and i2:GetAttribute("BeeFieldManaged")==true then i2:Destroy() end
 end
 end
-local U3 = Instance.new("Frame", F1)
-U3.Size = UDim2.fromOffset(500,35)
-U3.Position = UDim2.fromScale(0.2, 0.075)
+local E3 = Instance.new("Frame", E1)
+E3.Size = UDim2.fromOffset(500,35)
+E3.Position = UDim2.fromScale(0.2, 0.075)
 a0.gradients={}
-function a0.shade(f,a,b,Xd)
+function a0.shade(f,a,b,Zd)
 f.BackgroundColor3=Color3.new(1,1,1)
 f.BackgroundTransparency=0
 local g=Instance.new("UIGradient",f)
 g.Color=ColorSequence.new(e0[a],e0[b])
-g.Rotation=Xd
+g.Rotation=Zd
 a0.gradients[g]={a,b}
 end
-U3.BorderSizePixel=0
-a0.shade(U3,1,3,8)
-local O0 = Instance.new("TextLabel", U3)
+E3.BorderSizePixel=0
+function a0.rim(f,ae)
+local K0=Instance.new("UIStroke",f)
+K0.Color=e0[8]
+K0.Thickness=1
+K0.Transparency=ae
+return K0
+end
+function a0.trim(f,Wa)
+a0.rim(f,0.55)
+for _,B2 in ipairs({0,1}) do
+for _,O2 in ipairs({6,17}) do
+local j5=Instance.new("Frame",f)
+j5.AnchorPoint=Vector2.new(B2,Wa)
+j5.Position=UDim2.fromScale(B2,Wa)
+j5.Size=UDim2.fromOffset(O2==6 and 2 or O2,O2==6 and O2 or 2)
+j5.BackgroundColor3=e0[8]
+j5.BorderSizePixel=0
+j5.ZIndex=6
+end
+end
+end
+a0.shade(E3,1,3,8)
+a0.trim(E3,0)
+local O0 = Instance.new("TextLabel", E3)
 O0.Size = UDim2.new(1,0,0,35); O0.Position = UDim2.new(0,0,0,0)
 O0.BackgroundTransparency=1
-O0.Text = "fnnguyen's Script - Bee Swarm Simulator  ·  Navy 62"
-O0.TextColor3 = e0[2]; O0.Font = Enum.Font.GothamBold
+O0.Text = "   fnnguyen's Script - Bee Swarm Simulator  ·  v63"
+O0.TextColor3 = e0[8]; O0.Font = Enum.Font.GothamBold
 O0.TextSize = 16; O0.TextTransparency = 0
 O0.TextXAlignment = Enum.TextXAlignment.Left
-local r7 = U0(O0, UDim2.new(1,-35,0,2), UDim2.new(0,30,0,30), "X")
-r7.BackgroundColor3 = e0[1]; r7.Font = Enum.Font.GothamBold; r7.TextColor3=Color3.fromRGB(255,141,151)
-local d6 = U0(O0, UDim2.new(1,-70,0,2), UDim2.new(0,30,0,30), "-")
-d6.BackgroundColor3 = e0[1]; d6.Font = Enum.Font.GothamBold; d6.TextColor3=Color3.fromRGB(255,210,104)
-a0.body=Instance.new("Frame",U3)
+local t7 = U0(O0, UDim2.new(1,-35,0,2), UDim2.new(0,30,0,30), "X")
+t7.BackgroundColor3 = e0[1]; t7.Font = Enum.Font.GothamBold; t7.TextColor3=Color3.fromRGB(255,141,151)
+local g6 = U0(O0, UDim2.new(1,-70,0,2), UDim2.new(0,30,0,30), "-")
+g6.BackgroundColor3 = e0[1]; g6.Font = Enum.Font.GothamBold; g6.TextColor3=Color3.fromRGB(255,210,104)
+a0.body=Instance.new("Frame",E3)
 a0.body.Name="WindowBody"
 a0.body.Position=UDim2.fromOffset(0,35)
 a0.body.Size=UDim2.fromOffset(500,300)
 a0.body.BackgroundTransparency=1
-local f6 = Instance.new("Frame", a0.body)
-f6.Size = UDim2.new(1,0,0,30); f6.Position = UDim2.fromOffset(0,0)
-f6.BackgroundColor3 = e0[7]; f6.BorderSizePixel = 0
-local m3 = Instance.new("Frame", a0.body)
-m3.Size = UDim2.new(1,0,0,270); m3.Position = UDim2.fromOffset(0,30)
-m3.BackgroundColor3 = e0[1]; m3.BorderSizePixel = 0
-a0.shade(m3,7,1,78)
-local Y1 = Instance.new("Frame", m3)
-Y1.Size=UDim2.fromScale(1,1);Y1.BackgroundTransparency=1;Y1.Visible=true
+local h6 = Instance.new("Frame", a0.body)
+h6.Size = UDim2.new(1,0,0,30); h6.Position = UDim2.fromOffset(0,0)
+h6.BackgroundColor3 = e0[7]; h6.BorderSizePixel = 0
+local d3 = Instance.new("Frame", a0.body)
+d3.Size = UDim2.new(1,0,0,270); d3.Position = UDim2.fromOffset(0,30)
+d3.BackgroundColor3 = e0[1]; d3.BorderSizePixel = 0
+a0.shade(d3,7,1,78)
+a0.trim(d3,1)
+local X1 = Instance.new("Frame", d3)
+X1.Size=UDim2.fromScale(1,1);X1.BackgroundTransparency=1;X1.Visible=true
 do
 local u=UDim2.fromOffset
 for _,v in ipairs({{12,122,"Di chuyển"},{143,115,"Bệ dịch chuyển"}}) do
-local F0=Instance.new("Frame",Y1)
-F0.Size=u(246,v[2]);F0.Position=u(12,v[1])
-F0.BorderSizePixel=0;F0.BackgroundColor3=e0[7]
-H0(F0,10)
-local O0=b6(F0,u(12,6),u(214,23),v[3])
+local A0=Instance.new("Frame",X1)
+A0.Size=u(246,v[2]);A0.Position=u(12,v[1])
+A0.BorderSizePixel=0;A0.BackgroundColor3=e0[7]
+G0(A0,10);a0.rim(A0,0.76)
+local O0=d6(A0,u(12,6),u(214,23),v[3])
 O0.BackgroundTransparency=1;O0.TextXAlignment=Enum.TextXAlignment.Left
 O0.TextColor3=e0[2];O0.TextSize=14
 end
 end
-local V3 = Instance.new("Frame", Y1)
-V3.Name = "BeeContainer"
-V3.Position=UDim2.fromOffset(270,12);V3.Size=UDim2.fromOffset(218,246)
-V3.BackgroundTransparency = 1
-local T8 = Instance.new("UIListLayout", V3)
+local Y3 = Instance.new("Frame", X1)
+Y3.Name = "BeeContainer"
+Y3.Position=UDim2.fromOffset(270,12);Y3.Size=UDim2.fromOffset(218,246)
+Y3.BackgroundTransparency = 1
+local T8 = Instance.new("UIListLayout", Y3)
 T8.Padding=UDim.new(0,9);T8.HorizontalAlignment=Enum.HorizontalAlignment.Center
 T8.SortOrder = Enum.SortOrder.LayoutOrder
-local h5  = a6(Y1, UDim2.new(0,20,0,15),  UDim2.new(0,180,0,35), "WalkSpeed (max 80)")
-local U8  = U0(Y1, UDim2.new(0,205,0,15), UDim2.new(0,40,0,35),  "Apply")
-local i5  = a6(Y1, UDim2.new(0,20,0,55),  UDim2.new(0,180,0,35), "JumpPower (max 200)")
-local V8  = U0(Y1, UDim2.new(0,205,0,55), UDim2.new(0,40,0,35),  "Apply")
+local k5  = c6(X1, UDim2.new(0,20,0,15),  UDim2.new(0,180,0,35), "WalkSpeed (max 80)")
+local U8  = U0(X1, UDim2.new(0,205,0,15), UDim2.new(0,40,0,35),  "Apply")
+local l5  = c6(X1, UDim2.new(0,20,0,55),  UDim2.new(0,180,0,35), "JumpPower (max 200)")
+local V8  = U0(X1, UDim2.new(0,205,0,55), UDim2.new(0,40,0,35),  "Apply")
 do
-local P0,j5,Y0,O1={},{},{},nil
-local function C3(j0)
-if Y0[j0]~=nil and P0.Parent and P0[j0]==Y0[j0] then
-P0[j0]=j5[j0]
+local P0,m5,Y0,N1={},{},{},nil
+local function F3(i0)
+if Y0[i0]~=nil and P0.Parent and P0[i0]==Y0[i0] then
+P0[i0]=m5[i0]
 end
-if j0=="JumpPower" and O1~=nil then
-if P0.Parent and P0.UseJumpPower then P0.UseJumpPower=O1 end
-O1=nil
+if i0=="JumpPower" and N1~=nil then
+if P0.Parent and P0.UseJumpPower then P0.UseJumpPower=N1 end
+N1=nil
 end
-Y0[j0],j5[j0]=nil,nil
+Y0[i0],m5[i0]=nil,nil
 end
 function a0.releaseMovement()
-C3("WalkSpeed")
-C3("JumpPower")
+F3("WalkSpeed")
+F3("JumpPower")
 end
-local function Wa(j0,O2,E0,y4)
-if not O2 then C3(j0);return end
-if j0=="JumpPower" then
-if O1==nil then O1=P0.UseJumpPower end
+local function Xa(i0,P2,E0,A4)
+if not P2 then F3(i0);return end
+if i0=="JumpPower" then
+if N1==nil then N1=P0.UseJumpPower end
 if not P0.UseJumpPower then P0.UseJumpPower=true end
 end
-local W8=P0[j0]
-if W8~=Y0[j0] then j5[j0]=W8;Y0[j0]=nil end
-if y4 or W8<E0 then
-P0[j0]=E0
-Y0[j0]=P0[j0]
+local W8=P0[i0]
+if W8~=Y0[i0] then m5[i0]=W8;Y0[i0]=nil end
+if A4 or W8<E0 then
+P0[i0]=E0
+Y0[i0]=P0[i0]
 end
 end
-function a0.syncMovement(y4)
+function a0.syncMovement(A4)
 if not a0.movementReady or not a0.scriptEnabled then return end
 local h=l0.Character and l0.Character:FindFirstChildOfClass("Humanoid")
 if not h then return end
@@ -512,115 +535,115 @@ if h~=P0 then
 a0.releaseMovement()
 P0=h
 end
-local O2=a0.speedOn
-if O2 and a0.outsideOnly then
+local P2=a0.speedOn
+if P2 and a0.outsideOnly then
 local m0=l0.Character:FindFirstChild("HumanoidRootPart")
-O2=m0~=nil and g5(m0)==nil
+P2=m0~=nil and h5(m0)==nil
 end
-Wa("WalkSpeed",O2,a0.walkSpeed,y4=="WalkSpeed")
-Wa("JumpPower",a0.jumpOn,a0.jumpPower,y4=="JumpPower")
+Xa("WalkSpeed",P2,a0.walkSpeed,A4=="WalkSpeed")
+Xa("JumpPower",a0.jumpOn,a0.jumpPower,A4=="JumpPower")
 end
 local u=UDim2.fromOffset
-local function Z0(y,o0,s1,T0,j0)
-local l=b6(Y1,u(22,y),u(53,35),o0)
+local function Z0(y,o0,r1,T0,i0)
+local l=d6(X1,u(22,y),u(53,35),o0)
 l.BackgroundTransparency=1;l.TextSize=13
-s1.Position=u(77,y);s1.Size=u(70,35)
+r1.Position=u(77,y);r1.Size=u(70,35)
 T0.Position=u(151,y);T0.Size=u(48,35)
-local _,D3=a3(Y1,u(205,y+7),u(40,20),true,function(on)
-a0[j0]=on
+local _,G3=c3(X1,u(205,y+7),u(40,20),true,function(on)
+a0[i0]=on
 a0.syncMovement()
 end)
-return D3
+return G3
 end
 a0.speedOn,a0.jumpOn=true,true
-a0.setSpeed=Z0(46,"Speed",h5,U8,"speedOn")
-a0.setJump=Z0(88,"Jump",i5,V8,"jumpOn")
-h5.Text=tostring(a0.walkSpeed)
-i5.Text=tostring(a0.jumpPower)
+a0.setSpeed=Z0(46,"Speed",k5,U8,"speedOn")
+a0.setJump=Z0(88,"Jump",l5,V8,"jumpOn")
+k5.Text=tostring(a0.walkSpeed)
+l5.Text=tostring(a0.jumpPower)
 end
-b6(Y1,UDim2.fromOffset(20,177),UDim2.fromOffset(86,30),"Độ cao").BackgroundTransparency=1
-local g6=a6(Y1,UDim2.fromOffset(109,177),UDim2.fromOffset(70,30),"1–50")
-g6.Text=tostring(a0.khoangcachpart)
-local Xa=U0(Y1,UDim2.fromOffset(185,177),UDim2.fromOffset(60,30),"Apply")
-local Ya=U0(Y1,UDim2.fromOffset(24,215),UDim2.fromOffset(128,32),"Tạo / TP")
-local s7=U0(Y1,UDim2.fromOffset(159,215),UDim2.fromOffset(86,32),"Xóa bệ")
-for _,b in ipairs({h5,i5,g6,U8,V8,Xa,Ya,s7}) do
+d6(X1,UDim2.fromOffset(20,177),UDim2.fromOffset(86,30),"Độ cao").BackgroundTransparency=1
+local i6=c6(X1,UDim2.fromOffset(109,177),UDim2.fromOffset(70,30),"1–50")
+i6.Text=tostring(a0.khoangcachpart)
+local Ya=U0(X1,UDim2.fromOffset(185,177),UDim2.fromOffset(60,30),"Apply")
+local Za=U0(X1,UDim2.fromOffset(24,215),UDim2.fromOffset(128,32),"Tạo / TP")
+local u7=U0(X1,UDim2.fromOffset(159,215),UDim2.fromOffset(86,32),"Xóa bệ")
+for _,b in ipairs({k5,l5,i6,U8,V8,Ya,Za,u7}) do
 b.TextSize=12;b.Font=Enum.Font.GothamMedium;b.TextColor3=e0[2]
 b.BackgroundColor3=b:IsA("TextBox") and e0[1] or e0[4]
 end
-s7.BackgroundColor3=e0[1];s7.TextColor3=Color3.fromRGB(255,141,151)
-local _, h6,    Yd     = Q8(V3, "Vicious Bee")
-local _, X8,  Zd   = Q8(V3, "Windy Bee")
-local _, t7,   ae = Q8(V3, "Sticker")
-local P2 = Instance.new("Frame", m3)
-P2.Size = UDim2.new(1,0,1,0); P2.BackgroundTransparency = 1; P2.Visible = false
-local E3 = Instance.new("Frame", P2)
-E3.Position = UDim2.fromOffset(253,10); E3.Size = UDim2.fromOffset(115,40)
-E3.BackgroundColor3 = e0[7]; E3.BorderSizePixel = 0
-E3.BackgroundTransparency = 0.3; H0(E3)
-local W3 = Instance.new("TextLabel", E3)
-W3.Position = UDim2.fromOffset(5,0); W3.Size = UDim2.fromOffset(63,40)
-W3.BackgroundTransparency = 1; W3.Text = "Auto Farm"
-W3.TextColor3 = e0[2]; W3.Font = Enum.Font.GothamBold
-W3.TextSize = 11; W3.TextXAlignment = Enum.TextXAlignment.Left
-local s2 = Instance.new("TextLabel", E3)
-s2.Position = UDim2.fromOffset(69,7); s2.Size = UDim2.fromOffset(41,26)
-s2.Text = "False"; s2.TextColor3 = e0[2]
-s2.Font = Enum.Font.GothamBold; s2.TextSize = 11
-s2.BackgroundColor3 = e0[1]; s2.BorderSizePixel = 0
-H0(s2)
-local k5 = U0(P2, UDim2.new(0,253,0,60), UDim2.new(0.514,-20,0,35), "▶ Bật Auto Farm")
-k5.BackgroundColor3 = e0[4]
-local z0 = Instance.new("TextLabel", P2)
-z0.Position = UDim2.new(0,253,0,100); z0.Size = UDim2.new(0.514,-20,0,25)
-z0.BackgroundColor3 = e0[7]; z0.Text = "Mục tiêu: --"
-z0.TextColor3 = e0[2]; z0.Font = Enum.Font.Gotham; z0.TextSize = 12
-H0(z0)
-local i6 = Instance.new("Frame", P2)
-i6.Size = UDim2.new(0.486,0,1,0); i6.BackgroundTransparency = 1
-local j6 = Instance.new("Frame", i6)
-j6.Size = UDim2.new(1,0,0,30); j6.Position = UDim2.new(0,10,0,10)
-j6.BackgroundTransparency = 1
-local C2 = Instance.new("TextButton", j6)
+u7.BackgroundColor3=e0[1];u7.TextColor3=Color3.fromRGB(255,141,151)
+local _, j6,    be     = R8(Y3, "Vicious Bee")
+local _, X8,  ce   = R8(Y3, "Windy Bee")
+local _, v7,   de = R8(Y3, "Sticker")
+local Q2 = Instance.new("Frame", d3)
+Q2.Size = UDim2.new(1,0,1,0); Q2.BackgroundTransparency = 1; Q2.Visible = false
+local H3 = Instance.new("Frame", Q2)
+H3.Position = UDim2.fromOffset(253,10); H3.Size = UDim2.fromOffset(115,40)
+H3.BackgroundColor3 = e0[7]; H3.BorderSizePixel = 0
+H3.BackgroundTransparency = 0.3; G0(H3)
+local Z3 = Instance.new("TextLabel", H3)
+Z3.Position = UDim2.fromOffset(5,0); Z3.Size = UDim2.fromOffset(63,40)
+Z3.BackgroundTransparency = 1; Z3.Text = "Auto Farm"
+Z3.TextColor3 = e0[2]; Z3.Font = Enum.Font.GothamBold
+Z3.TextSize = 11; Z3.TextXAlignment = Enum.TextXAlignment.Left
+local r2 = Instance.new("TextLabel", H3)
+r2.Position = UDim2.fromOffset(69,7); r2.Size = UDim2.fromOffset(41,26)
+r2.Text = "False"; r2.TextColor3 = e0[2]
+r2.Font = Enum.Font.GothamBold; r2.TextSize = 11
+r2.BackgroundColor3 = e0[1]; r2.BorderSizePixel = 0
+G0(r2)
+local n5 = U0(Q2, UDim2.new(0,253,0,60), UDim2.new(0.514,-20,0,35), "▶ Bật Auto Farm")
+n5.BackgroundColor3 = e0[4]
+local y0 = Instance.new("TextLabel", Q2)
+y0.Position = UDim2.new(0,253,0,100); y0.Size = UDim2.new(0.514,-20,0,25)
+y0.BackgroundColor3 = e0[7]; y0.Text = "Mục tiêu: --"
+y0.TextColor3 = e0[2]; y0.Font = Enum.Font.Gotham; y0.TextSize = 12
+G0(y0)
+local k6 = Instance.new("Frame", Q2)
+k6.Size = UDim2.new(0.486,0,1,0); k6.BackgroundTransparency = 1
+local l6 = Instance.new("Frame", k6)
+l6.Size = UDim2.new(1,0,0,30); l6.Position = UDim2.new(0,10,0,10)
+l6.BackgroundTransparency = 1
+local C2 = Instance.new("TextButton", l6)
 C2.Size = UDim2.new(0.5,-5,1,0); C2.Position = UDim2.new(0,0,0,0)
-C2.BackgroundColor3 = m7; C2.BorderSizePixel = 0
+C2.BackgroundColor3 = o7; C2.BorderSizePixel = 0
 C2.Text = "Token"; C2.Font = Enum.Font.GothamBold
 C2.TextSize = 13; C2.TextColor3 = e0[2]
-H0(C2, 6)
-local D2 = Instance.new("TextButton", j6)
+G0(C2, 6)
+local D2 = Instance.new("TextButton", l6)
 D2.Size = UDim2.new(0.5,-5,1,0); D2.Position = UDim2.new(0.5,5,0,0)
-D2.BackgroundColor3 = q2; D2.BorderSizePixel = 0
+D2.BackgroundColor3 = p2; D2.BorderSizePixel = 0
 D2.Text = "Field"; D2.Font = Enum.Font.GothamBold
 D2.TextSize = 13; D2.TextColor3 = e0[2]
-H0(D2, 6)
-local t2 = Instance.new("ScrollingFrame", i6)
+G0(D2, 6)
+local s2 = Instance.new("ScrollingFrame", k6)
+s2.Size = UDim2.new(1,-20,0,210); s2.Position = UDim2.new(0,10,0,50)
+s2.BackgroundColor3 = e0[1]; s2.BorderSizePixel = 0
+s2.ScrollBarThickness = 6; s2.CanvasSize = UDim2.new(0,0,0,0)
+G0(s2)
+local o5 = Instance.new("UIGridLayout", s2)
+o5.CellSize = UDim2.new(0,210,0,26)
+o5.CellPadding = UDim2.new(0,4,0,4)
+o5.HorizontalAlignment = Enum.HorizontalAlignment.Left
+o5.SortOrder = Enum.SortOrder.LayoutOrder
+local ab = Instance.new("UIPadding", s2)
+ab.PaddingLeft = UDim.new(0,5); ab.PaddingTop = UDim.new(0,4)
+local t2 = Instance.new("ScrollingFrame", k6)
 t2.Size = UDim2.new(1,-20,0,210); t2.Position = UDim2.new(0,10,0,50)
 t2.BackgroundColor3 = e0[1]; t2.BorderSizePixel = 0
 t2.ScrollBarThickness = 6; t2.CanvasSize = UDim2.new(0,0,0,0)
-H0(t2)
-local l5 = Instance.new("UIGridLayout", t2)
-l5.CellSize = UDim2.new(0,210,0,26)
-l5.CellPadding = UDim2.new(0,4,0,4)
-l5.HorizontalAlignment = Enum.HorizontalAlignment.Left
-l5.SortOrder = Enum.SortOrder.LayoutOrder
-local Za = Instance.new("UIPadding", t2)
-Za.PaddingLeft = UDim.new(0,5); Za.PaddingTop = UDim.new(0,4)
-local u2 = Instance.new("ScrollingFrame", i6)
-u2.Size = UDim2.new(1,-20,0,210); u2.Position = UDim2.new(0,10,0,50)
-u2.BackgroundColor3 = e0[1]; u2.BorderSizePixel = 0
-u2.ScrollBarThickness = 6; u2.CanvasSize = UDim2.new(0,0,0,0)
-u2.Visible = false
-H0(u2)
-local m5 = Instance.new("UIGridLayout", u2)
-m5.CellSize = UDim2.new(0,210,0,32)
-m5.CellPadding = UDim2.new(0,4,0,4)
-m5.HorizontalAlignment = Enum.HorizontalAlignment.Left
-m5.SortOrder = Enum.SortOrder.LayoutOrder
-local ab = Instance.new("UIPadding", u2)
-ab.PaddingLeft = UDim.new(0,5); ab.PaddingTop = UDim.new(0,4)
-function l1.draw(t,i)
-local T0 = Instance.new("TextButton", t2)
-T0.BackgroundColor3 = t.priority and S3 or q2
+t2.Visible = false
+G0(t2)
+local p5 = Instance.new("UIGridLayout", t2)
+p5.CellSize = UDim2.new(0,210,0,32)
+p5.CellPadding = UDim2.new(0,4,0,4)
+p5.HorizontalAlignment = Enum.HorizontalAlignment.Left
+p5.SortOrder = Enum.SortOrder.LayoutOrder
+local bb = Instance.new("UIPadding", t2)
+bb.PaddingLeft = UDim.new(0,5); bb.PaddingTop = UDim.new(0,4)
+function k1.draw(t,i)
+local T0 = Instance.new("TextButton", s2)
+T0.BackgroundColor3 = t.priority and W3 or p2
 T0.BorderSizePixel = 0
 T0.Text = t.name
 T0.Font = Enum.Font.Gotham
@@ -628,40 +651,40 @@ T0.TextSize = 11
 T0.TextColor3 = e0[2]
 T0.TextXAlignment = Enum.TextXAlignment.Left
 T0.LayoutOrder = i
-H0(T0, 4)
-local bb = Instance.new("UIPadding", T0)
-bb.PaddingLeft = UDim.new(0,29)
-bb.PaddingRight = UDim.new(0,4)
+G0(T0, 4)
+local cb = Instance.new("UIPadding", T0)
+cb.PaddingLeft = UDim.new(0,29)
+cb.PaddingRight = UDim.new(0,4)
 T0.TextTruncate = Enum.TextTruncate.AtEnd
-local c1 = Instance.new("ImageLabel")
-c1.Name = "TokenIcon"
-c1.BackgroundTransparency = 1
-c1.AnchorPoint = Vector2.new(0,0.5)
-c1.Position = UDim2.new(0,-25,0.5,0)
-c1.Size = UDim2.fromOffset(21,21)
-c1.ScaleType = Enum.ScaleType.Fit
-c1.Active = false
-c1.Image = t.id
-c1.Parent = T0
+local b1 = Instance.new("ImageLabel")
+b1.Name = "TokenIcon"
+b1.BackgroundTransparency = 1
+b1.AnchorPoint = Vector2.new(0,0.5)
+b1.Position = UDim2.new(0,-25,0.5,0)
+b1.Size = UDim2.fromOffset(21,21)
+b1.ScaleType = Enum.ScaleType.Fit
+b1.Active = false
+b1.Image = t.id
+b1.Parent = T0
 T0.MouseButton1Click:Connect(function()
 t.priority = not t.priority
-W5[t.id] = t.priority or nil
-T0.BackgroundColor3 = t.priority and S3 or q2
+Y5[t.id] = t.priority or nil
+T0.BackgroundColor3 = t.priority and W3 or p2
 end)
 end
-for i,t in ipairs(T3) do l1.byId[t.id]=t;l1.draw(t,i) end
+for i,t in ipairs(X3) do k1.byId[t.id]=t;k1.draw(t,i) end
 do
-local c=L8.DescendantAdded:Connect(function(x)
-if x.Name=="FrontDecal" or x.Name=="BackDecal" then task.defer(l1.observe,x.Parent)
-elseif x.Name=="C" then task.defer(l1.observe,x) end
+local c=M8.DescendantAdded:Connect(function(x)
+if x.Name=="FrontDecal" or x.Name=="BackDecal" then task.defer(k1.observe,x.Parent)
+elseif x.Name=="C" then task.defer(k1.observe,x) end
 end)
-F1.Destroying:Connect(function() c:Disconnect() end)
-for _,x in ipairs(L8:GetChildren()) do l1.observe(x) end
+E1.Destroying:Connect(function() c:Disconnect() end)
+for _,x in ipairs(M8:GetChildren()) do k1.observe(x) end
 end
-l5:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-t2.CanvasSize = UDim2.new(0,0,0, l5.AbsoluteContentSize.Y + 10)
+o5:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+s2.CanvasSize = UDim2.new(0,0,0, o5.AbsoluteContentSize.Y + 10)
 end)
-local be = {
+local ee = {
 "Sunflower Field", "Dandelion Field", "Mushroom Field", "Blue Flower Field",
 "Clover Field", "Spider Field", "Strawberry Field", "Bamboo Field",
 "Pineapple Patch", "Cactus Field", "Pumpkin Patch", "Pine Tree Forest",
@@ -669,42 +692,42 @@ local be = {
 "Pepper Patch", "Ant Field", "Hub Field",
 "Mixed Brick Field", "Blue Brick Field", "Red Brick Field", "White Brick Field",
 }
-local u7 = {}
-local function ce(c0)
-for _, n in ipairs(M1) do
+local w7 = {}
+local function fe(c0)
+for _, n in ipairs(L1) do
 if n == c0 then return true end
 end
 return false
 end
-for i, n in ipairs(be) do
-local fb = Instance.new("TextButton", u2)
+for i, n in ipairs(ee) do
+local fb = Instance.new("TextButton", t2)
 fb.BorderSizePixel = 0
 fb.Text = n
 fb.Font = Enum.Font.Gotham
 fb.TextSize = 12
 fb.TextColor3 = e0[2]
 fb.TextXAlignment = Enum.TextXAlignment.Left
-fb.BackgroundColor3 = q2
+fb.BackgroundColor3 = p2
 fb.LayoutOrder = i
-H0(fb, 4)
-local de = Instance.new("UIPadding", fb)
-de.PaddingLeft = UDim.new(0,33)
-u7[n] = fb
+G0(fb, 4)
+local ge = Instance.new("UIPadding", fb)
+ge.PaddingLeft = UDim.new(0,33)
+w7[n] = fb
 fb.MouseButton1Click:Connect(function()
-if ce(n) then
-table.clear(M1)
-fb.BackgroundColor3 = q2
+if fe(n) then
+table.clear(L1)
+fb.BackgroundColor3 = p2
 else
-table.clear(M1)
-table.insert(M1, n)
-for c0, T0 in pairs(u7) do
-T0.BackgroundColor3 = c0 == n and n7 or q2
+table.clear(L1)
+table.insert(L1, n)
+for c0, T0 in pairs(w7) do
+T0.BackgroundColor3 = c0 == n and p7 or p2
 end
 end
 end)
 end
 do
-local ee={
+local he={
 ["Mixed Brick Field"]="rbxassetid://4845911261",
 ["Blue Brick Field"]="rbxassetid://4845899125",
 ["Red Brick Field"]="rbxassetid://4845903593",
@@ -729,69 +752,69 @@ local ee={
 ["Stump Field"]="rbxassetid://4845899467",
 ["Cactus Field"]="rbxassetid://4845899467",
 }
-local cb={}
-local Z2=workspace:FindFirstChild("FlowerZones")
-for c0,T0 in pairs(u7) do
-local c1=Instance.new("ImageLabel")
-c1.Name="FieldIcon"
-c1.BackgroundTransparency=1
-c1.AnchorPoint=Vector2.new(0,0.5)
-c1.Position=UDim2.new(0,-29,0.5,0)
-c1.Size=UDim2.fromOffset(24,24)
-c1.ScaleType=Enum.ScaleType.Fit
-c1.Active=false
-c1.Image=ee[c0] or ""
-c1.Parent=T0
-cb[c0]=c1
+local db={}
+local b3=workspace:FindFirstChild("FlowerZones")
+for c0,T0 in pairs(w7) do
+local b1=Instance.new("ImageLabel")
+b1.Name="FieldIcon"
+b1.BackgroundTransparency=1
+b1.AnchorPoint=Vector2.new(0,0.5)
+b1.Position=UDim2.new(0,-29,0.5,0)
+b1.Size=UDim2.fromOffset(24,24)
+b1.ScaleType=Enum.ScaleType.Fit
+b1.Active=false
+b1.Image=he[c0] or ""
+b1.Parent=T0
+db[c0]=b1
 end
 task.defer(function()
 if not a0.scriptEnabled then return end
-local function db(F3,c1)
-if not F3 then return false end
-local b3=F3:FindFirstChild("FieldIcon") or F3:FindFirstChild("Icon") or F3
-local L1
-if b3:IsA("ImageLabel") or b3:IsA("ImageButton") then L1=b3.Image
-elseif b3:IsA("Decal") then L1=b3.Texture
-elseif b3:IsA("StringValue") then L1=b3.Value end
-local id=L1 and l1.texture(L1)
+local function eb(I3,b1)
+if not I3 then return false end
+local f3=I3:FindFirstChild("FieldIcon") or I3:FindFirstChild("Icon") or I3
+local K1
+if f3:IsA("ImageLabel") or f3:IsA("ImageButton") then K1=f3.Image
+elseif f3:IsA("Decal") then K1=f3.Texture
+elseif f3:IsA("StringValue") then K1=f3.Value end
+local id=K1 and k1.texture(K1)
 if not id then return false end
-c1.Image=id
-if b3:IsA("ImageLabel") or b3:IsA("ImageButton") then
-c1.ImageRectOffset=b3.ImageRectOffset
-c1.ImageRectSize=b3.ImageRectSize
+b1.Image=id
+if f3:IsA("ImageLabel") or f3:IsA("ImageButton") then
+b1.ImageRectOffset=f3.ImageRectOffset
+b1.ImageRectSize=f3.ImageRectSize
 end
 return true
 end
-local fe=game:GetService("ReplicatedStorage")
-local eb={}
-for _,m0 in ipairs({fe,l0.PlayerGui}) do
-local b1=m0:FindFirstChild("FieldIcons",true)
-if b1 then table.insert(eb,b1) end
+local ie=game:GetService("ReplicatedStorage")
+local gb={}
+for _,m0 in ipairs({ie,l0.PlayerGui}) do
+local a1=m0:FindFirstChild("FieldIcons",true)
+if a1 then table.insert(gb,a1) end
 end
-for c0,c1 in pairs(cb) do
-if db(Z2 and Z2:FindFirstChild(c0),c1) then continue end
-for _,b1 in ipairs(eb) do
-if b1 and db(b1:FindFirstChild(c0),c1) then break end
+for c0,b1 in pairs(db) do
+if eb(b3 and b3:FindFirstChild(c0),b1) then continue end
+for _,a1 in ipairs(gb) do
+if a1 and eb(a1:FindFirstChild(c0),b1) then break end
 end
 end
 end)
 end
-m5:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-u2.CanvasSize = UDim2.new(0,0,0, m5.AbsoluteContentSize.Y + 10)
+p5:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+t2.CanvasSize = UDim2.new(0,0,0, p5.AbsoluteContentSize.Y + 10)
 end)
 C2.MouseButton1Click:Connect(function()
 a0.farmPanel = "token"
-t2.Visible = true; u2.Visible = false
-C2.BackgroundColor3 = m7
-D2.BackgroundColor3 = q2
+s2.Visible = true; t2.Visible = false
+C2.BackgroundColor3 = o7
+D2.BackgroundColor3 = p2
 end)
 D2.MouseButton1Click:Connect(function()
 a0.farmPanel = "field"
-t2.Visible = false; u2.Visible = true
-C2.BackgroundColor3 = q2
-D2.BackgroundColor3 = n7
+s2.Visible = false; t2.Visible = true
+C2.BackgroundColor3 = p2
+D2.BackgroundColor3 = p7
 end)
-local E2=Instance.new("ScrollingFrame",m3)
+local E2=Instance.new("ScrollingFrame",d3)
 E2.Size=UDim2.fromScale(1,1)
 E2.BackgroundTransparency=1
 E2.BorderSizePixel=0
@@ -806,78 +829,78 @@ F2.Size=UDim2.fromOffset(500,270)
 F2.BackgroundTransparency=1
 local g0 = {air=true,standalone=false,balloon=false,petal=false, precise=false, bubble=false, mobs=false, red=false, gap=16, radius=65, delay=0.2}
 local ui = {set={}, boxes={}}
-local function C1(k1,x,y,w,h,n3,c6)
-local l=b6(k1,UDim2.fromOffset(x,y),UDim2.fromOffset(w,h),n3)
+local function B1(j1,x,y,w,h,o3,f6)
+local l=d6(j1,UDim2.fromOffset(x,y),UDim2.fromOffset(w,h),o3)
 l.BackgroundTransparency=1; l.TextXAlignment=Enum.TextXAlignment.Left
-l.Font=c6 and Enum.Font.GothamBold or Enum.Font.GothamMedium
-l.TextSize=c6 and 12 or 13
-l.TextColor3=c6 and e0[6] or e0[2]
+l.Font=f6 and Enum.Font.GothamBold or Enum.Font.GothamMedium
+l.TextSize=f6 and 12 or 13
+l.TextColor3=f6 and e0[8] or e0[2]
 return l
 end
 do
 local u=UDim2.fromOffset
-local function Z0(x,y,j0,c0)
-local F0=Instance.new("Frame",F2)
-F0.Position=u(x,y); F0.Size=u(230,36); F0.BorderSizePixel=0
-F0.BackgroundTransparency=1;F0.BackgroundColor3=q2; H0(F0,7)
-C1(F0,10,0,j0=="petal" and 88 or 165,36,c0)
-if j0=="petal" then
-local n5=U0(F0,u(100,6),u(68,24),"config")
-n5.TextSize=12
-H0(n5,5)
-ui.petalConfig=n5
+local function Z0(x,y,i0,c0)
+local A0=Instance.new("Frame",F2)
+A0.Position=u(x,y); A0.Size=u(230,36); A0.BorderSizePixel=0
+A0.BackgroundTransparency=1;A0.BackgroundColor3=p2; G0(A0,7)
+B1(A0,10,0,i0=="petal" and 88 or 165,36,c0)
+if i0=="petal" then
+local q5=U0(A0,u(100,6),u(68,24),"config")
+q5.TextSize=12
+G0(q5,5)
+ui.petalConfig=q5
 end
-if j0 then
-local _,D3=a3(F0,u(178,8),u(40,20),false,function(v) g0[j0]=v end)
-ui.set[j0]=D3
+if i0 then
+local _,G3=c3(A0,u(178,8),u(40,20),false,function(v) g0[i0]=v end)
+ui.set[i0]=G3
 end
 end
 Z0(12,7,"petal","Nhặt Petal")
-C1(F2,36,42,152,20,"↳ Đào cây Petal")
-local _,ge=a3(F2,u(193,44),u(34,17),false,function(v) g0.digBloom=v end)
-ui.set.digBloom=ge
+B1(F2,36,42,152,20,"↳ Đào cây Petal")
+local _,je=c3(F2,u(193,44),u(34,17),false,function(v) g0.digBloom=v end)
+ui.set.digBloom=je
 Z0(12,70,"precise","Precise Bee")
-C1(F2,36,99,148,20,"↳ Chỉ ô cuối")
-local _,he=a3(F2,u(193,101),u(34,17),false,function(v) g0.preciseLast=v end)
-ui.set.preciseLast=he
+B1(F2,36,99,148,20,"↳ Chỉ ô cuối")
+local _,ke=c3(F2,u(193,101),u(34,17),false,function(v) g0.preciseLast=v end)
+ui.set.preciseLast=ke
 Z0(12,118,"bubble","Chạm Bubble")
 Z0(256,7,"mobs","Giữ khoảng cách quái")
 Z0(256,49,"red","Né vùng đỏ")
 Z0(256,91,nil,"")
 Z0(12,160,nil,"Auto Sprinkler")
-local function gb(j0,x,y,c0,lo,hi)
-C1(F2,x+10,y,155,36,c0)
-local s1=a6(F2,u(x+160,y+4),u(60,28),"")
-s1.BackgroundColor3=e0[4]
-local function k6(E0)
+local function hb(i0,x,y,c0,lo,hi)
+B1(F2,x+10,y,155,36,c0)
+local r1=c6(F2,u(x+160,y+4),u(60,28),"")
+r1.BackgroundColor3=e0[4]
+local function m6(E0)
 local n=tonumber(E0)
-if n and n==n then g0[j0]=math.clamp(n,lo,hi) end
-s1.Text=tostring(g0[j0])
+if n and n==n then g0[i0]=math.clamp(n,lo,hi) end
+r1.Text=tostring(g0[i0])
 end
-ui.boxes[j0]=k6
-k6(g0[j0])
-s1.FocusLost:Connect(function() k6(s1.Text) end)
+ui.boxes[i0]=m6
+m6(g0[i0])
+r1.FocusLost:Connect(function() m6(r1.Text) end)
 end
-gb("gap",256,91,"Cách quái (stud)",6,36)
-gb("radius",256,133,"Tầm nhặt (stud)",12,150)
+hb("gap",256,91,"Cách quái (stud)",6,36)
+hb("radius",256,133,"Tầm nhặt (stud)",12,150)
 Z0(256,172,"balloon","Nộp cả Balloon")
-ui.live=C1(F2,16,229,264,17,"Chờ Auto Farm",true)
-local v7={
+ui.live=B1(F2,16,229,264,17,"Chờ Auto Farm",true)
+local x7={
 {"Trắng",242,242,242},{"Đỏ",240,57,64},{"Cam",255,145,36},{"Vàng",250,221,47},{"Lục",81,204,87},
 {"Ngọc",45,217,203},{"Lam",60,129,252},{"Tím",151,82,229},{"Hồng",255,105,195},{"Xám",105,105,105},{"Đen",16,16,18}
 }
 function ui.petalColor(c)
-local ie,je,l6=c:ToHSV()
-local X3=ie*360
-if l6<=0.22 then return 11 end
-if je<0.16 then return l6>=0.72 and 1 or 10 end
-if X3<15 or X3>=345 then return 2 end
-if X3<43 then return 3 end
-if X3<72 then return 4 end
-if X3<158 then return 5 end
-if X3<195 then return 6 end
-if X3<253 then return 7 end
-if X3<292 then return 8 end
+local le,me,n6=c:ToHSV()
+local a4=le*360
+if n6<=0.22 then return 11 end
+if me<0.16 then return n6>=0.72 and 1 or 10 end
+if a4<15 or a4>=345 then return 2 end
+if a4<43 then return 3 end
+if a4<72 then return 4 end
+if a4<158 then return 5 end
+if a4<195 then return 6 end
+if a4<253 then return 7 end
+if a4<292 then return 8 end
 return 9
 end
 local k0=Instance.new("Frame",F2)
@@ -888,130 +911,130 @@ k0.Active=true
 k0.ZIndex=30
 k0.Visible=false
 local Y8={"Tất cả","Ưu tiên","Chỉ màu đã chọn"}
-local Y3={}
-local O1=U0(k0,u(16,12),u(320,32),"")
-local c3=U0(k0,u(346,12),u(136,32),"Xong")
-local m6=C1(k0,16,184,468,28,"")
-local o5=C1(k0,16,219,468,32,"",true)
-o5.TextWrapped=true
-O1.ZIndex=31;c3.ZIndex=31;m6.ZIndex=31;o5.ZIndex=31
-local p5=U0(k0,u(0,46),UDim2.new(1,0,1,-46),"")
-p5.BackgroundTransparency=1
-p5.AutoButtonColor=false
-p5.ZIndex=32
-p5.Visible=false
-local o3=Instance.new("Frame",k0)
-o3.Position=u(16,47)
-o3.Size=u(320,110)
-o3.BackgroundColor3=e0[4]
-o3.BorderSizePixel=0
-o3.ZIndex=33
-o3.Visible=false
-H0(o3,6)
-local y2={}
-local function n6(v2)
-o3.Visible=v2
-p5.Visible=v2
-O1.Text="Chế độ: "..Y8[g0.petalMode]..(v2 and "  ▲" or "  ▼")
-for i,Z0 in ipairs(y2) do
-local z4=i==g0.petalMode
-Z0.Text=(z4 and "   ✓   " or "         ")..Y8[i]
-Z0.BackgroundColor3=z4 and S3 or q2
+local J3={}
+local N1=U0(k0,u(16,12),u(320,32),"")
+local g3=U0(k0,u(346,12),u(136,32),"Xong")
+local o6=B1(k0,16,184,468,28,"")
+local r5=B1(k0,16,219,468,32,"",true)
+r5.TextWrapped=true
+N1.ZIndex=31;g3.ZIndex=31;o6.ZIndex=31;r5.ZIndex=31
+local s5=U0(k0,u(0,46),UDim2.new(1,0,1,-46),"")
+s5.BackgroundTransparency=1
+s5.AutoButtonColor=false
+s5.ZIndex=32
+s5.Visible=false
+local p3=Instance.new("Frame",k0)
+p3.Position=u(16,47)
+p3.Size=u(320,110)
+p3.BackgroundColor3=e0[4]
+p3.BorderSizePixel=0
+p3.ZIndex=33
+p3.Visible=false
+G0(p3,6)
+local x2={}
+local function p6(u2)
+p3.Visible=u2
+s5.Visible=u2
+N1.Text="Chế độ: "..Y8[g0.petalMode]..(u2 and "  ▲" or "  ▼")
+for i,Z0 in ipairs(x2) do
+local B4=i==g0.petalMode
+Z0.Text=(B4 and "   ✓   " or "         ")..Y8[i]
+Z0.BackgroundColor3=B4 and W3 or p2
 end
 end
-local function G3()
+local function K3()
 local V0={}
-for i,b in ipairs(Y3) do
+for i,b in ipairs(J3) do
 local on=g0.petalColors[tostring(i)]
-b.Text=(on and "✓ " or "")..v7[i][1]
+b.Text=(on and "✓ " or "")..x7[i][1]
 b.BorderSizePixel=on and 3 or 0
-if on then table.insert(V0,v7[i][1]) end
+if on then table.insert(V0,x7[i][1]) end
 end
-n6(false)
-m6.Text=g0.petalMode==1 and "Nhặt mọi màu. Bấm Chế độ để đổi cách lọc."
+p6(false)
+o6.Text=g0.petalMode==1 and "Nhặt mọi màu. Bấm Chế độ để đổi cách lọc."
 or g0.petalMode==2 and "Nhặt màu đã chọn trước, sau đó nhặt các màu còn lại."
 or "Chỉ nhặt màu đã chọn. Không chọn màu nào sẽ bỏ qua Petal."
-o5.Text=#V0>0 and table.concat(V0,", ") or "Chưa chọn màu"
+r5.Text=#V0>0 and table.concat(V0,", ") or "Chưa chọn màu"
 end
 function ui.setPetalFilter(p0)
 g0.petalMode=(p0.petalMode==2 or p0.petalMode==3) and p0.petalMode or 1
 g0.petalColors={}
 if type(p0.petalColors)=="table" then
-for i=1,#v7 do
-local j0=tostring(i)
-if p0.petalColors[j0]==true then g0.petalColors[j0]=true end
+for i=1,#x7 do
+local i0=tostring(i)
+if p0.petalColors[i0]==true then g0.petalColors[i0]=true end
 end
 end
-G3()
+K3()
 end
-for i,c in ipairs(v7) do
+for i,c in ipairs(x7) do
 local b=U0(k0,u(18+78*((i-1)%6),60+61*math.floor((i-1)/6)),u(72,46),c[1])
 b.TextSize=12
 b.BackgroundColor3=Color3.fromRGB(c[2],c[3],c[4])
 b.TextColor3=(i==2 or i>=7 and i~=9) and Color3.new(1,1,1) or Color3.new(0,0,0)
 b.BorderColor3=e0[6]
 b.ZIndex=31
-Y3[i]=b
+J3[i]=b
 b.Activated:Connect(function()
 local k=tostring(i)
 g0.petalColors[k]=not g0.petalColors[k] or nil
-G3()
+K3()
 end)
 end
 for i,o0 in ipairs(Y8) do
-local Z0=U0(o3,u(4,4+(i-1)*35),u(312,32),o0)
+local Z0=U0(p3,u(4,4+(i-1)*35),u(312,32),o0)
 Z0.ZIndex=34
 Z0.TextXAlignment=Enum.TextXAlignment.Left
-H0(Z0,4)
-y2[i]=Z0
+G0(Z0,4)
+x2[i]=Z0
 Z0.Activated:Connect(function()
 g0.petalMode=i
-G3()
+K3()
 end)
 end
-O1.Activated:Connect(function() n6(not o3.Visible) end)
-p5.Activated:Connect(function() n6(false) end)
-ui.petalConfig.Activated:Connect(function() n6(false);k0.Visible=true end)
-c3.Activated:Connect(function() n6(false);k0.Visible=false end)
+N1.Activated:Connect(function() p6(not p3.Visible) end)
+s5.Activated:Connect(function() p6(false) end)
+ui.petalConfig.Activated:Connect(function() p6(false);k0.Visible=true end)
+g3.Activated:Connect(function() p6(false);k0.Visible=false end)
 ui.setPetalFilter({})
 end
-local w7 = false
-local A4             = {}
-local q5         = {}
-local B4        = {}
-local ke   = 3
-local le = 8
-local _, me = a3(
+local y7 = false
+local C4             = {}
+local t5         = {}
+local D4        = {}
+local ne   = 3
+local oe = 8
+local _, pe = c3(
 F2,
 UDim2.fromOffset(190,168),
 UDim2.new(0, 36, 0, 18),
 false,
-function(l6)
-w7 = l6
-if l6 then
-table.clear(q5)
-table.clear(B4)
+function(n6)
+y7 = n6
+if n6 then
+table.clear(t5)
+table.clear(D4)
 end
 end
 )
 do
-local ne = "Petal Wand"
-local H3=Instance.new("Frame",P2)
-H3.Position=UDim2.new(1,-125,0,10)
-H3.Size=UDim2.fromOffset(115,40)
-H3.BackgroundColor3=E3.BackgroundColor3
-H3.BackgroundTransparency=0.3
-H3.BorderSizePixel=0
-H0(H3)
-local C4=Instance.new("TextLabel",H3)
-C4.BackgroundTransparency=1
-C4.Size=UDim2.fromOffset(62,22)
-C4.Position=UDim2.fromOffset(5,1)
-C4.Text="Auto Dig"
-C4.Font=Enum.Font.GothamBold
-C4.TextSize=12
-C4.TextColor3=e0[2]
-local o0 = Instance.new("TextLabel", H3)
+local qe = "Petal Wand"
+local L3=Instance.new("Frame",Q2)
+L3.Position=UDim2.new(1,-125,0,10)
+L3.Size=UDim2.fromOffset(115,40)
+L3.BackgroundColor3=H3.BackgroundColor3
+L3.BackgroundTransparency=0.3
+L3.BorderSizePixel=0
+G0(L3)
+local E4=Instance.new("TextLabel",L3)
+E4.BackgroundTransparency=1
+E4.Size=UDim2.fromOffset(62,22)
+E4.Position=UDim2.fromOffset(5,1)
+E4.Text="Auto Dig"
+E4.Font=Enum.Font.GothamBold
+E4.TextSize=12
+E4.TextColor3=e0[2]
+local o0 = Instance.new("TextLabel", L3)
 o0.Size = UDim2.fromOffset(107,15)
 o0.Position = UDim2.fromOffset(4,23)
 o0.BackgroundTransparency = 1
@@ -1022,72 +1045,72 @@ o0.Text = "phím tắt P"
 local function r0(E0)
 a0.digStatus = E0
 end
-local o6, C3
-local function p6()
-local up = C3
+local q6, F3
+local function r6()
+local up = F3
 if not up then return true end
 local ok = pcall(up)
-if ok then C3 = nil end
+if ok then F3 = nil end
 return ok
 end
-local function i0()
-local j2 = o6
-o6 = nil
-if j2 and j2 ~= coroutine.running() then pcall(task.cancel, j2) end
-if not p6() then warn("Auto Dig: không nhả được input") end
+local function j0()
+local i2 = q6
+q6 = nil
+if i2 and i2 ~= coroutine.running() then pcall(task.cancel, i2) end
+if not r6() then warn("Auto Dig: không nhả được input") end
 if o0.Parent then r0("Tắt") end
 end
-local q6
-local function p3(r2, oe)
-local w2 = r2.CFrame:PointToObjectSpace(oe)
-local x7 = r2.Size * 0.5
-return math.abs(w2.X) <= x7.X and math.abs(w2.Z) <= x7.Z
-and w2.Y >= -x7.Y - 3 and w2.Y <= x7.Y + 12
+local s6
+local function q3(q2, re)
+local v2 = q2.CFrame:PointToObjectSpace(re)
+local z7 = q2.Size * 0.5
+return math.abs(v2.X) <= z7.X and math.abs(v2.Z) <= z7.Z
+and v2.Y >= -z7.Y - 3 and v2.Y <= z7.Y + 12
 end
-local function pe(W0)
+local function se(W0)
 local m0 = W0:FindFirstChild("HumanoidRootPart")
-local Z2 = workspace:FindFirstChild("FlowerZones")
-if not m0 or not Z2 then r0("Chờ vùng hoa") return false end
+local b3 = workspace:FindFirstChild("FlowerZones")
+if not m0 or not b3 then r0("Chờ vùng hoa") return false end
 local d0 = m0.Position
-if q6 and q6.Parent == Z2 and p3(q6, d0) then return true end
-q6 = nil
-for _, r2 in ipairs(Z2:GetChildren()) do
-if r2:IsA("BasePart") and p3(r2, d0) then
-q6 = r2
+if s6 and s6.Parent == b3 and q3(s6, d0) then return true end
+s6 = nil
+for _, q2 in ipairs(b3:GetChildren()) do
+if q2:IsA("BasePart") and q3(q2, d0) then
+s6 = q2
 return true
 end
 end
 r0("Ngoài ruộng")
 return false
 end
-local function hb()
-if not p6() then error("Input release failed") end
+local function ib()
+if not r6() then error("Input release failed") end
 if a0.usingStation then r0("Tạm dừng");return end
 local W0 = l0.Character
 local Q0 = W0 and W0:FindFirstChildOfClass("Humanoid")
 if not Q0 or Q0.Health <= 0 then r0("Chờ hồi sinh") return end
-if not pe(W0) then return end
-if x2:GetFocusedTextBox() or game:GetService("GuiService").MenuIsOpen
-or x2:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+if not se(W0) then return end
+if w2:GetFocusedTextBox() or game:GetService("GuiService").MenuIsOpen
+or w2:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
 r0("Tạm dừng")
 return
 end
-local D4 = W0:FindFirstChild(ne)
-if not D4 then r0("Chờ gậy") return end
-local ib = W0:FindFirstChildOfClass("Tool")
-if ib and ib ~= D4 then r0("Tool khác") return end
-if D4:IsA("Tool") then
-if not D4.Enabled then r0("Chờ Tool") return end
+local F4 = W0:FindFirstChild(qe)
+if not F4 then r0("Chờ gậy") return end
+local jb = W0:FindFirstChildOfClass("Tool")
+if jb and jb ~= F4 then r0("Tool khác") return end
+if F4:IsA("Tool") then
+if not F4.Enabled then r0("Chờ Tool") return end
 r0("Tool")
-C3 = function() D4:Deactivate() end
-D4:Activate()
-elseif D4:IsA("Accessory") then
+F3 = function() F4:Deactivate() end
+F4:Activate()
+elseif F4:IsA("Accessory") then
 if iswindowactive and not iswindowactive() then r0("Tạm dừng") return end
-local d0 = x2:GetMouseLocation()
+local d0 = w2:GetMouseLocation()
 local pg = l0:FindFirstChildOfClass("PlayerGui")
 if not pg then return end
-for _, K0 in ipairs(pg:GetGuiObjectsAtPosition(d0.X,d0.Y)) do
-if K0.Active or K0:IsA("GuiButton") or K0:IsDescendantOf(F1) then
+for _, J0 in ipairs(pg:GetGuiObjectsAtPosition(d0.X,d0.Y)) do
+if J0.Active or J0:IsA("GuiButton") or J0:IsDescendantOf(E1) then
 r0("Trỏ ra ngoài UI")
 return
 end
@@ -1095,81 +1118,81 @@ end
 r0("Petal Click")
 if mouse1click then mouse1click() return end
 if mouse1press and mouse1release then
-C3 = mouse1release
+F3 = mouse1release
 mouse1press()
 elseif click then
 click()
 return
 else
-C3 = function() B2:SendMouseButtonEvent(d0.X,d0.Y,0,false,game,0) end
-B2:SendMouseButtonEvent(d0.X,d0.Y,0,true,game,0)
+F3 = function() A2:SendMouseButtonEvent(d0.X,d0.Y,0,false,game,0) end
+A2:SendMouseButtonEvent(d0.X,d0.Y,0,true,game,0)
 end
 else
 r0("Sai loại gậy")
 return
 end
 task.wait(0.05)
-if not p6() then error("Input release failed") end
+if not r6() then error("Input release failed") end
 end
-local Z8,jb=false,0
+local Z8,kb=false,0
 function a0.digBloomOnce(b0)
-if a0.digEnabled or Z8 or b0<jb then return end
+if a0.digEnabled or Z8 or b0<kb then return end
 Z8=true
-jb=b0+math.max(0.15,g0.delay)
+kb=b0+math.max(0.15,g0.delay)
 task.spawn(function()
-local ok=pcall(hb)
-if not ok then p6() end
+local ok=pcall(ib)
+if not ok then r6() end
 Z8=false
 if not a0.digEnabled and a0.scriptEnabled then r0("Tắt") end
 end)
 end
-local function qe(O2)
-a0.digEnabled=O2
-i0()
-if not O2 or not a0.scriptEnabled then return end
+local function te(P2)
+a0.digEnabled=P2
+j0()
+if not P2 or not a0.scriptEnabled then return end
 r0("Chuẩn bị")
-o6 = task.defer(function()
+q6 = task.defer(function()
 task.wait(0.4)
-while o6 == coroutine.running() and a0.scriptEnabled and F1.Parent do
-local E4 = os.clock()
-local ok = pcall(hb)
+while q6 == coroutine.running() and a0.scriptEnabled and E1.Parent do
+local G4 = os.clock()
+local ok = pcall(ib)
 if not ok then
-p6()
+r6()
 r0("Lỗi input")
 task.wait(1)
 else
-task.wait(math.max(0.03, g0.delay - (os.clock() - E4)))
+task.wait(math.max(0.03, g0.delay - (os.clock() - G4)))
 end
 end
-if o6 == coroutine.running() then i0() end
+if q6 == coroutine.running() then j0() end
 end)
 end
 r0("Tắt")
-a0.stopDig = i0
-F1.Destroying:Connect(function()
+a0.stopDig = j0
+E1.Destroying:Connect(function()
 a0.scriptEnabled = false
 a0.autoFarm = false
-i0()
+j0()
 end)
-local _,re=a3(H3, UDim2.fromOffset(69,3), UDim2.fromOffset(40,20), false, qe)
-ui.dig=re
+local _,ue=c3(L3, UDim2.fromOffset(69,3), UDim2.fromOffset(40,20), false, te)
+ui.dig=ue
 do
 local u=UDim2.fromOffset
-local P1=Instance.new("Frame",E2)
-P1.Size=u(500,262)
-P1.Position=u(500,0)
-P1.BackgroundTransparency=1
-local function r6(k1,x,y,w,O0,to)
-local b=U0(k1,u(x,y),u(w,24),O0); b.BackgroundColor3=e0[3]; b.TextColor3=e0[2]
+local O1=Instance.new("Frame",E2)
+O1.Size=u(500,262)
+O1.Position=u(500,0)
+O1.BackgroundTransparency=1
+local function t6(j1,x,y,w,O0,to)
+local b=U0(j1,u(x,y),u(w,24),O0); b.BackgroundColor3=e0[3]; b.TextColor3=e0[2]
 b.TextSize=11
-H0(b,5)
+G0(b,5)
 b.Activated:Connect(function()
-t4:Create(E2,TweenInfo.new(0.2),{CanvasPosition=Vector2.new(to,0)}):Play()
+v4:Create(E2,TweenInfo.new(0.2),{CanvasPosition=Vector2.new(to,0)}):Play()
 end)
 end
-r6(F2,286,234,198,"Booster & Dispenser  ›",500)
-r6(P1,14,234,92,"‹  Misc",0)
-local kb={
+t6(F2,286,234,198,"Booster & Dispenser  ›",500)
+t6(O1,14,234,92,"‹  Misc",0)
+local lb={
 {"Red Field Booster","Red Booster"},{"Blue Field Booster","Blue Booster"},{"Field Booster","Field Booster"},
 {"Wealth Clock","Wealth Clock"},{"Free Ant Pass Dispenser","Free Ant Pass"},
 {"Free Robo Pass Dispenser","Free Robo Pass"},{"Free Royal Jelly Dispenser","Free Royal Jelly"},
@@ -1177,58 +1200,58 @@ local kb={
 {"Treat Dispenser","Treat"},{"Coconut Dispenser","Coconut"},{"Glue Dispenser","Glue"},{"Honey Dispenser","Honey"}
 }
 ui.stations={}
-local function a9(k1,x,y,j0)
-local _,D3=a3(k1,u(x,y),u(36,18),false,function(on)
-g0[j0]=on
-if not on and j0=="followBoost" then a0.boost=nil end
+local function a9(j1,x,y,i0)
+local _,G3=c3(j1,u(x,y),u(36,18),false,function(on)
+g0[i0]=on
+if not on and i0=="followBoost" then a0.boost=nil end
 if ui.stationCounts then ui.stationCounts() end
 end)
-ui.set[j0]=D3
+ui.set[i0]=G3
 end
-local function Z1(y,O0,j0,d1,Y0,lb)
-local F0=Instance.new("Frame",P1)
-F0.Size=u(468,36);F0.Position=u(14,y)
-F0.BackgroundColor3=e0[7]
-F0.BorderSizePixel=0;H0(F0,6)
-C1(F0,10,0,122,36,O0,true)
-local o5=C1(F0,138,0,184,36,"")
-o5.TextSize=11
-local n5=U0(F0,u(328,6),u(76,24),"config")
-H0(n5,5)
-a9(F0,420,9,j0)
-local k0=Instance.new("Frame",P1)
+local function Y1(y,O0,i0,c1,Y0,mb)
+local A0=Instance.new("Frame",O1)
+A0.Size=u(468,36);A0.Position=u(14,y)
+A0.BackgroundColor3=e0[7]
+A0.BorderSizePixel=0;G0(A0,6);a0.rim(A0,0.76)
+B1(A0,10,0,122,36,O0,true)
+local r5=B1(A0,138,0,184,36,"")
+r5.TextSize=11
+local q5=U0(A0,u(328,6),u(76,24),"config")
+G0(q5,5)
+a9(A0,420,9,i0)
+local k0=Instance.new("Frame",O1)
 k0.Size=u(500,260);k0.BackgroundColor3=e0[1]
 k0.Active=true;k0.BorderSizePixel=0;k0.Visible=false
-C1(k0,15,7,310,26,O0.."  /  Chọn máy",true)
-local c3=U0(k0,u(395,7),u(88,26),"Xong")
-H0(c3,4)
-n5.Activated:Connect(function()
+B1(k0,15,7,310,26,O0.."  /  Chọn máy",true)
+local g3=U0(k0,u(395,7),u(88,26),"Xong")
+G0(g3,4)
+q5.Activated:Connect(function()
 if ui.machinePanel then ui.machinePanel.Visible=false end
 ui.machinePanel=k0;k0.Visible=true
 end)
-c3.Activated:Connect(function() k0.Visible=false end)
-for i=d1,Y0 do
-local s=kb[i]
-local x=(i-d1)<5 and 12 or 260
-local b9=40+((i-d1)%5)*35
+g3.Activated:Connect(function() k0.Visible=false end)
+for i=c1,Y0 do
+local s=lb[i]
+local x=(i-c1)<5 and 12 or 260
+local b9=40+((i-c1)%5)*35
 local k="auto:"..s[1]
-C1(k0,x,b9,115,26,s[2]).TextSize=12
-local y7=C1(k0,x+113,b9,81,26,"Chưa rõ")
-y7.TextSize=11
+B1(k0,x,b9,115,26,s[2]).TextSize=12
+local A7=B1(k0,x+113,b9,81,26,"Chưa rõ")
+A7.TextSize=11
 a9(k0,x+194,b9+4,k)
-ui.stations[i]={name=s[1],short=s[2],key=k,clock=y7,booster=lb,master=j0}
+ui.stations[i]={name=s[1],short=s[2],key=k,clock=A7,booster=mb,master=i0}
 end
-if lb then
-C1(k0,260,40,195,26,"Farm field được buff",true)
+if mb then
+B1(k0,260,40,195,26,"Farm field được buff",true)
 a9(k0,454,44,"followBoost")
-local mb=C1(k0,260,73,220,62,"Dùng cùng Auto Farm để đổi ruộng và quay về khi hết buff.")
-mb.TextWrapped=true;mb.TextSize=12
+local nb=B1(k0,260,73,220,62,"Dùng cùng Auto Farm để đổi ruộng và quay về khi hết buff.")
+nb.TextWrapped=true;nb.TextSize=12
 end
 for j,o0 in ipairs({"Chọn tất cả","Bỏ chọn"}) do
 local b=U0(k0,u(14+(j-1)*126,222),u(118,28),o0)
-H0(b,4)
+G0(b,4)
 b.Activated:Connect(function()
-for i=d1,Y0 do ui.set[ui.stations[i].key](j==1) end
+for i=c1,Y0 do ui.set[ui.stations[i].key](j==1) end
 end)
 end
 k0.ZIndex=40
@@ -1236,252 +1259,260 @@ for _,x in ipairs(k0:GetDescendants()) do
 if x:IsA("GuiObject") then x.ZIndex+=40 end
 end
 return function()
-local n,r5=0,0
-for i=d1,Y0 do
+local n,u5=0,0
+for i=c1,Y0 do
 local e=ui.stations[i]
 if g0[e.key] then
 n+=1
-if e.left==0 and e.pad and (e.retry or 0)<=os.clock() then r5+=1 end
+if e.left==0 and e.pad and (e.retry or 0)<=os.clock() then u5+=1 end
 end
 end
-o5.Text=string.format("Chọn %d/%d  •  Sẵn sàng %d",n,Y0-d1+1,r5)
+r5.Text=string.format("Chọn %d/%d  •  Sẵn sàng %d",n,Y0-c1+1,u5)
 end
 end
-local se=Z1(44,"Auto Booster","autoBooster",1,3,true)
-local te=Z1(86,"Auto Dispenser","autoDispenser",4,#kb,false)
-function ui.stationCounts() se();te() end
+local ve=Y1(44,"Auto Booster","autoBooster",1,3,true)
+local we=Y1(86,"Auto Dispenser","autoDispenser",4,#lb,false)
+function ui.stationCounts() ve();we() end
 ui.stationCounts()
-ui.once=U0(P1,u(14,132),u(112,28),"Use All")
-ui.once.BackgroundColor3=S3;H0(ui.once,5)
-ui.stationInfo=C1(P1,138,130,344,32,"Mở config để chọn máy",true)
+ui.once=U0(O1,u(14,132),u(112,28),"Use All")
+ui.once.BackgroundColor3=W3;G0(ui.once,5)
+ui.stationInfo=B1(O1,138,130,344,32,"Mở config để chọn máy",true)
 ui.stationInfo.TextWrapped=true
 end
 end
-local Q1 = Instance.new("Frame", m3)
-Q1.Size = UDim2.new(1,0,1,0); Q1.BackgroundTransparency = 1; Q1.Visible = false
-a0.statsPage=Instance.new("Frame",m3)
+local P1 = Instance.new("Frame", d3)
+P1.Size = UDim2.new(1,0,1,0); P1.BackgroundTransparency = 1; P1.Visible = false
+a0.statsPage=Instance.new("Frame",d3)
 a0.statsPage.Size=UDim2.fromScale(1,1)
 a0.statsPage.BackgroundTransparency=1
 do
-local ue={main=Y1,farm=P2,stats=a0.statsPage,misc=E2,setting=Q1}
-local Y3={}
-local function nb(c0)
+local xe={main=X1,farm=Q2,stats=a0.statsPage,misc=E2,setting=P1}
+local J3,i5={},{}
+local function ob(c0)
 a0.activeTab=c0
-for j0,P1 in pairs(ue) do
-P1.Visible=j0==c0
-Y3[j0].BackgroundColor3=j0==c0 and e0[3] or e0[7]
+for i0,O1 in pairs(xe) do
+O1.Visible=i0==c0
+J3[i0].BackgroundColor3=i0==c0 and e0[3] or e0[7]
+J3[i0].TextColor3=i0==c0 and e0[2] or e0[6]
+i5[i0].Visible=i0==c0
 end
 if c0=="stats" and a0.updateStats then a0.updateStats(true) end
 end
 for i,c0 in ipairs({"Main","Farm","Stats","Misc","Setting"}) do
-local j0=c0:lower()
-local b=U0(f6,UDim2.fromScale((i-1)/5,0),UDim2.fromScale(0.2,1),c0)
+local i0=c0:lower()
+local b=U0(h6,UDim2.fromScale((i-1)/5,0),UDim2.fromScale(0.2,1),c0)
 b.Font=Enum.Font.GothamBold
 b.TextSize=13
-Y3[j0]=b
-b.MouseButton1Click:Connect(function() nb(j0) end)
+J3[i0]=b
+local r3=Instance.new("Frame",b)
+r3.Size=UDim2.new(1,-12,0,2)
+r3.Position=UDim2.new(0,6,1,-2)
+r3.BorderSizePixel=0
+r3.BackgroundColor3=e0[8]
+i5[i0]=r3
+b.MouseButton1Click:Connect(function() ob(i0) end)
 end
-nb("main")
+ob("main")
 end
-local c9, ob, s6
+local c9, pb, u6
 O0.InputBegan:Connect(function(i)
 if i.UserInputType == Enum.UserInputType.MouseButton1 then
-c9 = true; ob = i.Position; s6 = U3.Position
+c9 = true; pb = i.Position; u6 = E3.Position
 end
 end)
 O0.InputEnded:Connect(function(i)
 if i.UserInputType == Enum.UserInputType.MouseButton1 then c9 = false end
 end)
-a0.connect(x2.InputChanged,function(i)
+a0.connect(w2.InputChanged,function(i)
 if c9 and i.UserInputType == Enum.UserInputType.MouseMovement then
-local d = i.Position - ob
-U3.Position = UDim2.new(s6.X.Scale, s6.X.Offset+d.X, s6.Y.Scale, s6.Y.Offset+d.Y)
+local d = i.Position - pb
+E3.Position = UDim2.new(u6.X.Scale, u6.X.Offset+d.X, u6.Y.Scale, u6.Y.Offset+d.Y)
 end
 end)
-local function I3(pb, qb)
-pb.Text=qb and "Có mặt" or "Vắng"
-pb.BackgroundColor3=qb and Color3.fromRGB(34,78,127) or e0[4]
+local function M3(qb, rb)
+qb.Text=rb and "Có mặt" or "Vắng"
+qb.BackgroundColor3=rb and e0[3] or e0[4]
 end
 local function d9()
-for _, c in ipairs(u4:GetChildren()) do
+for _, c in ipairs(w4:GetChildren()) do
 if c:IsA("Model") and string.find(string.lower(c.Name),"vicious") then return true end
 end
 return false
 end
-local function ve()
-local w = p7:FindFirstChild("Windy")
+local function ye()
+local w = r7:FindFirstChild("Windy")
 return w ~= nil and w:IsA("BasePart")
 end
-local function z7(t6)
-if not t6:IsA("Model") then return nil end
-if t6.PrimaryPart then return t6.PrimaryPart end
+local function B7(v6)
+if not v6:IsA("Model") then return nil end
+if v6.PrimaryPart then return v6.PrimaryPart end
 for _, n in ipairs({"Head","Torso","HumanoidRootPart","UpperTorso","LowerTorso"}) do
-local p = t6:FindFirstChild(n)
+local p = v6:FindFirstChild(n)
 if p and p:IsA("BasePart") then return p end
 end
-for _, c in ipairs(t6:GetDescendants()) do
+for _, c in ipairs(v6:GetDescendants()) do
 if c:IsA("BasePart") then return c end
 end
 end
-local function s5(u0)
-local x4=a0.markers[u0]
-if x4 then
+local function v5(u0)
+local z4=a0.markers[u0]
+if z4 then
 a0.markers[u0]=nil
-x4.ind:Destroy()
+z4.ind:Destroy()
 end
 end
-local function we(u0,O0,l3)
+local function ze(u0,O0,n3)
 local f9=a0.markers[u0]
 if f9 then
 if f9.name.Text~=O0 then f9.name.Text=O0 end
 return
 end
 local u=UDim2.fromOffset
-local Q2=Instance.new("Frame",F1)
-Q2.Name="LocateIndicator";Q2.Size=u(144,40);Q2.AnchorPoint=Vector2.new(0.5,0.5)
-Q2.Visible=false;Q2.BorderSizePixel=0;Q2.BackgroundTransparency=0.08
-Q2.BackgroundColor3=e0[1]
-H0(Q2,10)
-local rb=Instance.new("UIStroke",Q2)
-rb.Color=l3;rb.Transparency=0.58
-local function a1(x,y,w,h,n3,B1,t5)
-local l=Instance.new("TextLabel",Q2)
-l.Position=u(x,y);l.Size=u(w,h);l.Text=n3;l.TextColor3=t5
-l.TextSize=B1;l.Font=Enum.Font.GothamMedium;l.BackgroundTransparency=1
+local R2=Instance.new("Frame",E1)
+R2.Name="LocateIndicator";R2.Size=u(144,40);R2.AnchorPoint=Vector2.new(0.5,0.5)
+R2.Visible=false;R2.BorderSizePixel=0;R2.BackgroundTransparency=0.08
+R2.BackgroundColor3=e0[1]
+G0(R2,10)
+local sb=Instance.new("UIStroke",R2)
+sb.Color=n3;sb.Transparency=0.58
+local function K0(x,y,w,h,o3,A1,w5)
+local l=Instance.new("TextLabel",R2)
+l.Position=u(x,y);l.Size=u(w,h);l.Text=o3;l.TextColor3=w5
+l.TextSize=A1;l.Font=Enum.Font.GothamMedium;l.BackgroundTransparency=1
 l.TextXAlignment=Enum.TextXAlignment.Left
 return l
 end
-local r6=a1(5,8,24,24,"●",16,l3)
-r6.TextXAlignment=Enum.TextXAlignment.Center
-local c0=a1(33,3,108,17,O0,12,Color3.new(1,1,1))
-local T1=a1(33,20,108,16,"",11,e0[6])
-local u6=Instance.new("UIScale",Q2);u6.Scale=0.82
-t4:Create(u6,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1}):Play()
-a0.markers[u0]={ind=Q2,arrow=r6,name=c0,distance=T1,updated=0}
+local t6=K0(5,8,24,24,"●",16,n3)
+t6.TextXAlignment=Enum.TextXAlignment.Center
+local c0=K0(33,3,108,17,O0,12,Color3.new(1,1,1))
+local S1=K0(33,20,108,16,"",11,e0[6])
+local w6=Instance.new("UIScale",R2);w6.Scale=0.82
+v4:Create(w6,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=1}):Play()
+a0.markers[u0]={ind=R2,arrow=t6,name=c0,distance=S1,updated=0}
 end
 a0.connect(N2.RenderStepped,function(dt)
 if not next(a0.markers) then return end
-local sb=workspace.CurrentCamera
+local tb=workspace.CurrentCamera
 local m0=l0.Character and l0.Character:FindFirstChild("HumanoidRootPart")
 local b0=os.clock()
 for u0,m in pairs(a0.markers) do
-if not u0.Parent then s5(u0);continue end
-if not sb or not m0 then m.ind.Visible=false;continue end
-local pt,u5=sb:WorldToScreenPoint(u0.Position)
-local B1=F1.AbsoluteSize
-local cx,cy=B1.X/2,B1.Y/2
+if not u0.Parent then v5(u0);continue end
+if not tb or not m0 then m.ind.Visible=false;continue end
+local pt,x5=tb:WorldToScreenPoint(u0.Position)
+local A1=E1.AbsoluteSize
+local cx,cy=A1.X/2,A1.Y/2
 local rx,ry=math.max(1,cx-81),math.max(1,cy-30)
 local dx,dy=pt.X-cx,pt.Y-cy
 if pt.Z<0 then dx,dy=-dx,-dy end
-if not u5 then
+if not x5 then
 if dx==0 and dy==0 then dy=1 end
-local tb=math.max(math.abs(dx)/rx,math.abs(dy)/ry)
-dx,dy=dx/tb,dy/tb
+local ub=math.max(math.abs(dx)/rx,math.abs(dy)/ry)
+dx,dy=dx/ub,dy/ub
 else dy-=36 end
 local q0=Vector2.new(cx+math.clamp(dx,-rx,rx),cy+math.clamp(dy,-ry,ry))
 m.pos=m.pos and m.pos:Lerp(q0,1-math.exp(-24*dt)) or q0
 m.ind.Position=UDim2.fromOffset(m.pos.X,m.pos.Y)
 m.ind.Visible=true
-m.arrow.Text=u5 and "●" or "➤"
-m.arrow.Rotation=u5 and 0 or math.deg(math.atan2(dy,dx))
+m.arrow.Text=x5 and "●" or "➤"
+m.arrow.Rotation=x5 and 0 or math.deg(math.atan2(dy,dx))
 if b0-m.updated>=0.15 then
 m.updated=b0
 m.distance.Text=string.format("%.0f studs",(u0.Position-m0.Position).Magnitude)
 end
 end
 end)
-local function xe()
-for _, c in ipairs(u4:GetChildren()) do
+local function Ae()
+for _, c in ipairs(w4:GetChildren()) do
 if c:IsA("Model") and string.find(string.lower(c.Name),"windy") then
 return string.match(c.Name,"%d+") or "?", c
 end
 end
 return nil, nil
 end
-local function ub()
+local function vb()
 if a0.refreshLocate then a0.refreshLocate() end
 end
-local function ye()
+local function Be()
 if not a0.scriptEnabled then return end
-I3(h6, f5:FindFirstChild("WaitingThorn") ~= nil or d9())
-I3(X8, ve())
-local h1 = 0
-for _, c in ipairs(X5:GetChildren()) do if c.Name == "HiddenStickerPart" then h1 += 1 end end
-I3(t7, h1 > 0)
-if h1 > 0 then t7.Text = tostring(h1) end
+M3(j6, g5:FindFirstChild("WaitingThorn") ~= nil or d9())
+M3(X8, ye())
+local g1 = 0
+for _, c in ipairs(Z5:GetChildren()) do if c.Name == "HiddenStickerPart" then g1 += 1 end end
+M3(v7, g1 > 0)
+if g1 > 0 then v7.Text = tostring(g1) end
 end
-ye()
+Be()
 local function g9()
-local h1 = 0
-for _, c in ipairs(X5:GetChildren()) do if c.Name == "HiddenStickerPart" then h1 += 1 end end
-t7.Text = h1 > 0 and tostring(h1) or "0"
-t7.BackgroundColor3=h1>0 and Color3.fromRGB(34,78,127) or e0[4]
+local g1 = 0
+for _, c in ipairs(Z5:GetChildren()) do if c.Name == "HiddenStickerPart" then g1 += 1 end end
+v7.Text = g1 > 0 and tostring(g1) or "0"
+v7.BackgroundColor3=g1>0 and e0[3] or e0[4]
 end
 g9()
-a0.connect(X5.ChildAdded,function(c) if a0.scriptEnabled and c.Name=="HiddenStickerPart" then g9() end end)
-a0.connect(X5.ChildRemoved,function(c) if a0.scriptEnabled and c.Name=="HiddenStickerPart" then g9(); s5(c) end end)
-a0.connect(f5.ChildAdded,function(c) if a0.scriptEnabled and c.Name=="WaitingThorn" then I3(h6,true) end end)
-a0.connect(f5.ChildRemoved,function(c) if a0.scriptEnabled and c.Name=="WaitingThorn" then s5(c); I3(h6,d9()) end end)
-a0.connect(u4.ChildAdded,function(c)
+a0.connect(Z5.ChildAdded,function(c) if a0.scriptEnabled and c.Name=="HiddenStickerPart" then g9() end end)
+a0.connect(Z5.ChildRemoved,function(c) if a0.scriptEnabled and c.Name=="HiddenStickerPart" then g9(); v5(c) end end)
+a0.connect(g5.ChildAdded,function(c) if a0.scriptEnabled and c.Name=="WaitingThorn" then M3(j6,true) end end)
+a0.connect(g5.ChildRemoved,function(c) if a0.scriptEnabled and c.Name=="WaitingThorn" then v5(c); M3(j6,d9()) end end)
+a0.connect(w4.ChildAdded,function(c)
 if not a0.scriptEnabled then return end
 if c:IsA("Model") then
 local ln = string.lower(c.Name)
-if string.find(ln,"vicious") and not f5:FindFirstChild("WaitingThorn") then I3(h6,true) end
-if string.find(ln,"windy") then ub() end
+if string.find(ln,"vicious") and not g5:FindFirstChild("WaitingThorn") then M3(j6,true) end
+if string.find(ln,"windy") then vb() end
 end
 end)
-a0.connect(u4.ChildRemoved,function(c)
+a0.connect(w4.ChildRemoved,function(c)
 if not a0.scriptEnabled then return end
 if c:IsA("Model") then
 local ln = string.lower(c.Name)
 if string.find(ln,"vicious") then
-local bp = z7(c); if bp then s5(bp) end
-I3(h6, f5:FindFirstChild("WaitingThorn") ~= nil or d9())
+local bp = B7(c); if bp then v5(bp) end
+M3(j6, g5:FindFirstChild("WaitingThorn") ~= nil or d9())
 end
-if string.find(ln,"windy") then ub() end
+if string.find(ln,"windy") then vb() end
 end
 end)
-a0.connect(p7.ChildAdded,function(c) if a0.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then I3(X8,true) end end)
-a0.connect(p7.ChildRemoved,function(c) if a0.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then s5(c); I3(X8,false) end end)
+a0.connect(r7.ChildAdded,function(c) if a0.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then M3(X8,true) end end)
+a0.connect(r7.ChildRemoved,function(c) if a0.scriptEnabled and c.Name=="Windy" and c:IsA("BasePart") then v5(c); M3(X8,false) end end)
 task.spawn(function()
 while a0.scriptEnabled do
 a0.syncMovement()
-task.wait(V5.checkInterval)
+task.wait(X5.checkInterval)
 end
 end)
 a0.decals=setmetatable({},{__mode="k"})
 local function h9(N0)
-local v5=a0.decals[N0]
-if v5 and v5.part.Parent==N0 and v5.part.Name=="FrontDecal" and v5.part.Texture==v5.raw then return v5.id end
+local y5=a0.decals[N0]
+if y5 and y5.part.Parent==N0 and y5.part.Name=="FrontDecal" and y5.part.Texture==y5.raw then return y5.id end
 local f=N0:FindFirstChild("FrontDecal") or N0:FindFirstChild("BackDecal")
 if not f then return nil end
-local id=l1.texture(f.Texture)
+local id=k1.texture(f.Texture)
 if id and f.Name=="FrontDecal" then a0.decals[N0]={part=f,raw=f.Texture,id=id} end
 return id
 end
-local function ze(on)
+local function Ce(on)
 if on then
-s2.Text = "True"; s2.BackgroundColor3 = Color3.fromRGB(34,78,127); s2.TextColor3=Color3.fromRGB(107,232,177)
-k5.Text = "⏹ Tắt Auto Farm"; k5.BackgroundColor3 = e0[3]
+r2.Text = "True"; r2.BackgroundColor3 = e0[3]; r2.TextColor3=Color3.fromRGB(107,232,177)
+n5.Text = "⏹ Tắt Auto Farm"; n5.BackgroundColor3 = e0[3]
 else
-s2.Text = "False"; s2.BackgroundColor3 = e0[1]; s2.TextColor3=Color3.fromRGB(255,141,151)
-k5.Text = "▶ Bật Auto Farm"; k5.BackgroundColor3 = e0[4]
-n0(z0,"Mục tiêu: --")
+r2.Text = "False"; r2.BackgroundColor3 = e0[1]; r2.TextColor3=Color3.fromRGB(255,141,151)
+n5.Text = "▶ Bật Auto Farm"; n5.BackgroundColor3 = e0[4]
+n0(y0,"Mục tiêu: --")
 end
 end
-local Ae = 2.5
-local a2 = false
-local vb = 6
-local v6 = Vector3.new(0, -100000, 0)
+local De = 2.5
+local Z1 = false
+local wb = 6
+local x6 = Vector3.new(0, -100000, 0)
 local function i9()
-if Y5.Value > 0 and v4.Value >= Y5.Value then
-a2 = true
-elseif v4.Value <= 0 then
-a2 = false
+if a6.Value > 0 and x4.Value >= a6.Value then
+Z1 = true
+elseif x4.Value <= 0 then
+Z1 = false
 end
 end
-a0.connect(v4:GetPropertyChangedSignal("Value"),i9)
-a0.connect(Y5:GetPropertyChangedSignal("Value"),i9)
+a0.connect(x4:GetPropertyChangedSignal("Value"),i9)
+a0.connect(a6:GetPropertyChangedSignal("Value"),i9)
 i9()
 local WP = {
 gan_spawn_chung             = Vector3.new(-115.88,   4.689,    239.19),
@@ -1510,15 +1541,15 @@ sau_cong_25                 = Vector3.new(98.922,    175.999,  -118.626),
 red_cannon                  = Vector3.new(-239.72,   17.47,    344.65),
 mid_red_cannon              = Vector3.new(-79.25,    203.54,   72.44),
 }
-local h0={{ WP.nga_3_sun_dan_mush },{},{ WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5 },{ WP.dau_cong_5, WP.dau_blue_flower_field },{ WP.dau_cong_5, WP.cong_5 },{ WP.dau_cong_5, WP.cong_5, f1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },{ WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5 },{ WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, f1["Bamboo Field"].pos },{ WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },{ WP.chan_doc_mountain, WP.giua_doc_mountain, WP.giua_doc_mountain_2, WP.giua_doc_mountain_3, WP.giua_doc_mountain_4, WP.truoc_cong_25, WP.sau_cong_25 },{ WP.goc_rose_field, WP.nga_3_sun_dan_mush },{ WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry },{ WP.chan_doc_rose, WP.truoc_shop_badge },{ WP.goc_rose_field, WP.chan_doc_rose, WP.truoc_shop_badge },{ WP.nga_3_sun_dan_mush, WP.goc_rose_field, WP.chan_doc_rose, WP.truoc_shop_badge },{ WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, f1["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },{ WP.gan_spawn_chung },{ WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5 },{ WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, f1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },{ WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 }}
-local wb = {
+local h0={{ WP.nga_3_sun_dan_mush },{},{ WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5 },{ WP.dau_cong_5, WP.dau_blue_flower_field },{ WP.dau_cong_5, WP.cong_5 },{ WP.dau_cong_5, WP.cong_5, e1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },{ WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5 },{ WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, e1["Bamboo Field"].pos },{ WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },{ WP.chan_doc_mountain, WP.giua_doc_mountain, WP.giua_doc_mountain_2, WP.giua_doc_mountain_3, WP.giua_doc_mountain_4, WP.truoc_cong_25, WP.sau_cong_25 },{ WP.goc_rose_field, WP.nga_3_sun_dan_mush },{ WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry },{ WP.chan_doc_rose, WP.truoc_shop_badge },{ WP.goc_rose_field, WP.chan_doc_rose, WP.truoc_shop_badge },{ WP.nga_3_sun_dan_mush, WP.goc_rose_field, WP.chan_doc_rose, WP.truoc_shop_badge },{ WP.cong_10, WP.giua_cau_thang_10_2, WP.giua_cau_thang_10, WP.chan_cau_thang_10, e1["Bamboo Field"].pos, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 },{ WP.gan_spawn_chung },{ WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5 },{ WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, e1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },{ WP.gan_spawn_chung, WP.dau_cong_5, WP.cong_5, WP.dau_cau_thang_strawberry, WP.giua_cau_thang_strawberry, WP.cong_15 }}
+local xb = {
 ["Sunflower Field -> Dandelion Field"]  = h0[1],
 ["Sunflower Field -> Mushroom Field"]   = h0[1],
 ["Dandelion Field -> Mushroom Field"]   = h0[2],
 ["Sunflower Field -> Blue Flower Field"]   = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.dau_blue_flower_field },
 ["Sunflower Field -> Spider Field"]        = h0[3],
 ["Sunflower Field -> Bamboo Field"]        = h0[3],
-["Sunflower Field -> Pineapple Patch"]     = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5, f1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
+["Sunflower Field -> Pineapple Patch"]     = { WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.cong_5, e1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 ["Dandelion Field -> Blue Flower Field"]   = h0[4],
 ["Dandelion Field -> Spider Field"]        = h0[5],
 ["Dandelion Field -> Bamboo Field"]        = h0[5],
@@ -1529,9 +1560,9 @@ local wb = {
 ["Mushroom Field -> Pineapple Patch"]      = h0[6],
 ["Blue Flower Field -> Spider Field"]      = h0[7],
 ["Blue Flower Field -> Bamboo Field"]      = h0[7],
-["Blue Flower Field -> Pineapple Patch"]   = { WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5, f1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
+["Blue Flower Field -> Pineapple Patch"]   = { WP.dau_blue_flower_field, WP.dau_cong_5, WP.cong_5, e1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 ["Spider Field -> Bamboo Field"]           = h0[2],
-["Spider Field -> Pineapple Patch"]        = { f1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
+["Spider Field -> Pineapple Patch"]        = { e1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 ["Bamboo Field -> Pineapple Patch"]        = { WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 ["Blue Flower Field -> Strawberry Field"]  = h0[7],
 ["Spider Field -> Strawberry Field"]       = h0[2],
@@ -1553,7 +1584,7 @@ local wb = {
 ["Rose Field -> Blue Flower Field"]        = { WP.goc_rose_field, WP.nga_3_sun_dan_mush, WP.dau_cong_5, WP.dau_blue_flower_field },
 ["Rose Field -> Spider Field"]             = h0[12],
 ["Rose Field -> Bamboo Field"]             = h0[12],
-["Rose Field -> Pineapple Patch"]          = { WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry, f1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
+["Rose Field -> Pineapple Patch"]          = { WP.chan_doc_rose, WP.truoc_shop_badge, WP.cong_15, WP.giua_cau_thang_strawberry, WP.dau_cau_thang_strawberry, e1["Bamboo Field"].pos, WP.chan_cau_thang_10, WP.giua_cau_thang_10, WP.giua_cau_thang_10_2, WP.cong_10 },
 ["Rose Field -> Strawberry Field"]         = h0[12],
 ["Rose Field -> Cactus Field"]             = h0[13],
 ["Rose Field -> Pumpkin Patch"]            = h0[13],
@@ -1598,11 +1629,11 @@ local wb = {
 ["Sunflower Field -> Pepper Patch"]        = h0[2],
 ["Mushroom Field -> Pepper Patch"]         = h0[2],
 }
-local xb = {
+local yb = {
 ["Sunflower Field"]   = { WP.cong_1_sunflower },
 ["Dandelion Field"]   = h0[17],
 ["Mushroom Field"]    = h0[17],
-["Clover Field"]      = { WP.gan_spawn_chung, f1["Dandelion Field"].pos },
+["Clover Field"]      = { WP.gan_spawn_chung, e1["Dandelion Field"].pos },
 ["Spider Field"]      = h0[18],
 ["Strawberry Field"]  = h0[18],
 ["Bamboo Field"]      = h0[18],
@@ -1618,71 +1649,71 @@ local xb = {
 ["Pepper Patch"]      = h0[2],
 ["Ant Field"]         = h0[2],
 }
-local function Be(yb, zb, w6)
-local Ab  = 1
+local function Ee(zb, Ab, y6)
+local Bb  = 1
 local j9 = math.huge
-for i, d0 in ipairs(yb) do
-local d = (d0 - zb).Magnitude
+for i, d0 in ipairs(zb) do
+local d = (d0 - Ab).Magnitude
 if d < j9 then
 j9 = d
-Ab  = i
+Bb  = i
 end
 end
-local Ce = (zb - w6).Magnitude
-if Ce < j9 then
-return #yb + 1
+local Fe = (Ab - y6).Magnitude
+if Fe < j9 then
+return #zb + 1
 end
-return Ab
+return Bb
 end
-local function k9(R0,d0,q0,Z3)
+local function k9(R0,d0,q0,b4)
 if not R0 or #R0==0 then return {} end
-if Z3 then
-local F4={}
-for i=#R0,1,-1 do F4[#F4+1]=R0[i] end
-R0=F4
+if b4 then
+local H4={}
+for i=#R0,1,-1 do H4[#H4+1]=R0[i] end
+R0=H4
 end
-local R2={}
-for i=Be(R0,d0,q0 or d0),#R0 do
-if (R0[i]-d0).Magnitude>vb then R2[#R2+1]=R0[i] end
+local S2={}
+for i=Ee(R0,d0,q0 or d0),#R0 do
+if (R0[i]-d0).Magnitude>wb then S2[#S2+1]=R0[i] end
 end
-return R2
+return S2
 end
-local function De(a,b,d0)
-local R0=wb[a.." -> "..b]
-local F4=not R0 and wb[b.." -> "..a]
-if not R0 and not F4 then return nil end
-return k9(R0 or F4,d0,f1[b] and f1[b].pos,F4)
+local function Ge(a,b,d0)
+local R0=xb[a.." -> "..b]
+local H4=not R0 and xb[b.." -> "..a]
+if not R0 and not H4 then return nil end
+return k9(R0 or H4,d0,e1[b] and e1[b].pos,H4)
 end
-local function Ee(c0,d0)
-return k9(xb[c0],d0,f1[c0] and f1[c0].pos)
+local function He(c0,d0)
+return k9(yb[c0],d0,e1[c0] and e1[c0].pos)
 end
-local function Fe(c0,d0)
+local function Ie(c0,d0)
 local G2=l0:FindFirstChild("SpawnPos")
-return k9(xb[c0],d0,G2 and G2.Value.Position,true)
+return k9(yb[c0],d0,G2 and G2.Value.Position,true)
 end
-local y1=0
-local function G1(h,r,G0,i0,x6,l9,A7,Ge,He)
-local H2=y1
-local m1=1
-local function J3()
-return H2~=y1 or not a0.scriptEnabled or (not a0.autoFarm and not a0.usingStation) or not r.Parent
-or l0.Character~=r.Parent or h.Health<=0 or (i0 and i0())
+local x1=0
+local function F1(h,r,F0,j0,z6,l9,C7,Je,Ke)
+local H2=x1
+local l1=1
+local function N3()
+return H2~=x1 or not a0.scriptEnabled or (not a0.autoFarm and not a0.usingStation) or not r.Parent
+or l0.Character~=r.Parent or h.Health<=0 or (j0 and j0())
 end
-local function B7(q,d)
+local function D7(q,d)
 local v=q-r.Position
 return v.X*v.X+v.Z*v.Z<=d*d and math.abs(v.Y)<=5.5
 end
-local function Bb(t1,R0)
-local z1,u1=1,false
-local G4
+local function Cb(s1,R0)
+local y1,t1=1,false
+local I4
 if R0 then
-G4=R0.Blocked:Connect(function(i) if i>=z1 then u1=true end end)
+I4=R0.Blocked:Connect(function(i) if i>=y1 then t1=true end end)
 end
-local function v1()
-local C7
-local K3=r.Position
-local H4=K3
-local function Cb(b0)
+local function u1()
+local E7
+local O3=r.Position
+local J4=O3
+local function Db(b0)
 local m9=a0.jumpOrigin
 local p=r.Position
 if m9 and a0.jumpBody==h then
@@ -1691,256 +1722,256 @@ end
 a0.jumpOrigin,a0.jumpTime,a0.jumpBody=p,b0,h
 h.Jump=true
 end
-for i,wp in ipairs(t1) do
-z1=i
+for i,wp in ipairs(s1) do
+y1=i
 local q=wp.Position
-local Y0=i==#t1
-local Db=wp.Action==Enum.PathWaypointAction.Jump
-local C0,j1,w5=math.huge,os.clock(),0
-local q3,n9=0,0
-local D7=Db
-local x5
-local x0=q-r.Position
-local y6=t1[i-1] and t1[i-1].Position or He or H4
-local o9=t1[i+1] and t1[i+1].Position or Ge
-local Eb=false
-local a4=q-y6
-local I4=math.sqrt(a4.X^2+a4.Z^2)
-if o9 and I4>0.5 and not Db and not A7 then
-local D1=o9-q
-local Ie=a4.X*D1.X+a4.Z*D1.Z
-Eb=Ie>0.96*I4*math.sqrt(D1.X^2+D1.Z^2) and math.abs(D1.Y)<6
+local Y0=i==#s1
+local Eb=wp.Action==Enum.PathWaypointAction.Jump
+local C0,i1,z5=math.huge,os.clock(),0
+local B2,n9=0,0
+local F7=Eb
+local A5
+local w0=q-r.Position
+local A6=s1[i-1] and s1[i-1].Position or Ke or J4
+local o9=s1[i+1] and s1[i+1].Position or Je
+local Fb=false
+local c4=q-A6
+local O2=math.sqrt(c4.X^2+c4.Z^2)
+if o9 and O2>0.5 and not Eb and not C7 then
+local C1=o9-q
+local Le=c4.X*C1.X+c4.Z*C1.Z
+Fb=Le>0.96*O2*math.sqrt(C1.X^2+C1.Z^2) and math.abs(C1.Y)<6
 end
 while true do
-if J3() or u1 then return false end
-if B7(G0,x6) and h.FloorMaterial~=Enum.Material.Air then return true end
+if N3() or t1 then return false end
+if D7(F0,z6) and h.FloorMaterial~=Enum.Material.Air then return true end
 local b0=os.clock()
 if a0.avoidDuringMove and a0.avoidDuringMove(h,r) then
-C7=C7 or b0
-if b0-C7>1.5 then return false end
+E7=E7 or b0
+if b0-E7>1.5 then return false end
 N2.PreSimulation:Wait()
 continue
-elseif C7 then
+elseif E7 then
 return false
 end
 local d0=r.Position
 local S0=q-d0
 local d=math.sqrt(S0.X*S0.X+S0.Z*S0.Z)
 local I2=h.FloorMaterial==Enum.Material.Air
-local y5=Y0 and x6 or math.clamp(h.WalkSpeed*0.05,1.6,4)
-if Eb and (I2 or math.abs(S0.Y)<5.5) and S0.Y<=3 then
-local Fb=-(a4.X*S0.X+a4.Z*S0.Z)/I4
-local Je=math.abs(a4.X*S0.Z-a4.Z*S0.X)/I4
-if Fb>=0 and Fb<24 and Je<=4 then
+local B5=Y0 and z6 or math.clamp(h.WalkSpeed*0.05,1.6,4)
+if Fb and (I2 or math.abs(S0.Y)<5.5) and S0.Y<=3 then
+local Gb=-(c4.X*S0.X+c4.Z*S0.Z)/O2
+local Me=math.abs(c4.X*S0.Z-c4.Z*S0.X)/O2
+if Gb>=0 and Gb<24 and Me<=4 then
 h:MoveTo(o9)
 if Y0 then return true end
 break
 end
 end
-local E7=false
+local G7=false
 do
-local dx,dz=d0.X-K3.X,d0.Z-K3.Z
-local t=math.clamp(((q.X-K3.X)*dx+(q.Z-K3.Z)*dz)/math.max(0.001,dx*dx+dz*dz),0,1)
-local x,z=q.X-K3.X-t*dx,q.Z-K3.Z-t*dz
-E7=x*x+z*z<=y5*y5 and (math.abs(S0.Y)<=5.5 or (I2 and S0.Y<0))
+local dx,dz=d0.X-O3.X,d0.Z-O3.Z
+local t=math.clamp(((q.X-O3.X)*dx+(q.Z-O3.Z)*dz)/math.max(0.001,dx*dx+dz*dz),0,1)
+local x,z=q.X-O3.X-t*dx,q.Z-O3.Z-t*dz
+G7=x*x+z*z<=B5*B5 and (math.abs(S0.Y)<=5.5 or (I2 and S0.Y<0))
 end
-local J4=x0.X*S0.X+x0.Z*S0.Z<=0
-if Y0 and I2 and (x5 or E7 or d<=y5 or (J4 and d<=y5+3)) then
-x5=x5 or b0
-if b0-x5>2 then return false end
+local K4=w0.X*S0.X+w0.Z*S0.Z<=0
+if Y0 and I2 and (A5 or G7 or d<=B5 or (K4 and d<=B5+3)) then
+A5=A5 or b0
+if b0-A5>2 then return false end
 h:Move(Vector3.zero,false)
-K3=d0
+O3=d0
 N2.PreSimulation:Wait()
 continue
 end
-if Y0 and (x5 or (E7 and J4)) then
-if math.abs(S0.Y)<=5.5 and d<=y5+(A7 and 1.5 or 2) then return true end
-x5=nil
+if Y0 and (A5 or (G7 and K4)) then
+if math.abs(S0.Y)<=5.5 and d<=B5+(C7 and 1.5 or 2) then return true end
+A5=nil
 end
-if (not Y0 and E7) or B7(q,y5) then
-if D7 and not I2 and not Y0 then
-h:MoveTo(t1[i+1].Position)
-Cb(b0)
+if (not Y0 and G7) or D7(q,B5) then
+if F7 and not I2 and not Y0 then
+h:MoveTo(s1[i+1].Position)
+Db(b0)
 end
 break
 end
 if I2 then
-q3,n9=0,0
+B2,n9=0,0
 elseif d<C0-0.45 then
-C0,j1,w5=d,b0,0
-elseif b0-j1>1.45 then
+C0,i1,z5=d,b0,0
+elseif b0-i1>1.45 then
 return false
-elseif (w5==0 and b0-j1>0.32) or (w5==1 and b0-j1>0.88) then
-q3,n9=(A7 or w5==0) and 0 or m1*0.6,b0+0.25
-m1=-m1
-w5+=1
-D7=w5==1
+elseif (z5==0 and b0-i1>0.32) or (z5==1 and b0-i1>0.88) then
+B2,n9=(C7 or z5==0) and 0 or l1*0.6,b0+0.25
+l1=-l1
+z5+=1
+F7=z5==1
 end
-if b0>=n9 then q3=0 end
+if b0>=n9 then B2=0 end
 local x,z=S0.X,S0.Z
 if d<0.5 then
-local Gb=t1[i+1] and t1[i+1].Position or G0
-x,z=Gb.X-d0.X,Gb.Z-d0.Z
+local Hb=s1[i+1] and s1[i+1].Position or F0
+x,z=Hb.X-d0.X,Hb.Z-d0.Z
 if x*x+z*z<0.25 then x,z=r.CFrame.LookVector.X,r.CFrame.LookVector.Z end
 end
-local z5=math.max(0.001,math.sqrt((x*x+z*z)*(1+q3*q3)))
-local K4=Vector3.new((x-z*q3)/z5,0,(z+x*q3)/z5)
-h:MoveTo((A7 or Y0 or I2) and q3==0 and d>=0.5 and q or d0+K4*math.clamp(d,8,20))
-if D7 and not I2 then
-Cb(b0)
-D7=false
+local C5=math.max(0.001,math.sqrt((x*x+z*z)*(1+B2*B2)))
+local L4=Vector3.new((x-z*B2)/C5,0,(z+x*B2)/C5)
+h:MoveTo((C7 or Y0 or I2) and B2==0 and d>=0.5 and q or d0+L4*math.clamp(d,8,20))
+if F7 and not I2 then
+Db(b0)
+F7=false
 end
-K3=d0
+O3=d0
 N2.PreSimulation:Wait()
 end
 end
-if B7(G0,x6) then h:MoveTo(G0);return true end
+if D7(F0,z6) then h:MoveTo(F0);return true end
 return false
 end
-local ok,R2=pcall(v1)
-if (not ok or not R2) and r.Parent and h.Health>0 and H2==y1 and l0.Character==r.Parent then h:Move(Vector3.zero,false) end
-if G4 then G4:Disconnect() end
-if not ok then warn("BeeField travel",R2) end
-return ok and R2
+local ok,S2=pcall(u1)
+if (not ok or not S2) and r.Parent and h.Health>0 and H2==x1 and l0.Character==r.Parent then h:Move(Vector3.zero,false) end
+if I4 then I4:Disconnect() end
+if not ok then warn("BeeField travel",S2) end
+return ok and S2
 end
-if J3() then return false end
-if B7(G0,x6) and h.FloorMaterial~=Enum.Material.Air then return true end
+if N3() then return false end
+if D7(F0,z6) and h.FloorMaterial~=Enum.Material.Air then return true end
 if not l9 then
-for A5=1,3 do
-if J3() then return false end
+for D5=1,3 do
+if N3() then return false end
 local R0
-local ok,t1=pcall(function()
+local ok,s1=pcall(function()
 R0=game:GetService("PathfindingService"):CreatePath({
-AgentRadius=2,AgentHeight=5,AgentCanJump=true,WaypointSpacing=A5==1 and 8 or 5
+AgentRadius=2,AgentHeight=5,AgentCanJump=true,WaypointSpacing=D5==1 and 8 or 5
 })
-R0:ComputeAsync(r.Position,G0)
+R0:ComputeAsync(r.Position,F0)
 if R0.Status==Enum.PathStatus.Success then return R0:GetWaypoints() end
 end)
-local Hb=false
-if ok and t1 and #t1>0 and not J3() then
-if (t1[#t1].Position-G0).Magnitude>x6 then table.insert(t1,{Position=G0}) end
-Hb=Bb(t1,R0)
+local Ib=false
+if ok and s1 and #s1>0 and not N3() then
+if (s1[#s1].Position-F0).Magnitude>z6 then table.insert(s1,{Position=F0}) end
+Ib=Cb(s1,R0)
 end
 if R0 then R0:Destroy() end
-if Hb then return true end
-if J3() then return false end
-if not ok or not t1 or #t1==0 then break end
+if Ib then return true end
+if N3() then return false end
+if not ok or not s1 or #s1==0 then break end
 end
 end
-if J3() then return false end
-return Bb({{Position=G0}},nil)
+if N3() then return false end
+return Cb({{Position=F0}},nil)
 end
-local function p9(h,r,G0,i0)
-return G1(h,r,G0,i0,4,false)
+local function p9(h,r,F0,j0)
+return F1(h,r,F0,j0,4,false)
 end
-function a0.climbStump(h,r,i0)
-local function H1(q,R3,q9)
-if i0() then return false end
-n0(z0,"Stump Field • "..R3)
-return G1(h,r,q,i0,2.4,not q9,true)
+function a0.climbStump(h,r,j0)
+local function G1(q,V3,q9)
+if j0() then return false end
+n0(y0,"Stump Field • "..V3)
+return F1(h,r,q,j0,2.4,not q9,true)
 end
-local function z6(p)
+local function B6(p)
 if p.X>=212 and p.X<=248 and p.Y>=38 and p.Z>=-36 and p.Z<=61 then return 2 end
 if p.X>=198 and p.X<212 and p.Y>=16 and p.Z>=-36 and p.Z<=61 then return 1 end
 return 0
 end
-local function A6()
+local function C6()
 local p=r.Position
 if p.Y>=63 and p.Z< -34 then return true end
-if z6(p)==0 then
-if not H1(WP.chan_cau_thang_10,"Chân dốc",true) then
-if i0() or z6(r.Position)==0 then return false end
+if B6(p)==0 then
+if not G1(WP.chan_cau_thang_10,"Chân dốc",true) then
+if j0() or B6(r.Position)==0 then return false end
 end
 p=r.Position
 end
-if z6(p)==1 then
-if not H1(WP.giua_cau_thang_10,"Dốc 1") then return false end
+if B6(p)==1 then
+if not G1(WP.giua_cau_thang_10,"Dốc 1") then return false end
 p=r.Position
 if p.Y<39 or p.Z<49 then return false end
 end
-if p.Z>=48 or (z6(p)==2 and p.X<218 and p.Z>42) then
-if not H1(WP.giua_cau_thang_10_2,"Qua chiếu nghỉ") then return false end
+if p.Z>=48 or (B6(p)==2 and p.X<218 and p.Z>42) then
+if not G1(WP.giua_cau_thang_10_2,"Qua chiếu nghỉ") then return false end
 p=r.Position
 end
-if z6(p)~=2 then return false end
-if not H1(Vector3.new(230.4,68,-40),"Dốc 2") then return false end
+if B6(p)~=2 then return false end
+if not G1(Vector3.new(230.4,68,-40),"Dốc 2") then return false end
 return r.Position.Y>=63
 end
-for A5=1,2 do
-if i0() then return false end
-if A6() then return true end
-if i0() then return false end
+for D5=1,2 do
+if j0() then return false end
+if C6() then return true end
+if j0() then return false end
 task.wait(0.2)
 end
 return false
 end
-function a0.route35(h,r,c0,G0,S2)
-local F7=c0=="Pepper Patch"
-local B6=Vector3.new(-365.53,97.8,485.64)
-if not F7 and c0~="Coconut Field" then return false end
-local H2=y1
-local function i0()
-return y1~=H2 or S2() or not a0.scriptEnabled or not r.Parent
+function a0.route35(h,r,c0,F0,T2)
+local H7=c0=="Pepper Patch"
+local D6=Vector3.new(-365.53,97.8,485.64)
+if not H7 and c0~="Coconut Field" then return false end
+local H2=x1
+local function j0()
+return x1~=H2 or T2() or not a0.scriptEnabled or not r.Parent
 or l0.Character~=r.Parent or h.Health<=0
 end
-local function H1(x,y,z,o0)
-if i0() then return false end
-n0(z0,c0.." • "..o0)
-return G1(h,r,Vector3.new(x,y,z),i0,3,false,true)
+local function G1(x,y,z,o0)
+if j0() then return false end
+n0(y0,c0.." • "..o0)
+return F1(h,r,Vector3.new(x,y,z),j0,3,false,true)
 end
 local p=r.Position
-if a0.middleRoot~=r or a0.middleTrip~=y1 or p.Y<76 then a0.middleRoot=nil end
-if F7 and (p-Vector3.new(-359,81.5,456)).Magnitude<=6 and h.FloorMaterial~=Enum.Material.Air then
-a0.middleRoot,a0.middleTrip=r,y1
+if a0.middleRoot~=r or a0.middleTrip~=x1 or p.Y<76 then a0.middleRoot=nil end
+if H7 and (p-Vector3.new(-359,81.5,456)).Magnitude<=6 and h.FloorMaterial~=Enum.Material.Air then
+a0.middleRoot,a0.middleTrip=r,x1
 end
-local function Ke()
+local function Ne()
 local r9={
 Vector3.new(-296,18.4,322),
 Vector3.new(-315,33,342),
 Vector3.new(-337,45.7,352),
 Vector3.new(-337,50,375)
 }
-local function Ib(q)
+local function Jb(q)
 local v=r.Position-q
 return h.FloorMaterial~=Enum.Material.Air and math.abs(v.Y)<=3 and v.X*v.X+v.Z*v.Z<=36
 end
-local d1=1
+local c1=1
 if h.FloorMaterial==Enum.Material.Air then return false end
 local d0=r.Position
-if d0.Y>=43 and d0.Z>=343 and d0.Z<=374 and d0.X< -325 and d0.X> -396 then d1=4
-elseif d0.Y>=30 and d0.Z>=336 and d0.Z<=366 and d0.X< -306 and d0.X> -357 then d1=3
-elseif d0.Y>=15 and d0.Z>=294 and d0.Z<=336 and d0.X< -270 and d0.X> -319 then d1=2 end
-for i=d1,#r9 do
+if d0.Y>=43 and d0.Z>=343 and d0.Z<=374 and d0.X< -325 and d0.X> -396 then c1=4
+elseif d0.Y>=30 and d0.Z>=336 and d0.Z<=366 and d0.X< -306 and d0.X> -357 then c1=3
+elseif d0.Y>=15 and d0.Z>=294 and d0.Z<=336 and d0.X< -270 and d0.X> -319 then c1=2 end
+for i=c1,#r9 do
 local q=r9[i]
-if i0() then return false end
-n0(z0,c0.." • Bậc đá "..i.."/4")
-if not Ib(q) then
+if j0() then return false end
+n0(y0,c0.." • Bậc đá "..i.."/4")
+if not Jb(q) then
 if i==1 and (r.Position-q).Magnitude>32 then
-local G7=Vector3.new(-272,5,318)
-if not H1(G7.X,G7.Y,G7.Z,"Chân đá") and (i0() or (r.Position-G7).Magnitude>9) then return false end
-n0(z0,c0.." • Bậc đá 1/4")
+local I7=Vector3.new(-272,5,318)
+if not G1(I7.X,I7.Y,I7.Z,"Chân đá") and (j0() or (r.Position-I7).Magnitude>9) then return false end
+n0(y0,c0.." • Bậc đá 1/4")
 end
-local X0,b4=os.clock(),-math.huge
-local C0,Jb=math.huge,X0
-while not Ib(q) do
-if i0() then return false end
+local X0,d4=os.clock(),-math.huge
+local C0,Kb=math.huge,X0
+while not Jb(q) do
+if j0() then return false end
 local b0=os.clock()
 if b0-X0>5 or (i>1 and r.Position.Y<r9[i-1].Y-6) then
 h:Move(Vector3.zero,false)
 return false
 end
 local S0=q-r.Position
-local T1=math.sqrt(S0.X^2+S0.Z^2)
+local S1=math.sqrt(S0.X^2+S0.Z^2)
 h:MoveTo(q)
-if T1<C0-0.5 then C0,Jb=T1,b0 end
-local Kb=b0-Jb>=0.35
-local c3=T1<22 or (i==1 and T1<=28)
-if S0.Y>3 and (c3 or (Kb and T1<=34))
-and h.FloorMaterial~=Enum.Material.Air and b0-b4>0.32 then
-b4=b0
+if S1<C0-0.5 then C0,Kb=S1,b0 end
+local Lb=b0-Kb>=0.35
+local g3=S1<22 or (i==1 and S1<=28)
+if S0.Y>3 and (g3 or (Lb and S1<=34))
+and h.FloorMaterial~=Enum.Material.Air and b0-d4>0.32 then
+d4=b0
 h.Jump=true
-if Kb then
-n0(z0,c0.." • Nhảy bậc "..i.."/4")
+if Lb then
+n0(y0,c0.." • Nhảy bậc "..i.."/4")
 if h.ChangeState then h:ChangeState(Enum.HumanoidStateType.Jumping) end
 h:MoveTo(q)
 end
@@ -1952,163 +1983,163 @@ end
 return true
 end
 if p.Y<47 and p.Z<420 then
-if not Ke() or i0() then return false end
+if not Ne() or j0() then return false end
 p=r.Position
 end
-local function Le()
-if not H1(-328,50,398,"Đến khe đá") or i0() then return false end
-n0(z0,c0.." • Nhảy khe đá")
-local Lb=Vector3.new(-339,81.5,455)
-local Mb=Vector3.new(0,0,1)
-local j0="BeeFieldGap_"..tostring(r)..tostring(os.clock())
-local function Nb()
-if not i0() then h:Move(Mb,false) end
+local function Oe()
+if not G1(-328,50,398,"Đến khe đá") or j0() then return false end
+n0(y0,c0.." • Nhảy khe đá")
+local Mb=Vector3.new(-339,81.5,455)
+local Nb=Vector3.new(0,0,1)
+local i0="BeeFieldGap_"..tostring(r)..tostring(os.clock())
+local function Ob()
+if not j0() then h:Move(Nb,false) end
 end
-local Me=pcall(function()
-N2:BindToRenderStep(j0,Enum.RenderPriority.Input.Value+1,Nb)
+local Pe=pcall(function()
+N2:BindToRenderStep(i0,Enum.RenderPriority.Input.Value+1,Ob)
 end)
-local ok,k2=pcall(function()
+local ok,j2=pcall(function()
 local X0=os.clock()
-local b4=X0-1
-local Ob,j1,Pb=r.Position.Y,X0,r.Position.Z
-while not i0() do
+local d4=X0-1
+local Pb,i1,Qb=r.Position.Y,X0,r.Position.Z
+while not j0() do
 local b0,d0=os.clock(),r.Position
-local z2=h.FloorMaterial~=Enum.Material.Air
-if z2 and d0.Z>=445 and d0.Y>=77 and d0.X< -318 and d0.X> -373 then return true end
-if d0.Y>Ob+1 then Ob,j1=d0.Y,b0 end
-if d0.Z>Pb+0.8 then Pb,j1=d0.Z,b0 end
-if b0-X0>9 or b0-j1>3.2 or d0.Y<40 or d0.Z>465 then break end
+local y2=h.FloorMaterial~=Enum.Material.Air
+if y2 and d0.Z>=445 and d0.Y>=77 and d0.X< -318 and d0.X> -373 then return true end
+if d0.Y>Pb+1 then Pb,i1=d0.Y,b0 end
+if d0.Z>Qb+0.8 then Qb,i1=d0.Z,b0 end
+if b0-X0>9 or b0-i1>3.2 or d0.Y<40 or d0.Z>465 then break end
 local x=-326.7-math.clamp((d0.Y-50)/27,0,1)*0.9
 if d0.Y>=80 or d0.Z>420 then x=-323 end
 local dx=math.clamp((x-d0.X)*0.5,-0.85,0.85)
 if d0.Z>=425 then
-dx=math.clamp((Lb.X-d0.X)/math.max(5,Lb.Z-d0.Z),-0.85,0.85)
-elseif b0-j1>0.45 then
-dx=math.clamp(dx+0.35*math.sin((b0-j1)*7),-0.95,0.95)
+dx=math.clamp((Mb.X-d0.X)/math.max(5,Mb.Z-d0.Z),-0.85,0.85)
+elseif b0-i1>0.45 then
+dx=math.clamp(dx+0.35*math.sin((b0-i1)*7),-0.95,0.95)
 end
-Mb=Vector3.new(dx,0,1).Unit
-Nb()
-if z2 and d0.Z>=403 and d0.Z<432 and b0-b4>=0.23 then
-b4=b0
+Nb=Vector3.new(dx,0,1).Unit
+Ob()
+if y2 and d0.Z>=403 and d0.Z<432 and b0-d4>=0.23 then
+d4=b0
 h.Jump=true
 end
 N2.PreSimulation:Wait()
 end
 return false
 end)
-if Me then N2:UnbindFromRenderStep(j0) end
-if not ok then warn("BeeField gap",k2) end
-if not i0() then h:Move(Vector3.zero,false) end
-return ok and k2
+if Pe then N2:UnbindFromRenderStep(i0) end
+if not ok then warn("BeeField gap",j2) end
+if not j0() then h:Move(Vector3.zero,false) end
+return ok and j2
 end
-local C6=false
+local E6=false
 if p.Y<64 and p.Z<420 and not (p.X< -390 and p.Z>=390) and (os.clock()>=(a0.gapRetry or 0)) then
-C6=Le()
-if i0() then return false end
+E6=Oe()
+if j0() then return false end
 p=r.Position
-if not C6 then a0.gapRetry=os.clock()+20 end
+if not E6 then a0.gapRetry=os.clock()+20 end
 end
-if C6 and F7 then a0.middleRoot,a0.middleTrip=r,y1 end
-local Qb=p.X>=-448 and p.X<=-418 and p.Z>=411 and p.Z<424 and p.Y>=57 and p.Y<=63
-if not C6 and not Qb and (p.Y<64 or p.Z<385) then
-if not H1(-368,50,385,"Cổng 35") then return false end
-if not H1(-399,50,406,"Qua cổng") then return false end
+if E6 and H7 then a0.middleRoot,a0.middleTrip=r,x1 end
+local Rb=p.X>=-448 and p.X<=-418 and p.Z>=411 and p.Z<424 and p.Y>=57 and p.Y<=63
+if not E6 and not Rb and (p.Y<64 or p.Z<385) then
+if not G1(-368,50,385,"Cổng 35") then return false end
+if not G1(-399,50,406,"Qua cổng") then return false end
 end
 p=r.Position
 if p.Y<66 or p.Z<423 then
-if not Qb then
-if not H1(-423,50,405,"Chân bậc phải") then return false end
+if not Rb then
+if not G1(-423,50,405,"Chân bậc phải") then return false end
 end
-local function Rb(x,y,z,o0)
-n0(z0,c0.." • "..o0)
+local function Sb(x,y,z,o0)
+n0(y0,c0.." • "..o0)
 local q0=Vector3.new(x,y,z)
-local X0,b4=os.clock(),-math.huge
-while not i0() do
+local X0,d4=os.clock(),-math.huge
+while not j0() do
 local b0=os.clock()
 local S0=q0-r.Position
-local L3=h.FloorMaterial~=Enum.Material.Air
-if L3 and math.abs(S0.Y)<3 and S0.X^2+S0.Z^2<=12 then return true end
+local P3=h.FloorMaterial~=Enum.Material.Air
+if P3 and math.abs(S0.Y)<3 and S0.X^2+S0.Z^2<=12 then return true end
 if b0-X0>4 then h:Move(Vector3.zero,false);return false end
 h:MoveTo(q0)
-if L3 and S0.Y>3 and b0-b4>=0.3 then
-b4=b0
+if P3 and S0.Y>3 and b0-d4>=0.3 then
+d4=b0
 h.Jump=true
 end
 N2.PreSimulation:Wait()
 end
 return false
 end
-if not Rb(-427,59.6,419,"Bậc phải") then return false end
-if not Rb(-425,71.5,435,"Bậc đầu") then return false end
-if not H1(-390,71.5,445,"Qua bậc đầu") then return false end
+if not Sb(-427,59.6,419,"Bậc phải") then return false end
+if not Sb(-425,71.5,435,"Bậc đầu") then return false end
+if not G1(-390,71.5,445,"Qua bậc đầu") then return false end
 end
 p=r.Position
-if F7 then
+if H7 then
 if not a0.middleRoot and p.Y<92 then
-if p.X> -318 and not H1(-315,71.5,512,"Mép Coconut") then return false end
-if not H1(-383,71.5,455,"Chân bậc") then return false end
-if not H1(-359,81.5,456,"Bậc giữa") then return false end
-a0.middleRoot,a0.middleTrip=r,y1
+if p.X> -318 and not G1(-315,71.5,512,"Mép Coconut") then return false end
+if not G1(-383,71.5,455,"Chân bậc") then return false end
+if not G1(-359,81.5,456,"Bậc giữa") then return false end
+a0.middleRoot,a0.middleTrip=r,x1
 end
 if a0.middleRoot==r then
-if (r.Position-B6).Magnitude>6 or h.FloorMaterial==Enum.Material.Air then
-if not H1(B6.X,B6.Y,B6.Z,"Spirit Bear") then return false end
+if (r.Position-D6).Magnitude>6 or h.FloorMaterial==Enum.Material.Air then
+if not G1(D6.X,D6.Y,D6.Z,"Spirit Bear") then return false end
 end
-if i0() or h.FloorMaterial==Enum.Material.Air or (r.Position-B6).Magnitude>6 then return false end
+if j0() or h.FloorMaterial==Enum.Material.Air or (r.Position-D6).Magnitude>6 then return false end
 a0.middleRoot=nil
 end
-if r.Position.Y<105 and not H1(-411,111,535,"Bậc trên") then return false end
-if r.Position.Y<119 and not H1(-452,123.5,535,"Vào Pepper") then return false end
-elseif p.X< -318 and not C6 then
-if p.Y>90 and not H1(-385,97.5,483,"Spirit Bear") then return false end
-if not H1(-381,71.5,453,"Xuống Coconut") then return false end
-if not H1(-332,81.5,452,"Mép bậc") then return false end
+if r.Position.Y<105 and not G1(-411,111,535,"Bậc trên") then return false end
+if r.Position.Y<119 and not G1(-452,123.5,535,"Vào Pepper") then return false end
+elseif p.X< -318 and not E6 then
+if p.Y>90 and not G1(-385,97.5,483,"Spirit Bear") then return false end
+if not G1(-381,71.5,453,"Xuống Coconut") then return false end
+if not G1(-332,81.5,452,"Mép bậc") then return false end
 end
-if i0() then return false end
-n0(z0,"→ "..c0)
-return G1(h,r,G0,i0,4,false)
+if j0() then return false end
+n0(y0,"→ "..c0)
+return F1(h,r,F0,j0,4,false)
 end
-local function s9(h,r,t1,G0,o0,S2,Ne)
-local H2=y1
-local function i0()
-return H2~=y1 or (not a0.autoFarm and not a0.usingStation) or not a0.scriptEnabled or not r.Parent
-or l0.Character~=r.Parent or h.Health<=0 or (S2 and S2())
+local function s9(h,r,s1,F0,o0,T2,Qe)
+local H2=x1
+local function j0()
+return H2~=x1 or (not a0.autoFarm and not a0.usingStation) or not a0.scriptEnabled or not r.Parent
+or l0.Character~=r.Parent or h.Health<=0 or (T2 and T2())
 end
-n0(z0,o0)
-if Ne and r.Position.X<250 and (r.Position.Y<63 or (r.Position.X>=212 and r.Position.Z>=-34 and r.Position.Z<0 and r.Position.Y<68)) then
-if not a0.climbStump(h,r,i0) then
-if not i0() then task.wait(0.45) end
+n0(y0,o0)
+if Qe and r.Position.X<250 and (r.Position.Y<63 or (r.Position.X>=212 and r.Position.Z>=-34 and r.Position.Z<0 and r.Position.Y<68)) then
+if not a0.climbStump(h,r,j0) then
+if not j0() then task.wait(0.45) end
 return false
 end
-t1={WP.cong_10}
+s1={WP.cong_10}
 end
-if G1(h,r,G0,i0,4,false) then return true end
-if i0() then return false end
-n0(z0,o0.." • Đổi tuyến")
-local Oe=r.Position
-for i,p in ipairs(t1 or {}) do
-if i0() then return false end
-if (r.Position-G0).Magnitude<6 then return true end
-if (r.Position-p).Magnitude<=vb then continue end
-if not G1(h,r,p,i0,4,true,false,t1[i+1] or G0,t1[i-1] or Oe) and not G1(h,r,p,i0,4,false) then break end
+if F1(h,r,F0,j0,4,false) then return true end
+if j0() then return false end
+n0(y0,o0.." • Đổi tuyến")
+local Re=r.Position
+for i,p in ipairs(s1 or {}) do
+if j0() then return false end
+if (r.Position-F0).Magnitude<6 then return true end
+if (r.Position-p).Magnitude<=wb then continue end
+if not F1(h,r,p,j0,4,true,false,s1[i+1] or F0,s1[i-1] or Re) and not F1(h,r,p,j0,4,false) then break end
 end
-if i0() then return false end
-local H7=G1(h,r,G0,i0,4,false)
-if not H7 and not i0() then task.wait(0.4) end
-return H7
+if j0() then return false end
+local J7=F1(h,r,F0,j0,4,false)
+if not J7 and not j0() then task.wait(0.4) end
+return J7
 end
 function a0.field()
-if a0.autoQuest then return a0.questField or M1[1] end
+if a0.autoQuest then return a0.questField or L1[1] end
 local b=a0.boost
-if b and g0.followBoost and b.base==M1[1] and b.untilTime>os.clock() then return b.name end
-return M1[1]
+if b and g0.followBoost and b.base==L1[1] and b.untilTime>os.clock() then return b.name end
+return L1[1]
 end
 function a0.bagTrip(m0,Q0,f0)
-local A2=not f0
-local J3=false
-local function I7()
-if J3 then return true end
-if A2 then return false end
+local z2=not f0
+local N3=false
+local function K7()
+if N3 then return true end
+if z2 then return false end
 local p=m0.Position
 local z=f0.zone
 local x,d,w,h
@@ -2120,130 +2151,130 @@ x,d,w,h=p.X-f0.pos.X,p.Z-f0.pos.Z,f0.sizeX,f0.sizeZ
 end
 local dx=math.max(0,math.abs(x)-w/2)
 local dz=math.max(0,math.abs(d)-h/2)
-if dx*dx+dz*dz>144 then A2=true;return false end
-local Sb=Y5.Value
-if Sb>0 and v4.Value<Sb then
-J3=true
-a2=false
+if dx*dx+dz*dz>144 then z2=true;return false end
+local Tb=a6.Value
+if Tb>0 and x4.Value<Tb then
+N3=true
+Z1=false
 Q0:MoveTo(p)
 return true
 end
 return false
 end
-local function c4(i0)
+local function e4(j0)
 local X0=os.clock()
-local z2
-while not A2 do
-if i0() or I7() then return false end
-if A2 then break end
+local y2
+while not z2 do
+if j0() or K7() then return false end
+if z2 then break end
 local b0=os.clock()
 if Q0.FloorMaterial~=Enum.Material.Air then
-z2=z2 or b0
-if b0-z2>=0.35 then break end
+y2=y2 or b0
+if b0-y2>=0.35 then break end
 else
-z2=nil
+y2=nil
 end
 if b0-X0>=2 then break end
 task.wait(0.05)
 end
 return true
 end
-return I7,c4,function() A2=true end
+return K7,e4,function() z2=true end
 end
-local function Tb()
+local function Ub()
 local c0=a0.field()
-return c0,f1[c0]
+return c0,e1[c0]
 end
-local function B5()
-B2:SendKeyEvent(true,  Enum.KeyCode.E, false, game)
+local function E5()
+A2:SendKeyEvent(true,  Enum.KeyCode.E, false, game)
 task.wait(0.1)
-B2:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+A2:SendKeyEvent(false, Enum.KeyCode.E, false, game)
 end
-local function Pe(I1, t9)
-I1    = I1    or 3
+local function Se(H1, t9)
+H1    = H1    or 3
 t9 = t9 or 0.3
-for i = 1, I1 do
-B5()
+for i = 1, H1 do
+E5()
 task.wait(t9)
 end
 end
-local function Ub(Q0, s0)
+local function Vb(Q0, s0)
 local G2 = l0:FindFirstChild("SpawnPos")
 if not G2 then return end
-if (G2.Value.Position - v6).Magnitude > 0.1 then return end
-local Qe = workspace:WaitForChild("HivePlatforms")
-for _, d4 in ipairs(Qe:GetChildren()) do
+if (G2.Value.Position - x6).Magnitude > 0.1 then return end
+local Te = workspace:WaitForChild("HivePlatforms")
+for _, f4 in ipairs(Te:GetChildren()) do
 if not a0.autoFarm then return end
-local L4 = d4:FindFirstChild("PlayerRef")
-if L4 and L4.Value == l0.Name then
-local D6 = d4:FindFirstChild("Platform")
-if D6 then p9(Q0, s0, D6.Position, nil) end
+local M4 = f4:FindFirstChild("PlayerRef")
+if M4 and M4.Value == l0.Name then
+local F6 = f4:FindFirstChild("Platform")
+if F6 then p9(Q0, s0, F6.Position, nil) end
 return
 end
-if L4 and L4.Value ~= nil and L4.Value ~= "" then continue end
-local D6 = d4:FindFirstChild("Platform")
-if not D6 then continue end
-if not p9(Q0, s0, D6.Position, nil) then continue end
+if M4 and M4.Value ~= nil and M4.Value ~= "" then continue end
+local F6 = f4:FindFirstChild("Platform")
+if not F6 then continue end
+if not p9(Q0, s0, F6.Position, nil) then continue end
 task.wait(0.5)
 if not a0.autoFarm then return end
-Pe(1, 0.3)
-if (G2.Value.Position - v6).Magnitude > 0.1 then
-print("✅ Claimed:", d4.Name); return
+Se(1, 0.3)
+if (G2.Value.Position - x6).Magnitude > 0.1 then
+print("✅ Claimed:", f4.Name); return
 end
-if L4 and L4.Value == l0.Name then
-print("✅ Claimed (ref):", d4.Name); return
+if M4 and M4.Value == l0.Name then
+print("✅ Claimed (ref):", f4.Name); return
 end
 end
 end
-local function u9(K0)
-if K0:IsA("BasePart") then return K0.Position end
-if K0:IsA("Model") then
-if K0.PrimaryPart then return K0.PrimaryPart.Position end
-local bp = K0:FindFirstChildWhichIsA("BasePart", true)
+local function u9(J0)
+if J0:IsA("BasePart") then return J0.Position end
+if J0:IsA("Model") then
+if J0.PrimaryPart then return J0.PrimaryPart.Position end
+local bp = J0:FindFirstChildWhichIsA("BasePart", true)
 if bp then return bp.Position end
-local ok, Re = pcall(function() return K0:GetPivot().Position end)
-return ok and Re or nil
+local ok, Ue = pcall(function() return J0:GetPivot().Position end)
+return ok and Ue or nil
 end
 return nil
 end
-local function Vb(K0)
-local e4 = K0:FindFirstChild("Owner") or K0:FindFirstChild("Player")
-if e4 then
-if e4:IsA("ObjectValue") then return e4.Value == l0 end
-if e4:IsA("StringValue") then return e4.Value == l0.Name end
-if e4:IsA("IntValue") or e4:IsA("NumberValue") then return e4.Value == l0.UserId end
+local function Wb(J0)
+local g4 = J0:FindFirstChild("Owner") or J0:FindFirstChild("Player")
+if g4 then
+if g4:IsA("ObjectValue") then return g4.Value == l0 end
+if g4:IsA("StringValue") then return g4.Value == l0.Name end
+if g4:IsA("IntValue") or g4:IsA("NumberValue") then return g4.Value == l0.UserId end
 end
-local v9 = K0:GetAttribute("Owner") or K0:GetAttribute("UserId")
+local v9 = J0:GetAttribute("Owner") or J0:GetAttribute("UserId")
 if v9 ~= nil then
 return v9 == l0.Name or v9 == l0.UserId
 end
 return nil
 end
-local function Se(i1, J0)
-local M4 = workspace:FindFirstChild("Gadgets")
-if not M4 then return false end
-local E6 = A4[J0]
-if E6 then
-for i = #E6, 1, -1 do
-local J7 = E6[i]
-if not J7 or not J7.Parent or J7.Parent ~= M4 then
-table.remove(E6, i)
+local function Ve(h1, I0)
+local N4 = workspace:FindFirstChild("Gadgets")
+if not N4 then return false end
+local G6 = C4[I0]
+if G6 then
+for i = #G6, 1, -1 do
+local L7 = G6[i]
+if not L7 or not L7.Parent or L7.Parent ~= N4 then
+table.remove(G6, i)
 else
-local d0 = u9(J7)
-if d0 and g2(d0, i1) then
+local d0 = u9(L7)
+if d0 and f2(d0, h1) then
 return true
 end
 end
 end
-if #E6 == 0 then A4[J0] = nil end
+if #G6 == 0 then C4[I0] = nil end
 end
-for _, s in ipairs(M4:GetChildren()) do
-if Vb(s) == true then
+for _, s in ipairs(N4:GetChildren()) do
+if Wb(s) == true then
 local d0 = u9(s)
-if d0 and g2(d0, i1) then
-A4[J0] = A4[J0] or {}
-if not table.find(A4[J0], s) then
-table.insert(A4[J0], s)
+if d0 and f2(d0, h1) then
+C4[I0] = C4[I0] or {}
+if not table.find(C4[I0], s) then
+table.insert(C4[I0], s)
 end
 return true
 end
@@ -2251,67 +2282,67 @@ end
 end
 return false
 end
-local function Te(Q0, s0, i1, J0)
-if not w7 then return end
-if Se(i1, J0) then
-B4[J0] = 0
-q5[J0]  = nil
+local function We(Q0, s0, h1, I0)
+if not y7 then return end
+if Ve(h1, I0) then
+D4[I0] = 0
+t5[I0]  = nil
 return
 end
-if (B4[J0] or 0) >= ke then return end
-local Wb = q5[J0]
-if Wb and os.clock() < Wb then return end
-local M4 = workspace:FindFirstChild("Gadgets")
-if not M4 then return end
-local J2 = i1.pos
+if (D4[I0] or 0) >= ne then return end
+local Xb = t5[I0]
+if Xb and os.clock() < Xb then return end
+local N4 = workspace:FindFirstChild("Gadgets")
+if not N4 then return end
+local J2 = h1.pos
 if (s0.Position - J2).Magnitude > 8 then
-local H7 = p9(Q0, s0, J2, function()
-return not a0.autoFarm or not w7 or a0.field()~=J0 or a2 or Q0.Health <= 0
+local J7 = p9(Q0, s0, J2, function()
+return not a0.autoFarm or not y7 or a0.field()~=I0 or Z1 or Q0.Health <= 0
 end)
-if not H7 then return end
+if not J7 then return end
 end
-local M3 = {}
-for _, K0 in ipairs(M4:GetChildren()) do
-M3[K0] = true
+local Q3 = {}
+for _, J0 in ipairs(N4:GetChildren()) do
+Q3[J0] = true
 end
-B2:SendKeyEvent(true, Enum.KeyCode.One, false, game)
+A2:SendKeyEvent(true, Enum.KeyCode.One, false, game)
 task.wait(0.1)
-B2:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-local K7 = {}
-local A3 = os.clock() + 1.0
-while os.clock() < A3 do
+A2:SendKeyEvent(false, Enum.KeyCode.One, false, game)
+local M7 = {}
+local C3 = os.clock() + 1.0
+while os.clock() < C3 do
 task.wait(0.1)
 if not s0 or not s0.Parent or not a0.autoFarm then break end
 if a0.avoidDuringMove and a0.avoidDuringMove(Q0,s0) then break end
-for _, K0 in ipairs(M4:GetChildren()) do
-if not M3[K0] and Vb(K0) ~= false then
-local d0 = u9(K0)
-if d0 and g2(d0, i1) and (d0 - s0.Position).Magnitude <= 18 then
-table.insert(K7, K0)
+for _, J0 in ipairs(N4:GetChildren()) do
+if not Q3[J0] and Wb(J0) ~= false then
+local d0 = u9(J0)
+if d0 and f2(d0, h1) and (d0 - s0.Position).Magnitude <= 18 then
+table.insert(M7, J0)
 end
 end
 end
-if #K7 > 0 then break end
+if #M7 > 0 then break end
 end
-if #K7 > 0 then
-A4[J0]      = K7
-B4[J0] = 0
-q5[J0]  = nil
+if #M7 > 0 then
+C4[I0]      = M7
+D4[I0] = 0
+t5[I0]  = nil
 else
-B4[J0] = (B4[J0] or 0) + 1
-q5[J0]  = os.clock() + le
+D4[I0] = (D4[I0] or 0) + 1
+t5[I0]  = os.clock() + oe
 end
 end
-local C5      = {}
-local L7 = true
-local Xb = nil
-for _,t in ipairs(T3) do if not l1.extra[t.id] then o7[t.id]=t.name end end
-local D5 = L8
-local f4={}
+local F5      = {}
+local N7 = true
+local Yb = nil
+for _,t in ipairs(X3) do if not k1.extra[t.id] then q7[t.id]=t.name end end
+local G5 = M8
+local h4={}
 do
 local K2=setmetatable({},{__mode="k"})
-local Ue={10,45,math.huge}
-local function x4(t)
+local Xe={10,45,math.huge}
+local function z4(t)
 local a=K2[t]
 if a then
 local p=t.Position
@@ -2322,347 +2353,347 @@ end
 end
 return a
 end
-function f4.allowed(t,b0)
-if not t or t.Parent~=D5 or t.Name~="C" or not t:IsA("BasePart") then return false end
-local a=x4(t)
+function h4.allowed(t,b0)
+if not t or t.Parent~=G5 or t.Name~="C" or not t:IsA("BasePart") then return false end
+local a=z4(t)
 if a and b0<a.untilTime then return false end
 local w9=t:FindFirstChild("FrontDecal") or t:FindFirstChild("BackDecal")
 if w9 and w9:IsA("Decal") then
 if w9.Transparency>=0.99 then
-local Z3=t:FindFirstChild("BackDecal")
-if not Z3 or not Z3:IsA("Decal") or Z3.Transparency>=0.99 then return false end
+local b4=t:FindFirstChild("BackDecal")
+if not b4 or not b4:IsA("Decal") or b4.Transparency>=0.99 then return false end
 end
 elseif t.Transparency>=0.99 then return false end
 return true
 end
-function f4.mark(t,g4)
-if t.Parent~=D5 then return end
-local a=x4(t) or {id=h9(t),p=t.Position,tries=0}
+function h4.mark(t,i4)
+if t.Parent~=G5 then return end
+local a=z4(t) or {id=h9(t),p=t.Position,tries=0}
 a.tries+=1
-a.untilTime=g4 and math.huge or os.clock()+Ue[math.min(a.tries,3)]
+a.untilTime=i4 and math.huge or os.clock()+Xe[math.min(a.tries,3)]
 K2[t]=a
 end
-function f4.remove(t) K2[t]=nil end
+function h4.remove(t) K2[t]=nil end
 end
-local function Ve()
-table.clear(C5)
-local J0 = a0.field()
-if not J0 then return end
-local i1 = f1[J0]
-if not i1 then return end
-for _, N0 in ipairs(D5:GetChildren()) do
-if N0.Name == "C" and N0:IsA("BasePart") and g2(N0.Position, i1) then
-C5[N0] = true
+local function Ye()
+table.clear(F5)
+local I0 = a0.field()
+if not I0 then return end
+local h1 = e1[I0]
+if not h1 then return end
+for _, N0 in ipairs(G5:GetChildren()) do
+if N0.Name == "C" and N0:IsA("BasePart") and f2(N0.Position, h1) then
+F5[N0] = true
 end
 end
-L7 = false
+N7 = false
 end
-a0.connect(D5.ChildAdded,function(N0)
+a0.connect(G5.ChildAdded,function(N0)
 if N0.Name ~= "C" or not N0:IsA("BasePart") then return end
-local J0 = a0.field()
-if not J0 then return end
-local i1 = f1[J0]
-if i1 and g2(N0.Position, i1) then
-C5[N0] = true
+local I0 = a0.field()
+if not I0 then return end
+local h1 = e1[I0]
+if h1 and f2(N0.Position, h1) then
+F5[N0] = true
 end
 end)
-a0.connect(D5.ChildRemoved,function(N0)
-C5[N0] = nil
+a0.connect(G5.ChildRemoved,function(N0)
+F5[N0] = nil
 a0.decals[N0]=nil
-f4.remove(N0)
+h4.remove(N0)
 end)
-local A0={}
-R3="Misc"
-local function We()
-local h4,u1,N4={}, {}, {}
-local F6,Yb={},{}
+local z0={}
+V3="Misc"
+local function Ze()
+local j4,t1,O4={}, {}, {}
+local H6,Zb={},{}
 local x9=Sa
-local P0,j1,C0,Zb,i4,G6,h1,ac=nil,0,math.huge,0,nil,{},0,0
-local M7=0
-local function E1(p) return Vector3.new(p.X,0,p.Z) end
-local function w1(a,b)
+local P0,i1,C0,ac,k4,I6,g1,bc=nil,0,math.huge,0,nil,{},0,0
+local O7=0
+local function D1(p) return Vector3.new(p.X,0,p.Z) end
+local function v1(a,b)
 local dx,dz=a.X-b.X,a.Z-b.Z
 return math.sqrt(dx*dx+dz*dz)
 end
-local E5,j4,O4={},{},{}
-local N7=setmetatable({},{__mode="k"})
-local r3=setmetatable({},{__mode="k"})
-local L0,d3
-local function O7(p,b0,n1)
-for _,b in ipairs(j4) do
-if n1 and b.plant==n1 then return b end
+local H5,l4,P4={},{},{}
+local P7=setmetatable({},{__mode="k"})
+local s3=setmetatable({},{__mode="k"})
+local L0,h3
+local function Q7(p,b0,m1)
+for _,b in ipairs(l4) do
+if m1 and b.plant==m1 then return b end
 end
-local b={p=p,t=b0,plant=n1,seen=setmetatable({},{__mode="k"}),total=0}
-table.insert(j4,b)
+local b={p=p,t=b0,plant=m1,seen=setmetatable({},{__mode="k"}),total=0}
+table.insert(l4,b)
 return b
 end
-local function Xe(x,p,b0)
-if r3[x] then return r3[x] end
-local l2,U1=nil,math.huge
-for n1,J2 in pairs(O4) do
-local d=w1(p,J2)
-if d<12 and d<U1 and math.abs(J2.Y-p.Y)<40 then
-l2,U1=n1,d
+local function af(x,p,b0)
+if s3[x] then return s3[x] end
+local k2,T1=nil,math.huge
+for m1,J2 in pairs(P4) do
+local d=v1(p,J2)
+if d<12 and d<T1 and math.abs(J2.Y-p.Y)<40 then
+k2,T1=m1,d
 end
 end
-if l2 then r3[x]=O7(O4[l2],b0,l2);return r3[x] end
-for _,b in ipairs(j4) do
-local d=w1(p,b.p)
-if math.abs((E5[x] or b0)-b.t)<1.4 and d<U1 and d<(b.plant and 40 or 22) then
-l2,U1=b,d
+if k2 then s3[x]=Q7(P4[k2],b0,k2);return s3[x] end
+for _,b in ipairs(l4) do
+local d=v1(p,b.p)
+if math.abs((H5[x] or b0)-b.t)<1.4 and d<T1 and d<(b.plant and 40 or 22) then
+k2,T1=b,d
 end
 end
-r3[x]=l2 or O7(p,b0,nil)
-return r3[x]
+s3[x]=k2 or Q7(p,b0,nil)
+return s3[x]
 end
-local H6=setmetatable({},{__mode="k"})
-local bc=0
-local function Ye(b0)
-for x,F3 in pairs(H6) do
-local H4=F3.origin
+local J6=setmetatable({},{__mode="k"})
+local cc=0
+local function bf(b0)
+for x,I3 in pairs(J6) do
+local J4=I3.origin
 if not x.Parent then
-H6[x]=nil
-elseif not x:IsDescendantOf(F3.plant) or w1(x.Position,H4)>3.5
-or x.Position.Y-H4.Y>3.5 then
-h4[x]="petal"
-E5[x]=b0
-H6[x]=nil
-r3[x]=O7(F3.center,b0,F3.plant)
+J6[x]=nil
+elseif not x:IsDescendantOf(I3.plant) or v1(x.Position,J4)>3.5
+or x.Position.Y-J4.Y>3.5 then
+j4[x]="petal"
+H5[x]=b0
+J6[x]=nil
+s3[x]=Q7(I3.center,b0,I3.plant)
 end
 end
 end
-local function Ze(b0)
-if b0<bc then return end
-bc=b0+0.10
-Ye(b0)
-for i=#j4,1,-1 do
-if b0-j4[i].t>12 then table.remove(j4,i) end
+local function cf(b0)
+if b0<cc then return end
+cc=b0+0.10
+bf(b0)
+for i=#l4,1,-1 do
+if b0-l4[i].t>12 then table.remove(l4,i) end
 end
-local k4=workspace:FindFirstChild("Happenings")
-local Z1=k4 and k4:FindFirstChild("PoppablePlants")
-if not Z1 then return end
-for _,n1 in ipairs(Z1:GetChildren()) do
-if n1.Name=="Bloom" then
-local J2=n1:FindFirstChild("Pistil") or n1:FindFirstChild("Stem")
+local m4=workspace:FindFirstChild("Happenings")
+local Y1=m4 and m4:FindFirstChild("PoppablePlants")
+if not Y1 then return end
+for _,m1 in ipairs(Y1:GetChildren()) do
+if m1.Name=="Bloom" then
+local J2=m1:FindFirstChild("Pistil") or m1:FindFirstChild("Stem")
 if J2 and J2:IsA("BasePart") then
-O4[n1]=J2.Position
-for _,u0 in ipairs(n1:GetDescendants()) do
-if u0.Name=="Petal" and u0:IsA("BasePart") and not H6[u0] and not h4[u0] then
-H6[u0]={origin=u0.Position,center=J2.Position,plant=n1}
+P4[m1]=J2.Position
+for _,u0 in ipairs(m1:GetDescendants()) do
+if u0.Name=="Petal" and u0:IsA("BasePart") and not J6[u0] and not j4[u0] then
+J6[u0]={origin=u0.Position,center=J2.Position,plant=m1}
 end
 end
 end
 end
 end
-for n1,p in pairs(O4) do
-if n1.Parent~=Z1 or not (n1:FindFirstChild("Pistil") or n1:FindFirstChild("Stem")) then
-O7(p,b0,n1)
-O4[n1]=nil
+for m1,p in pairs(P4) do
+if m1.Parent~=Y1 or not (m1:FindFirstChild("Pistil") or m1:FindFirstChild("Stem")) then
+Q7(p,b0,m1)
+P4[m1]=nil
 end
 end
 end
-local function af(x)
+local function df(x)
 if not x:IsA("BasePart") then return end
 local n=x.Name:lower():gsub("[%s_%-]","")
-if x:IsDescendantOf(D5) then return end
+if x:IsDescendantOf(G5) then return end
 if n=="crosshair" or n=="precisetarget" or n=="targetpractice" then return "precise" end
 if n=="bubble" or n=="bubblepart" then return "bubble" end
 if n=="petal" or n=="bloompetal" or n=="petaldrop" or n=="petalpart" then return "petal" end
 if x:IsDescendantOf(x9) or (x.Parent and x.Parent.Name=="Warnings") then return "effect" end
 end
-local P7=setmetatable({},{__mode="k"})
-local cc={}
-local bf={"Owner","Player","UserId","OwnerUserId","PlayerUserId","OwnerId","PlayerName","OwnerName"}
-local function dc(x)
+local R7=setmetatable({},{__mode="k"})
+local dc={}
+local ef={"Owner","Player","UserId","OwnerUserId","PlayerUserId","OwnerId","PlayerName","OwnerName"}
+local function ec(x)
 local c=x.Color
 if math.max(c.R,c.G,c.B)-math.min(c.R,c.G,c.B)<=0.10 then return false end
 local v0=x
-local P4=false
+local Q4=false
 for _=1,4 do
 if not v0 or v0==x9 or v0==workspace or v0.Name=="Crosshairs" then break end
-for _,j0 in ipairs(bf) do
-local E0=v0:GetAttribute(j0)
-local Q4=v0:FindFirstChild(j0)
-if Q4 and Q4:IsA("ValueBase") then
-local v=Q4.Value
+for _,i0 in ipairs(ef) do
+local E0=v0:GetAttribute(i0)
+local R4=v0:FindFirstChild(i0)
+if R4 and R4:IsA("ValueBase") then
+local v=R4.Value
 if v==nil or not (v==l0 or v==l0.Character or v==l0.Name or tonumber(v)==l0.UserId) then return false end
-P4=true
+Q4=true
 end
 if E0~=nil then
 if E0~=l0.Name and tonumber(E0)~=l0.UserId then return false end
-P4=true
+Q4=true
 end
 end
-if P4 then return true end
+if Q4 then return true end
 v0=v0.Parent
 end
 return true
 end
-local function ec(x)
-if P7[x] then return end
-local b0=os.clock()
-local f0=g5(x) or "_"
-local Z1=cc[f0]
-local z1=tonumber(x:GetAttribute("CrosshairIndex") or x:GetAttribute("TargetIndex"))
-if z1~=1 and z1~=2 and z1~=3 then z1=nil end
-if not Z1 or b0-Z1.time>1.5 or Z1.n>=3 or (z1 and Z1.used[z1]) then
-Z1={time=b0,n=0,used={}}
-cc[f0]=Z1
-end
-if not z1 then
-z1=1
-while Z1.used[z1] do z1+=1 end
-end
-Z1.used[z1]=true
-Z1.n+=1
-P7[x]={index=z1,group=Z1}
-end
-local function l4(x)
-local k=af(x)
-if k=="effect" then F6[x]=true
-elseif k then
-if k=="precise" and dc(x) then ec(x) end
-h4[x]=k;E5[x]=os.clock()
-end
-end
-local function Q7(x)
-Yb[x]=nil;F6[x]=nil;h4[x]=nil;u1[x]=nil;G6[x]=nil;E5[x]=nil;P7[x]=nil
-end
-local T2={}
-local function F5(m0)
-if not m0 then return end
-table.insert(T2,m0.DescendantAdded:Connect(l4))
-table.insert(T2,m0.DescendantRemoving:Connect(Q7))
-for _,x in ipairs(m0:GetDescendants()) do l4(x) end
-end
-F5(x9)
-for _,c0 in ipairs({"Bubbles","Crosshairs","Petals","Warnings"}) do
-F5(workspace:FindFirstChild(c0))
-end
-local k4=workspace:FindFirstChild("Happenings")
-if k4 then
 local function fc(x)
+if R7[x] then return end
+local b0=os.clock()
+local f0=h5(x) or "_"
+local Y1=dc[f0]
+local y1=tonumber(x:GetAttribute("CrosshairIndex") or x:GetAttribute("TargetIndex"))
+if y1~=1 and y1~=2 and y1~=3 then y1=nil end
+if not Y1 or b0-Y1.time>1.5 or Y1.n>=3 or (y1 and Y1.used[y1]) then
+Y1={time=b0,n=0,used={}}
+dc[f0]=Y1
+end
+if not y1 then
+y1=1
+while Y1.used[y1] do y1+=1 end
+end
+Y1.used[y1]=true
+Y1.n+=1
+R7[x]={index=y1,group=Y1}
+end
+local function n4(x)
+local k=df(x)
+if k=="effect" then H6[x]=true
+elseif k then
+if k=="precise" and ec(x) then fc(x) end
+j4[x]=k;H5[x]=os.clock()
+end
+end
+local function S7(x)
+Zb[x]=nil;H6[x]=nil;j4[x]=nil;t1[x]=nil;I6[x]=nil;H5[x]=nil;R7[x]=nil
+end
+local U2={}
+local function I5(m0)
+if not m0 then return end
+table.insert(U2,m0.DescendantAdded:Connect(n4))
+table.insert(U2,m0.DescendantRemoving:Connect(S7))
+for _,x in ipairs(m0:GetDescendants()) do n4(x) end
+end
+I5(x9)
+for _,c0 in ipairs({"Bubbles","Crosshairs","Petals","Warnings"}) do
+I5(workspace:FindFirstChild(c0))
+end
+local m4=workspace:FindFirstChild("Happenings")
+if m4 then
+local function gc(x)
 if not x:IsA("BasePart") then return end
-local k1=x.Parent
-while k1 and k1~=k4 do
-if k1.Name=="Bloom" then return end
-k1=k1.Parent
+local j1=x.Parent
+while j1 and j1~=m4 do
+if j1.Name=="Bloom" then return end
+j1=j1.Parent
 end
-l4(x)
+n4(x)
 end
-table.insert(T2,k4.DescendantAdded:Connect(fc))
-table.insert(T2,k4.DescendantRemoving:Connect(Q7))
-for _,x in ipairs(k4:GetDescendants()) do fc(x) end
+table.insert(U2,m4.DescendantAdded:Connect(gc))
+table.insert(U2,m4.DescendantRemoving:Connect(S7))
+for _,x in ipairs(m4:GetDescendants()) do gc(x) end
 end
-table.insert(T2,workspace.ChildAdded:Connect(function(x)
-if table.find({"Bubbles","Crosshairs","Petals","Warnings"},x.Name) then F5(x)
-elseif x:IsA("BasePart") then l4(x) end
+table.insert(U2,workspace.ChildAdded:Connect(function(x)
+if table.find({"Bubbles","Crosshairs","Petals","Warnings"},x.Name) then I5(x)
+elseif x:IsA("BasePart") then n4(x) end
 end))
-table.insert(T2,workspace.ChildRemoved:Connect(Q7))
-for _,x in ipairs(workspace:GetChildren()) do if x:IsA("BasePart") then l4(x) end end
-F1.Destroying:Connect(function()
-for _,c in ipairs(T2) do c:Disconnect() end
-table.clear(h4);table.clear(F6);table.clear(Yb);table.clear(u1);table.clear(E5);table.clear(O4);table.clear(j4)
+table.insert(U2,workspace.ChildRemoved:Connect(S7))
+for _,x in ipairs(workspace:GetChildren()) do if x:IsA("BasePart") then n4(x) end end
+E1.Destroying:Connect(function()
+for _,c in ipairs(U2) do c:Disconnect() end
+table.clear(j4);table.clear(H6);table.clear(Zb);table.clear(t1);table.clear(H5);table.clear(P4);table.clear(l4)
 end)
-local function gc(p,r)
-table.insert(N4,{p=E1(p),r=r})
+local function hc(p,r)
+table.insert(O4,{p=D1(p),r=r})
 end
-local function cf(d0,b0)
-if b0<M7 then return end
-M7=b0+0.075
-table.clear(N4)
+local function ff(d0,b0)
+if b0<O7 then return end
+O7=b0+0.075
+table.clear(O4)
 if g0.mobs then
-for _,m in ipairs(u4:GetChildren()) do
-local u0=m:IsA("BasePart") and m or z7(m)
+for _,m in ipairs(w4:GetChildren()) do
+local u0=m:IsA("BasePart") and m or B7(m)
 local h=m:FindFirstChildOfClass("Humanoid")
-if u0 and (not h or h.Health>0) and math.abs(u0.Position.Y-d0.Y)<20 and w1(u0.Position,d0)<170 then
-gc(u0.Position,g0.gap+1.5)
+if u0 and (not h or h.Health>0) and math.abs(u0.Position.Y-d0.Y)<20 and v1(u0.Position,d0)<170 then
+hc(u0.Position,g0.gap+1.5)
 end
 end
 end
 if g0.red then
-for x in pairs(F6) do
-if not x.Parent then F6[x]=nil; continue end
+for x in pairs(H6) do
+if not x.Parent then H6[x]=nil; continue end
 if x.Transparency>=0.99 or math.abs(x.Position.Y-d0.Y)>=9 then continue end
 local c,s=x.Color,x.Size
-local hc=math.max(s.X,s.Z)
-if hc<3 or c.R<=0.55 or c.G>=c.R*0.56 or c.B>=c.R*0.56 then continue end
-local R4=math.abs(x.CFrame.RightVector.Y)*s.X+math.abs(x.CFrame.UpVector.Y)*s.Y+math.abs(x.CFrame.LookVector.Y)*s.Z
-if R4<=3 then
-gc(x.Position,hc/2+2.5)
+local ic=math.max(s.X,s.Z)
+if ic<3 or c.R<=0.55 or c.G>=c.R*0.56 or c.B>=c.R*0.56 then continue end
+local S4=math.abs(x.CFrame.RightVector.Y)*s.X+math.abs(x.CFrame.UpVector.Y)*s.Y+math.abs(x.CFrame.LookVector.Y)*s.Z
+if S4<=3 then
+hc(x.Position,ic/2+2.5)
 end
 end
 end
 end
-local function I6(p)
+local function K6(p)
 local v=math.huge
-for _,h in ipairs(N4) do v=math.min(v,w1(p,h.p)-h.r) end
+for _,h in ipairs(O4) do v=math.min(v,v1(p,h.p)-h.r) end
 return v
 end
-local function m4(a,b)
-if #N4==0 then return true end
-local v=E1(b-a)
+local function o4(a,b)
+if #O4==0 then return true end
+local v=D1(b-a)
 local d=math.max(v:Dot(v),0.001)
-for _,h in ipairs(N4) do
-local t=math.clamp(E1(h.p-a):Dot(v)/d,0,1)
-if w1(a+v*t,h.p)<h.r then return false end
+for _,h in ipairs(O4) do
+local t=math.clamp(D1(h.p-a):Dot(v)/d,0,1)
+if v1(a+v*t,h.p)<h.r then return false end
 end
 return true
 end
-local function p3(p,f)
+local function q3(p,f)
 if not f then return true end
-return math.abs(p.Y-f.pos.Y)<16 and g2(p,f)
+return math.abs(p.Y-f.pos.Y)<16 and f2(p,f)
 end
 local function go(h,p,b0)
-if not i4 or w1(i4,p)>0.8 or b0-Zb>0.32 then
-h:MoveTo(p); Zb=b0; i4=p
+if not k4 or v1(k4,p)>0.8 or b0-ac>0.32 then
+h:MoveTo(p); ac=b0; k4=p
 end
 end
-function A0.escape(h,m0,f)
+function z0.escape(h,m0,f)
 local b0,d0=os.clock(),m0.Position
-cf(d0,b0)
-if I6(d0)>=0 then return false end
-local o1,U1=d0,I6(d0)
+ff(d0,b0)
+if K6(d0)>=0 then return false end
+local n1,T1=d0,K6(d0)
 for _,r in ipairs({6,12,20,30,42}) do
 for i=0,15 do
 local a=i*math.pi/8
 local p=d0+Vector3.new(math.cos(a)*r,0,math.sin(a)*r)
-if p3(p,f) then
-local m=math.min(4,I6(p))-r*0.06
-if m>U1 and I6(d0:Lerp(p,0.5))>=I6(d0)-0.1 then o1,U1=p,m end
+if q3(p,f) then
+local m=math.min(4,K6(p))-r*0.06
+if m>T1 and K6(d0:Lerp(p,0.5))>=K6(d0)-0.1 then n1,T1=p,m end
 end
 end
-if U1>1 then break end
+if T1>1 then break end
 end
-P0=nil; go(h,o1,b0)
-n0(z0,"Né nguy hiểm")
-n0(ui.live,"Đang né  ·  "..#N4.." vùng")
+P0=nil; go(h,n1,b0)
+n0(y0,"Né nguy hiểm")
+n0(ui.live,"Đang né  ·  "..#O4.." vùng")
 return true
 end
-local e1,y9
-local function ic()
-e1=nil
-L0=nil;d3=nil;P0=nil;i4=nil;M7=0
-table.clear(u1);table.clear(G6);h1=0
+local d1,y9
+local function jc()
+d1=nil
+L0=nil;h3=nil;P0=nil;k4=nil;O7=0
+table.clear(t1);table.clear(I6);g1=0
 end
-A0.reset=ic
+z0.reset=jc
 a0.avoidDuringMove=function(h,r)
 if not g0.mobs and not g0.red then return false end
-local _,f0=g5(r)
-return A0.escape(h,r,f0)
+local _,f0=h5(r)
+return z0.escape(h,r,f0)
 end
-function A0.tokenTurn()
-if d3 then d3=nil end
+function z0.tokenTurn()
+if h3 then h3=nil end
 end
-function A0.safe(d0,p)
-return not (g0.mobs or g0.red) or m4(d0,p)
+function z0.safe(d0,p)
+return not (g0.mobs or g0.red) or o4(d0,p)
 end
-local n4={precise="Precise Bee",petal="Petal",bubble="Bubble"}
-local function df(x,p,d0,L3,b0)
-local a=N7[x]
+local p4={precise="Precise Bee",petal="Petal",bubble="Bubble"}
+local function gf(x,p,d0,P3,b0)
+local a=P7[x]
 if not a then
 a={p=p,t=b0,v=Vector3.new(0,0,0)}
-N7[x]=a
+P7[x]=a
 end
 if a.done then return end
 local dt=b0-a.t
@@ -2671,286 +2702,286 @@ local v=(p-a.p)*(1/dt)
 if dt<0.35 and v.Magnitude<250 then a.v=v else a.v=Vector3.new(0,0,0) end
 a.p,a.t=p,b0
 end
-local R4=p.Y-L3
+local S4=p.Y-P3
 if a.landing and a.player and b0-a.sampleTime<0.45 then
-local L2=E1(d0-a.player)
-local w2=E1(a.landing-a.player)
+local L2=D1(d0-a.player)
+local v2=D1(a.landing-a.player)
 local z9=L2:Dot(L2)
 if z9>0.0001 and z9<400 then
-local u=math.clamp(w2:Dot(L2)/z9,0,1)
-if (w2-L2*u).Magnitude<=2.2 then
+local u=math.clamp(v2:Dot(L2)/z9,0,1)
+if (v2-L2*u).Magnitude<=2.2 then
 a.done=true
 return
 end
 end
 end
-local ef=math.clamp(R4/math.max(12,-a.v.Y),0,0.42)
-local J6=E1(a.v)*ef
-if J6.Magnitude>9 then J6=J6*(9/J6.Magnitude) end
-return Vector3.new(p.X,d0.Y,p.Z)+J6,a.v.Y
+local hf=math.clamp(S4/math.max(12,-a.v.Y),0,0.42)
+local L6=D1(a.v)*hf
+if L6.Magnitude>9 then L6=L6*(9/L6.Magnitude) end
+return Vector3.new(p.X,d0.Y,p.Z)+L6,a.v.Y
 end
-local jc
-local function ff(f)
-local G5=a0.autoFarm and a0.autoQuest and not a0.talking and a0.questPetals
-if G5 and a0.questField==G5.field and f==f1[G5.field] then
-return true,G5.mode,G5.colors,G5.key
+local kc
+local function jf(f)
+local J5=a0.autoFarm and a0.autoQuest and not a0.talking and a0.questPetals
+if J5 and a0.questField==J5.field and f==e1[J5.field] then
+return true,J5.mode,J5.colors,J5.key
 end
 return g0.petal,g0.petalMode,g0.petalColors,nil
 end
-function A0.step(h,r,f,gf)
-local K6,O1,s3,A9=ff(f)
-if A9~=jc then
-L0=nil;d3=nil;M7=0;jc=A9
+function z0.step(h,r,f,kf)
+local M6,N1,t3,A9=jf(f)
+if A9~=kc then
+L0=nil;h3=nil;O7=0;kc=A9
 end
-A0.preferred=nil
-if not (g0.mobs or g0.red or K6 or g0.precise or g0.bubble) then
-if P0 or L0 then ic() end
+z0.preferred=nil
+if not (g0.mobs or g0.red or M6 or g0.precise or g0.bubble) then
+if P0 or L0 then jc() end
 return false
 end
 local d0,b0=r.Position,os.clock()
 local B9=y9 or b0
-local y6=e1 and b0-y9<0.25 and w1(d0,e1)<20 and e1 or d0
-e1,y9=d0,b0
-local L2=E1(d0-y6)
-local function hf(p,x)
-local X0=math.clamp(((E5[x] or B9)-B9)/math.max(0.001,b0-B9),0,1)
-local t=math.clamp(E1(p-y6):Dot(L2)/math.max(0.001,L2:Dot(L2)),X0,1)
-return w1(y6+L2*t,p)<1.75
+local A6=d1 and b0-y9<0.25 and v1(d0,d1)<20 and d1 or d0
+d1,y9=d0,b0
+local L2=D1(d0-A6)
+local function lf(p,x)
+local X0=math.clamp(((H5[x] or B9)-B9)/math.max(0.001,b0-B9),0,1)
+local t=math.clamp(D1(p-A6):Dot(L2)/math.max(0.001,L2:Dot(L2)),X0,1)
+return v1(A6+L2*t,p)<1.75
 end
-local function J4(q,S4,kc)
-local B3=math.clamp((h.WalkSpeed or 16)*0.18,6,14)
+local function K4(q,T4,lc)
+local D3=math.clamp((h.WalkSpeed or 16)*0.18,6,14)
 for _=1,4 do
-local J1=q+S4*B3
-if p3(J1,f) and m4(d0,J1) and (not kc or kc(d0,J1)) then return J1 end
-B3*=0.5
+local I1=q+T4*D3
+if q3(I1,f) and o4(d0,I1) and (not lc or lc(d0,I1)) then return I1 end
+D3*=0.5
 end
 return q
 end
-if K6 then Ze(b0) else L0=nil;d3=nil end
-if (g0.mobs or g0.red) and A0.escape(h,r,f) then return true end
-if not (g0.mobs or g0.red) then table.clear(N4) end
-if not g0.precise and not K6 and not g0.bubble then return false end
-if h1>0 and b0-ac>5 then table.clear(G6);h1=0 end
-if d3 and b0-d3>1.2 then d3=nil end
-local L6,o1,A1,H5=math.huge
-local m2,q0=0,nil
-local M6,N6=nil,math.huge
-local R7,S7=nil,math.huge
+if M6 then cf(b0) else L0=nil;h3=nil end
+if (g0.mobs or g0.red) and z0.escape(h,r,f) then return true end
+if not (g0.mobs or g0.red) then table.clear(O4) end
+if not g0.precise and not M6 and not g0.bubble then return false end
+if g1>0 and b0-bc>5 then table.clear(I6);g1=0 end
+if h3 and b0-h3>1.2 then h3=nil end
+local N6,n1,z1,K5=math.huge
+local l2,q0=0,nil
+local O6,P6=nil,math.huge
+local T7,U7=nil,math.huge
 local C9=false
-local O6={}
-for x,k in pairs(h4) do
-if not x.Parent then Q7(x);continue end
+local Q6={}
+for x,k in pairs(j4) do
+if not x.Parent then S7(x);continue end
 if k=="petal" then
-if not K6 or d3 or x.Transparency>=0.99 then continue end
+if not M6 or h3 or x.Transparency>=0.99 then continue end
 local p=x.Position
-local L3=f and f.pos.Y or d0.Y-3
-if p.Y<L3-5 or p.Y>L3+85 or not p3(Vector3.new(p.X,L3,p.Z),f) then continue end
-local z4=O1~=1 and s3[tostring(ui.petalColor(x.Color))]
-if O1==3 and not z4 then continue end
-local b=Xe(x,p,b0)
+local P3=f and f.pos.Y or d0.Y-3
+if p.Y<P3-5 or p.Y>P3+85 or not q3(Vector3.new(p.X,P3,p.Z),f) then continue end
+local B4=N1~=1 and t3[tostring(ui.petalColor(x.Color))]
+if N1==3 and not B4 then continue end
+local b=af(x,p,b0)
 if L0 and b~=L0 then continue end
 if not b.seen[x] then b.seen[x]=true;b.total+=1 end
-local q=df(x,p,d0,L3,b0)
+local q=gf(x,p,d0,P3,b0)
 if not q then continue end
-if not p3(q,f) then q=Vector3.new(p.X,d0.Y,p.Z) end
-local g1=N7[x]
-if g1.axis then
-local T7=E1(g1.point-d0)
-if T7:Dot(g1.axis)<=0 or b0>=g1.deadline then
-g1.done=true
+if not q3(q,f) then q=Vector3.new(p.X,d0.Y,p.Z) end
+local f1=P7[x]
+if f1.axis then
+local V7=D1(f1.point-d0)
+if V7:Dot(f1.axis)<=0 or b0>=f1.deadline then
+f1.done=true
 continue
 end
-if g1.refine and b0>g1.started+0.015 then
-g1.refine=false
-local U7=E1(q-d0)
-if b0-g1.started<0.18 and T7.Magnitude>3.5
-and U7:Dot(g1.axis)>0.7*U7.Magnitude and m4(d0,q) then
-g1.point=q
-g1.axis=U7*(1/math.max(0.001,U7.Magnitude))
+if f1.refine and b0>f1.started+0.015 then
+f1.refine=false
+local W7=D1(q-d0)
+if b0-f1.started<0.18 and V7.Magnitude>3.5
+and W7:Dot(f1.axis)>0.7*W7.Magnitude and o4(d0,q) then
+f1.point=q
+f1.axis=W7*(1/math.max(0.001,W7.Magnitude))
 end
 end
-q=g1.point
+q=f1.point
 end
-if w1(d0,q)<=2.2 then
-g1.done=true
+if v1(d0,q)<=2.2 then
+f1.done=true
 continue
 end
-g1.landing,g1.player,g1.sampleTime=q,d0,b0
-if L0==b then m2+=1 end
-if (u1[x] or 0)>b0 then continue end
-if not m4(d0,q) then continue end
-local d=w1(d0,q)
-local X1=O1==2 and z4==true
-if (X1 and not C9) or (X1==C9 and d<L6) then
-L6,o1,A1,H5,C9=d,x,k,b,X1
-local S4=g1.axis or (E1(q-d0)*(1/d))
-q0=J4(q,S4)
+f1.landing,f1.player,f1.sampleTime=q,d0,b0
+if L0==b then l2+=1 end
+if (t1[x] or 0)>b0 then continue end
+if not o4(d0,q) then continue end
+local d=v1(d0,q)
+local W1=N1==2 and B4==true
+if (W1 and not C9) or (W1==C9 and d<N6) then
+N6,n1,z1,K5,C9=d,x,k,b,W1
+local T4=f1.axis or (D1(q-d0)*(1/d))
+q0=K4(q,T4)
 end
 continue
 end
 if not g0[k] then continue end
 local p=x.Position
-if not p3(p,f) or math.abs(p.Y-d0.Y)>10 then continue end
+if not q3(p,f) or math.abs(p.Y-d0.Y)>10 then continue end
 if x.Transparency>=0.99 and not x:FindFirstChildOfClass("Decal") and not x:FindFirstChildOfClass("SurfaceGui") then continue end
-local d=w1(d0,p)
+local d=v1(d0,p)
 if k=="precise" then
-if not dc(x) then
-table.insert(O6,p)
+if not ec(x) then
+table.insert(Q6,p)
 continue
 end
-ec(x)
-if g0.preciseLast and P7[x].index~=3 then
-table.insert(O6,p)
+fc(x)
+if g0.preciseLast and R7[x].index~=3 then
+table.insert(Q6,p)
 continue
 end
-if G6[x] or (x.Color.G>x.Color.R*1.4 and x.Color.G>x.Color.B*1.4) then continue end
-if d>g0.radius and P0~=x and not (h1>0 and h1<3) then continue end
+if I6[x] or (x.Color.G>x.Color.R*1.4 and x.Color.G>x.Color.B*1.4) then continue end
+if d>g0.radius and P0~=x and not (g1>0 and g1<3) then continue end
 elseif k=="bubble" then
 if d>g0.radius then continue end
 else continue end
-if (u1[x] or 0)>b0 then continue end
-if hf(p,x) and math.abs(d0.Y-p.Y)<5 then
+if (t1[x] or 0)>b0 then continue end
+if lf(p,x) and math.abs(d0.Y-p.Y)<5 then
 if k=="precise" then
-G6[x]=true;h1=g0.preciseLast and 3 or h1%3+1;ac=b0
+I6[x]=true;g1=g0.preciseLast and 3 or g1%3+1;bc=b0
 end
-u1[x]=k=="bubble" and math.huge or b0+0.45
+t1[x]=k=="bubble" and math.huge or b0+0.45
 continue
 end
-if not m4(d0,p) then continue end
+if not o4(d0,p) then continue end
 if k=="precise" then
-if d<S7 then R7,S7=x,d end
-elseif d<N6 then M6,N6=x,d end
+if d<U7 then T7,U7=x,d end
+elseif d<P6 then O6,P6=x,d end
 end
 if L0 then
-if m2>0 then L0.empty=nil else L0.empty=L0.empty or b0 end
+if l2>0 then L0.empty=nil else L0.empty=L0.empty or b0 end
 if (L0.empty and b0-L0.empty>=0.38) or b0-L0.t>12 then
-L0=nil;d3=b0;o1=nil
+L0=nil;h3=b0;n1=nil
 end
 end
-if R7 then
-o1,A1,H5,q0=R7,"precise",nil,R7.Position
-if #O6>0 then
-local function V7(a,b)
-local a1=E1(b-a)
-for _,p in ipairs(O6) do
-local u=math.clamp(E1(p-a):Dot(a1)/math.max(0.001,a1:Dot(a1)),0,1)
-if u>0 and w1(a+a1*u,p)<3.2 then return false end
+if T7 then
+n1,z1,K5,q0=T7,"precise",nil,T7.Position
+if #Q6>0 then
+local function X7(a,b)
+local K0=D1(b-a)
+for _,p in ipairs(Q6) do
+local u=math.clamp(D1(p-a):Dot(K0)/math.max(0.001,K0:Dot(K0)),0,1)
+if u>0 and v1(a+K0*u,p)<3.2 then return false end
 end
 return true
 end
-if not V7(d0,q0) then
-local a1=E1(q0-d0)
-local q3=Vector3.new(-a1.Z,0,a1.X)*(1/math.max(1,a1.Magnitude))
-local D9,lc=nil,math.huge
-for _,p in ipairs(O6) do
-for _,w2 in ipairs({5,-5,8,-8,12,-12}) do
-local q=Vector3.new(p.X,d0.Y,p.Z)+q3*w2
-local I4=w1(d0,q)+w1(q,q0)
-if I4<lc and p3(q,f) and m4(d0,q) and m4(q,q0)
-and V7(d0,q) and V7(q,q0) then D9,lc=q,I4 end
+if not X7(d0,q0) then
+local K0=D1(q0-d0)
+local B2=Vector3.new(-K0.Z,0,K0.X)*(1/math.max(1,K0.Magnitude))
+local D9,mc=nil,math.huge
+for _,p in ipairs(Q6) do
+for _,v2 in ipairs({5,-5,8,-8,12,-12}) do
+local q=Vector3.new(p.X,d0.Y,p.Z)+B2*v2
+local O2=v1(d0,q)+v1(q,q0)
+if O2<mc and q3(q,f) and o4(d0,q) and o4(q,q0)
+and X7(d0,q) and X7(q,q0) then D9,mc=q,O2 end
 end
 end
-if D9 then q0=D9 else P0=nil;i4=nil;return false end
+if D9 then q0=D9 else P0=nil;k4=nil;return false end
 else
-q0=J4(q0,E1(q0-d0)*(1/math.max(0.001,S7)),V7)
-end
-else
-q0=J4(q0,E1(q0-d0)*(1/math.max(0.001,S7)))
+q0=K4(q0,D1(q0-d0)*(1/math.max(0.001,U7)),X7)
 end
 else
-if M6 and (not o1 or N6<L6) then
-o1,A1,H5,q0,L6=M6,"bubble",nil,J4(M6.Position,E1(M6.Position-d0)*(1/math.max(0.001,N6))),N6
+q0=K4(q0,D1(q0-d0)*(1/math.max(0.001,U7)))
 end
-if o1 or L0 then
-local o4,n,X1=A0.bestToken(r,f,gf)
-if X1 and (not o1 or w1(d0,o4.Position)<=L6) then
-A0.preferred={o4,n}
-P0=nil;i4=nil
+else
+if O6 and (not n1 or P6<N6) then
+n1,z1,K5,q0,N6=O6,"bubble",nil,K4(O6.Position,D1(O6.Position-d0)*(1/math.max(0.001,P6))),P6
+end
+if n1 or L0 then
+local q4,n,W1=z0.bestToken(r,f,kf)
+if W1 and (not n1 or v1(d0,q4.Position)<=N6) then
+z0.preferred={q4,n}
+P0=nil;k4=nil
 return false
 end
 end
 end
 if ui.live.Text~="" then ui.live.Text="" end
-if not o1 then
+if not n1 then
 P0=nil
-if K6 and (A9 or g0.digBloom) and not L0 and not d3 and f then
-local n1,mc,l2=nil,nil,math.huge
-for W7,J2 in pairs(O4) do
+if M6 and (A9 or g0.digBloom) and not L0 and not h3 and f then
+local m1,nc,k2=nil,nil,math.huge
+for Y7,J2 in pairs(P4) do
 local q=Vector3.new(J2.X,d0.Y,J2.Z)
-local d=w1(d0,q)
-if not W7.Parent or d>g0.radius or d>=l2 or not p3(q,f) or not m4(d0,q) then continue end
-local nc=false
-for _,b in ipairs(j4) do if b.plant==W7 then nc=true;break end end
-if not nc and (u1[W7] or 0)<=b0 then n1,mc,l2=W7,q,d end
+local d=v1(d0,q)
+if not Y7.Parent or d>g0.radius or d>=k2 or not q3(q,f) or not o4(d0,q) then continue end
+local oc=false
+for _,b in ipairs(l4) do if b.plant==Y7 then oc=true;break end end
+if not oc and (t1[Y7] or 0)<=b0 then m1,nc,k2=Y7,q,d end
 end
-if n1 then
-if A0.tree~=n1 or l2<A0.treeBest-0.6 then
-A0.tree,A0.treeBest,A0.treeAt=n1,l2,b0
-elseif b0-A0.treeAt>(l2<=4 and 12 or 2) then
-u1[n1]=b0+5;A0.tree=nil;return false
+if m1 then
+if z0.tree~=m1 or k2<z0.treeBest-0.6 then
+z0.tree,z0.treeBest,z0.treeAt=m1,k2,b0
+elseif b0-z0.treeAt>(k2<=4 and 12 or 2) then
+t1[m1]=b0+5;z0.tree=nil;return false
 end
-n0(z0,"Đào cây Petal")
-if l2>4 then go(h,mc,b0)
+n0(y0,"Đào cây Petal")
+if k2>4 then go(h,nc,b0)
 else a0.digBloomOnce(b0) end
 return true
 end
 end
-A0.tree=nil;i4=nil
+z0.tree=nil;k4=nil
 return false
 end
-if H5 then L0=H5 end
-if H5 then
-local g1=N7[o1]
-if not g1.axis then
-local S4=E1(g1.landing-d0)
-g1.axis=S4*(1/math.max(0.001,S4.Magnitude))
-g1.point=g1.landing
-g1.started=b0
-g1.refine=g1.v.Magnitude<0.01
-g1.deadline=b0+math.clamp(S4.Magnitude/math.max(8,h.WalkSpeed or 16)+0.65,0.85,4)
+if K5 then L0=K5 end
+if K5 then
+local f1=P7[n1]
+if not f1.axis then
+local T4=D1(f1.landing-d0)
+f1.axis=T4*(1/math.max(0.001,T4.Magnitude))
+f1.point=f1.landing
+f1.started=b0
+f1.refine=f1.v.Magnitude<0.01
+f1.deadline=b0+math.clamp(T4.Magnitude/math.max(8,h.WalkSpeed or 16)+0.65,0.85,4)
 end
-P0=o1
-n0(z0,"Petal • "..math.floor(w1(d0,q0)).." stud")
+P0=n1
+n0(y0,"Petal • "..math.floor(v1(d0,q0)).." stud")
 go(h,q0,b0)
 return true
 end
-local d=w1(d0,o1.Position)
-if P0~=o1 or d<C0-0.6 then P0=o1;j1=b0;C0=d
-elseif b0-j1>1.15 then u1[o1]=b0+1.2;P0=nil;i4=nil;return false end
-n0(z0,n4[A1].." • "..math.floor(d).." stud")
+local d=v1(d0,n1.Position)
+if P0~=n1 or d<C0-0.6 then P0=n1;i1=b0;C0=d
+elseif b0-i1>1.15 then t1[n1]=b0+1.2;P0=nil;k4=nil;return false end
+n0(y0,p4[z1].." • "..math.floor(d).." stud")
 go(h,q0,b0)
 return true
 end
 end
-We()
+Ze()
 do
-local V1={{-1,-1},{0,-1},{1,-1},{1,0},{1,1},{0,1},{-1,1},{-1,0},{0,0}}
-local f0,q0,Y0,z1,y0,E9=nil,nil,nil,0,0,0
-local function T1(a,b)
+local U1={{-1,-1},{0,-1},{1,-1},{1,0},{1,1},{0,1},{-1,1},{-1,0},{0,0}}
+local f0,q0,Y0,y1,x0,E9=nil,nil,nil,0,0,0
+local function S1(a,b)
 return math.sqrt((a.X-b.X)^2+(a.Z-b.Z)^2)
 end
-function A0.stopPatrol()
+function z0.stopPatrol()
 q0=nil
 end
-function A0.patrol(h,r,f)
+function z0.patrol(h,r,f)
 local p,b0=r.Position,os.clock()
-if f0~=f then f0,q0,z1=f,nil,0 end
-local m1=math.clamp(h.WalkSpeed*0.13,4,12)
+if f0~=f then f0,q0,y1=f,nil,0 end
+local l1=math.clamp(h.WalkSpeed*0.13,4,12)
 if q0 then
-if T1(Y0,p)>1 then Y0,y0=p,b0 end
-if T1(p,q0)>m1 and b0-y0<0.65 and A0.safe(p,q0) then
+if S1(Y0,p)>1 then Y0,x0=p,b0 end
+if S1(p,q0)>l1 and b0-x0<0.65 and z0.safe(p,q0) then
 if b0-E9>0.45 then h:MoveTo(q0);E9=b0 end
 return
 end
 q0=nil
 end
-for _,u6 in ipairs({0.29,0.15}) do
-for _=1,#V1 do
-z1=z1%#V1+1
-local w2=V1[z1]
-local q=Vector3.new(f.pos.X+w2[1]*f.sizeX*u6,p.Y,f.pos.Z+w2[2]*f.sizeZ*u6)
-if T1(p,q)>m1+1 and g2(q,f) and A0.safe(p,q) then
-q0,Y0,y0,E9=q,p,b0,b0
+for _,w6 in ipairs({0.29,0.15}) do
+for _=1,#U1 do
+y1=y1%#U1+1
+local v2=U1[y1]
+local q=Vector3.new(f.pos.X+v2[1]*f.sizeX*w6,p.Y,f.pos.Z+v2[2]*f.sizeZ*w6)
+if S1(p,q)>l1+1 and f2(q,f) and z0.safe(p,q) then
+q0,Y0,x0,E9=q,p,b0,b0
 h:MoveTo(q)
 return
 end
@@ -2959,96 +2990,96 @@ end
 h:Move(Vector3.zero,false)
 end
 end
-local function X7(s0,i1,jf)
-if L7 then Ve() end
+local function Z7(s0,h1,mf)
+if N7 then Ye() end
 local b0,d0=os.clock(),s0.Position
-local C0,oc,X1,T1=nil,nil,false,math.huge
-for N0 in pairs(C5) do
-if not N0.Parent then C5[N0]=nil;continue end
-if N0==jf or not f4.allowed(N0,b0) then continue end
+local C0,pc,W1,S1=nil,nil,false,math.huge
+for N0 in pairs(F5) do
+if not N0.Parent then F5[N0]=nil;continue end
+if N0==mf or not h4.allowed(N0,b0) then continue end
 local p=N0.Position
 local d=(d0.X-p.X)^2+(d0.Z-p.Z)^2
-if X1 and d>=T1 then continue end
+if W1 and d>=S1 then continue end
 local id=h9(N0)
-local F9=id~=nil and W5[id]==true
-if (X1 and not F9) or (X1==F9 and d>=T1) then continue end
-if g2(p,i1) and A0.safe(d0,p) then
-C0,oc,X1,T1=N0,id,F9,d
+local F9=id~=nil and Y5[id]==true
+if (W1 and not F9) or (W1==F9 and d>=S1) then continue end
+if f2(p,h1) and z0.safe(d0,p) then
+C0,pc,W1,S1=N0,id,F9,d
 end
 end
-if C0 then return C0,o7[oc] or (X1 and "⭐" or "🍯"),X1 end
+if C0 then return C0,q7[pc] or (W1 and "⭐" or "🍯"),W1 end
 return nil,nil,false
 end
-A0.bestToken=X7
-local function kf()
+z0.bestToken=Z7
+local function nf()
 local G9={}
-local function T4(v) return Vector3.new(v.X,0,v.Z) end
-local function lf(p,G0,c0)
-local H9=G0.Y-p.Y
-local I9=T4(G0-p).Magnitude
+local function U4(v) return Vector3.new(v.X,0,v.Z) end
+local function of(p,F0,c0)
+local H9=F0.Y-p.Y
+local I9=U4(F0-p).Magnitude
 if I9<45 or I9>1100 then return nil end
 if H9<=-32 then return "Glide" end
 if c0=="Hive" or H9<24 then return nil end
-local pc=workspace:FindFirstChild("Toys")
-if not pc then return nil end
-local C0,d4,U1=nil,nil,math.huge
-for _,l3 in ipairs({"Red Cannon","Blue Cannon","Yellow Cannon"}) do
-local n2=pc:FindFirstChild(l3)
-local B0=n2 and n2:FindFirstChild("Platform")
+local qc=workspace:FindFirstChild("Toys")
+if not qc then return nil end
+local C0,f4,T1=nil,nil,math.huge
+for _,n3 in ipairs({"Red Cannon","Blue Cannon","Yellow Cannon"}) do
+local m2=qc:FindFirstChild(n3)
+local B0=m2 and m2:FindFirstChild("Platform")
 if not B0 or not B0:IsA("BasePart") then continue end
-local L2=T4(B0.Position-p).Magnitude
-local A6=B0.Position.Y-p.Y
-if A6>22 or A6< -32 or L2>330 then continue end
-local mf=T4(G0-B0.Position).Magnitude
-local J9=L2+math.abs(A6)*2+mf*0.18
-if (c0=="Mountain Top Field" or c0=="Coconut Field" or c0=="Pepper Patch") and l3=="Red Cannon" then J9-=80 end
-if J9<U1 and (L2<I9 or H9>70) then
-C0,d4,U1=l3,B0,J9
+local L2=U4(B0.Position-p).Magnitude
+local C6=B0.Position.Y-p.Y
+if C6>22 or C6< -32 or L2>330 then continue end
+local pf=U4(F0-B0.Position).Magnitude
+local J9=L2+math.abs(C6)*2+pf*0.18
+if (c0=="Mountain Top Field" or c0=="Coconut Field" or c0=="Pepper Patch") and n3=="Red Cannon" then J9-=80 end
+if J9<T1 and (L2<I9 or H9>70) then
+C0,f4,T1=n3,B0,J9
 end
 end
-return C0,d4
+return C0,f4
 end
-local function q9(h,r,B0,i0)
-local function K9() return not B0.Parent or i0() end
-if not G1(h,r,B0.Position,K9,3,false) or K9() then return false end
+local function q9(h,r,B0,j0)
+local function K9() return not B0.Parent or j0() end
+if not F1(h,r,B0.Position,K9,3,false) or K9() then return false end
 h:Move(Vector3.zero)
 task.wait(0.15)
-return not K9() and T4(B0.Position-r.Position).Magnitude<6 and math.abs(B0.Position.Y-r.Position.Y)<7
+return not K9() and U4(B0.Position-r.Position).Magnitude<6 and math.abs(B0.Position.Y-r.Position.Y)<7
 end
-local function nf(h,r,G0,c0,P6,i0)
+local function qf(h,r,F0,c0,R6,j0)
 local X0=os.clock()
-local H4=r.Position
-local I2,I5=false,false
-local z2
-if P6 then B5() else h:Move(T4(G0-H4).Unit,false);h.Jump=true end
-while not i0() and os.clock()-X0<32 do
-local J5=os.clock()-X0
+local J4=r.Position
+local I2,L5=false,false
+local y2
+if R6 then E5() else h:Move(U4(F0-J4).Unit,false);h.Jump=true end
+while not j0() and os.clock()-X0<32 do
+local M5=os.clock()-X0
 local p,v=r.Position,r.AssemblyLinearVelocity
-local S0=T4(G0-p)
-local Q6=h.FloorMaterial==Enum.Material.Air
-if Q6 and (not P6 or p.Y-H4.Y>7 or v.Y>30) then I2=true end
-if not I2 and J5>(P6 and 2.4 or 0.9) then break end
-if I2 and not Q6 then
-z2=z2 or os.clock()
-if os.clock()-z2>0.12 then break end
-else z2=nil end
-if I2 and Q6 then
-local R4=p.Y-G0.Y
-local qc=T4(v)
-local of=v.Y< -1
-local pf=(v.Y+math.sqrt(v.Y*v.Y+2*workspace.Gravity*math.max(0,R4)))/workspace.Gravity
-local qf=(S0-qc*pf).Magnitude
-local rf=P6 and R4>0 and qf<27 and S0.Magnitude>12
-if not I5 and of and R4>6 and not rf and not x2:GetFocusedTextBox() then
-I5=true
-B2:SendKeyEvent(true,Enum.KeyCode.Space,false,game,0)
+local S0=U4(F0-p)
+local S6=h.FloorMaterial==Enum.Material.Air
+if S6 and (not R6 or p.Y-J4.Y>7 or v.Y>30) then I2=true end
+if not I2 and M5>(R6 and 2.4 or 0.9) then break end
+if I2 and not S6 then
+y2=y2 or os.clock()
+if os.clock()-y2>0.12 then break end
+else y2=nil end
+if I2 and S6 then
+local S4=p.Y-F0.Y
+local rc=U4(v)
+local rf=v.Y< -1
+local sf=(v.Y+math.sqrt(v.Y*v.Y+2*workspace.Gravity*math.max(0,S4)))/workspace.Gravity
+local tf=(S0-rc*sf).Magnitude
+local uf=R6 and S4>0 and tf<27 and S0.Magnitude>12
+if not L5 and rf and S4>6 and not uf and not w2:GetFocusedTextBox() then
+L5=true
+A2:SendKeyEvent(true,Enum.KeyCode.Space,false,game,0)
 task.wait(0.055)
-B2:SendKeyEvent(false,Enum.KeyCode.Space,false,game,0)
-n0(z0,"Dù • "..c0)
+A2:SendKeyEvent(false,Enum.KeyCode.Space,false,game,0)
+n0(y0,"Dù • "..c0)
 end
-if I5 or not P6 then
-local K4=S0-qc*0.14
-h:Move(K4.Magnitude>2 and K4.Unit or Vector3.zero,false)
+if L5 or not R6 then
+local L4=S0-rc*0.14
+h:Move(L4.Magnitude>2 and L4.Unit or Vector3.zero,false)
 end
 end
 task.wait(0.03)
@@ -3056,261 +3087,261 @@ end
 if h.Parent then h:Move(Vector3.zero,false) end
 return I2
 end
-function a0.airTravel(h,r,G0,c0,S2)
+function a0.airTravel(h,r,F0,c0,T2)
 if not g0.air or os.clock()<(G9[c0] or 0) then return end
-local function i0()
+local function j0()
 return not a0.scriptEnabled or not g0.air or (not a0.autoFarm and not a0.usingStation) or not r.Parent
-or h.Health<=0 or l0.Character~=r.Parent or S2()
+or h.Health<=0 or l0.Character~=r.Parent or T2()
 end
-if i0() or x2:GetFocusedTextBox() or h.FloorMaterial==Enum.Material.Air then return end
-local O1,B0=lf(r.Position,G0,c0)
-if not O1 then return end
+if j0() or w2:GetFocusedTextBox() or h.FloorMaterial==Enum.Material.Air then return end
+local N1,B0=of(r.Position,F0,c0)
+if not N1 then return end
 G9[c0]=os.clock()+25
-local ok,rc=pcall(function()
-n0(z0,B0 and ("Đến "..O1) or ("Bay về "..c0))
-if B0 and not q9(h,r,B0,i0) then return false end
-if i0() or x2:GetFocusedTextBox() then return false end
-return nf(h,r,G0,c0,B0~=nil,i0)
+local ok,sc=pcall(function()
+n0(y0,B0 and ("Đến "..N1) or ("Bay về "..c0))
+if B0 and not q9(h,r,B0,j0) then return false end
+if j0() or w2:GetFocusedTextBox() then return false end
+return qf(h,r,F0,c0,B0~=nil,j0)
 end)
 G9[c0]=os.clock()+15
-if not ok then warn("Cannon / Glider",rc) end
-if not i0() and (not ok or not rc) then z0.Text="Chuyển sang đường bộ" end
+if not ok then warn("Cannon / Glider",sc) end
+if not j0() and (not ok or not sc) then y0.Text="Chuyển sang đường bộ" end
 end
 end
-kf()
-local function sc(G0)
+nf()
+local function tc(F0)
 local D0=workspace:FindFirstChild("Balloons")
-local b1=D0 and D0:FindFirstChild("HiveBalloons")
-if not b1 then return nil end
-local L9,R6=0,false
-for _,b in ipairs(b1:GetChildren()) do
+local a1=D0 and D0:FindFirstChild("HiveBalloons")
+if not a1 then return nil end
+local L9,T6=0,false
+for _,b in ipairs(a1:GetChildren()) do
 local m0=b:FindFirstChild("BalloonRoot") or b:FindFirstChild("BalloonBody")
-if not m0 then R6=true; continue end
-local S0=m0.Position-G0
+if not m0 then T6=true; continue end
+local S0=m0.Position-F0
 if math.abs(S0.X)>14 or math.abs(S0.Z)>28 then continue end
 local o0=b
 for _,c0 in ipairs({"BalloonBody","GuiAttach","Gui","Bar","TextLabel"}) do
 o0=o0:FindFirstChild(c0)
 if not o0 then return nil end
 end
-local L1=o0.Text:gsub("<.->",""):match("^[^/]+") or ""
-local Y7=L1:match("[%d%.,]+")
-if not Y7 then return nil end
-local U2=tonumber((Y7:gsub("%D","")))
-if not U2 then return nil end
-L9+=U2
+local K1=o0.Text:gsub("<.->",""):match("^[^/]+") or ""
+local a8=K1:match("[%d%.,]+")
+if not a8 then return nil end
+local V2=tonumber((a8:gsub("%D","")))
+if not V2 then return nil end
+L9+=V2
 end
-if R6 and L9==0 then return nil end
+if T6 and L9==0 then return nil end
 return L9
 end
-local function sf(U4,O2,U2,b0,t3)
-if U4>0 then return false,nil end
-if not O2 then return true,nil end
-if U2~=0 then return false,nil end
-t3=t3 or b0
-return b0-t3>=3,t3
+local function vf(V4,P2,V2,b0,u3)
+if V4>0 then return false,nil end
+if not P2 then return true,nil end
+if V2~=0 then return false,nil end
+u3=u3 or b0
+return b0-u3>=3,u3
 end
 local function M9()
 local pg=l0:FindFirstChildOfClass("PlayerGui")
-local o2=pg and pg:FindFirstChild("ScreenGui")
-local K1=o2 and o2:FindFirstChild("ActivateButton")
-local s1=K1 and K1:FindFirstChild("TextBox")
-if not s1 or not K1.Visible then return nil end
-local I0=s1.Text:lower()
-if I0:find("stop making honey",1,true) then return "running" end
-if I0:find("make honey",1,true) then return "start" end
+local n2=pg and pg:FindFirstChild("ScreenGui")
+local J1=n2 and n2:FindFirstChild("ActivateButton")
+local r1=J1 and J1:FindFirstChild("TextBox")
+if not r1 or not J1.Visible then return nil end
+local H0=r1.Text:lower()
+if H0:find("stop making honey",1,true) then return "running" end
+if H0:find("make honey",1,true) then return "start" end
 end
-local V2 = false
+local W2 = false
 do
-local tc=game:GetService("ReplicatedStorage")
-local V4,Z7,K2,N9,O9
-local function uc(c0)
-local K0=tc:FindFirstChild(c0) or tc:FindFirstChild(c0,true)
-if not K0 or not K0:IsA("ModuleScript") then return end
-local ok,vc=pcall(require,K0)
-if ok and type(vc)=="table" then return vc end
+local uc=game:GetService("ReplicatedStorage")
+local W4,b8,K2,N9,O9
+local function vc(c0)
+local J0=uc:FindFirstChild(c0) or uc:FindFirstChild(c0,true)
+if not J0 or not J0:IsA("ModuleScript") then return end
+local ok,wc=pcall(require,J0)
+if ok and type(wc)=="table" then return wc end
 end
-local function K5(K0,S6,j0)
-if not K0 or type(K0[S6])~="function" then return end
+local function N5(J0,U6,i0)
+if not J0 or type(J0[U6])~="function" then return end
 local ok,v
-if j0==nil then ok,v=pcall(K0[S6]) else ok,v=pcall(K0[S6],j0) end
+if i0==nil then ok,v=pcall(J0[U6]) else ok,v=pcall(J0[U6],i0) end
 if ok and type(v)=="table" then return v end
-if j0==nil then ok,v=pcall(K0[S6],K0) else ok,v=pcall(K0[S6],K0,j0) end
+if i0==nil then ok,v=pcall(J0[U6],J0) else ok,v=pcall(J0[U6],J0,i0) end
 if ok and type(v)=="table" then return v end
 end
-local function wc()
+local function xc()
 local E0=workspace:FindFirstChild("OsTime")
 local n=E0 and tonumber(E0.Value)
 if n and n>1000000000 then return n end
 return workspace:GetServerTimeNow()
 end
-local function tf()
+local function wf()
 local b0=os.clock()
 if not N9 or b0-N9>15 then
 N9=b0
-V4=V4 or uc("ClientStatCache")
+W4=W4 or vc("ClientStatCache")
 end
-if g0.followBoost and not Z7 and (not O9 or b0-O9>15) then
+if g0.followBoost and not b8 and (not O9 or b0-O9>15) then
 O9=b0
-Z7=uc("BuffTileModule")
+b8=vc("BuffTileModule")
 end
-local x1=K5(V4,"Get") or (V4 and V4.ToyTimes and V4) or {}
-local I1=x1.ToyTimes
-if type(I1)~="table" then I1=K5(V4,"Get","ToyTimes") end
-if type(I1)=="table" and I1.ToyTimes then I1=I1.ToyTimes end
-if type(I1)=="table" and not I1.CoreStats and not I1.Eggs then K2=I1 else K2=nil end
-return x1
+local w1=N5(W4,"Get") or (W4 and W4.ToyTimes and W4) or {}
+local H1=w1.ToyTimes
+if type(H1)~="table" then H1=N5(W4,"Get","ToyTimes") end
+if type(H1)=="table" and H1.ToyTimes then H1=H1.ToyTimes end
+if type(H1)=="table" and not H1.CoreStats and not H1.Eggs then K2=H1 else K2=nil end
+return w1
 end
-local function a8(e)
+local function c8(e)
 if not e.pad then return end
 local m0=l0.Character and l0.Character:FindFirstChild("HumanoidRootPart")
 if not m0 or (m0.Position-e.pad.Position).Magnitude>6 then return end
-local o2=pg:FindFirstChild("ScreenGui")
-local K1=o2 and o2:FindFirstChild("ActivateButton")
-local s1=K1 and K1:FindFirstChild("TextBox")
-if not s1 or not K1.Visible then return end
-local I0=s1.Text:lower():gsub("<[^>]+>","")
+local n2=pg:FindFirstChild("ScreenGui")
+local J1=n2 and n2:FindFirstChild("ActivateButton")
+local r1=J1 and J1:FindFirstChild("TextBox")
+if not r1 or not J1.Visible then return end
+local H0=r1.Text:lower():gsub("<[^>]+>","")
 local c0=e.name:lower()
-if not I0:find(c0,1,true) or I0:find("ticket") or I0:find("cost") or I0:find("buy") then return end
-if c0=="field booster" and (I0:find("blue") or I0:find("red")) then return end
-local h,m,s=I0:match("(%d+):(%d%d):(%d%d)")
-if not h then m,s=I0:match("(%d+):(%d%d)") end
+if not H0:find(c0,1,true) or H0:find("ticket") or H0:find("cost") or H0:find("buy") then return end
+if c0=="field booster" and (H0:find("blue") or H0:find("red")) then return end
+local h,m,s=H0:match("(%d+):(%d%d):(%d%d)")
+if not h then m,s=H0:match("(%d+):(%d%d)") end
 if m and tonumber(s)<60 and (tonumber(m)>0 or tonumber(s)>0 or (tonumber(h) or 0)>0) then return (tonumber(h) or 0)*3600+tonumber(m)*60+tonumber(s) end
-local uf,vf,wf=I0:match("(%d+)%s*h"),I0:match("(%d+)%s*m"),I0:match("(%d+)%s*s")
-local u3=(tonumber(uf) or 0)*3600+(tonumber(vf) or 0)*60+(tonumber(wf) or 0)
-if u3>0 then return u3 end
-if I0:find("%d") or I0:find("wait") or I0:find("cooldown") or I0:find("require") then return end
-if I0:find("use "..c0,1,true) or I0:find("use the "..c0,1,true) then return 0 end
+local xf,yf,zf=H0:match("(%d+)%s*h"),H0:match("(%d+)%s*m"),H0:match("(%d+)%s*s")
+local v3=(tonumber(xf) or 0)*3600+(tonumber(yf) or 0)*60+(tonumber(zf) or 0)
+if v3>0 then return v3 end
+if H0:find("%d") or H0:find("wait") or H0:find("cooldown") or H0:find("require") then return end
+if H0:find("use "..c0,1,true) or H0:find("use the "..c0,1,true) then return 0 end
 end
-local function xf(x0,b0)
-local W1=a8(x0)
-if W1 and W1<=3600 then
-x0.wealthUntil=b0+W1
-elseif not x0.wealthUntil then
-x0.wealthUntil=b0+math.max(0,3600-time())
+local function Af(w0,b0)
+local V1=c8(w0)
+if V1 and V1<=3600 then
+w0.wealthUntil=b0+V1
+elseif not w0.wealthUntil then
+w0.wealthUntil=b0+math.max(0,3600-time())
 end
-local y0=K2 and K2[x0.name]
-if type(y0)=="table" then y0=y0.LastUse or y0.Time or y0.LastUsed end
-y0=tonumber(y0)
-if y0 and y0>1e12 then y0=y0/1000 end
-if y0 and y0>b0-3600 and y0<=b0 and y0>(x0.wealthStamp or 0) then
-x0.wealthStamp=y0
-if not W1 then x0.wealthUntil=math.max(x0.wealthUntil,y0+3600) end
+local x0=K2 and K2[w0.name]
+if type(x0)=="table" then x0=x0.LastUse or x0.Time or x0.LastUsed end
+x0=tonumber(x0)
+if x0 and x0>1e12 then x0=x0/1000 end
+if x0 and x0>b0-3600 and x0<=b0 and x0>(w0.wealthStamp or 0) then
+w0.wealthStamp=x0
+if not V1 then w0.wealthUntil=math.max(w0.wealthUntil,x0+3600) end
 end
-return math.clamp(math.ceil(x0.wealthUntil-b0),0,3600)
+return math.clamp(math.ceil(w0.wealthUntil-b0),0,3600)
 end
-local function T7(x0,n2,b0)
-if x0.name=="Wealth Clock" then return xf(x0,b0) end
-if not n2 or n2:FindFirstChild("CostType") or n2:FindFirstChild("CostAmount") then return end
-local xc=n2:FindFirstChild("Cooldown")
-local b8=xc and tonumber(xc.Value)
-if not b8 or b8<=0 then return end
-local W1=a8(x0)
-if W1 and W1>0 and W1<=b8+1 then x0.observedUntil=b0+W1 end
-if x0.observedUntil and x0.observedUntil>b0 then return math.ceil(x0.observedUntil-b0) end
-local y0=K2 and K2[x0.name]
-if y0==nil then
-local b1=l0:FindFirstChild("ToyTimes")
-local v=b1 and b1:FindFirstChild(x0.name)
-if v then y0=v.Value elseif K2 then return 0
-elseif x0.knownUntil and x0.knownUntil>b0 then return math.ceil(x0.knownUntil-b0)
-elseif W1==0 then return 0 else return end
+local function V7(w0,m2,b0)
+if w0.name=="Wealth Clock" then return Af(w0,b0) end
+if not m2 or m2:FindFirstChild("CostType") or m2:FindFirstChild("CostAmount") then return end
+local yc=m2:FindFirstChild("Cooldown")
+local d8=yc and tonumber(yc.Value)
+if not d8 or d8<=0 then return end
+local V1=c8(w0)
+if V1 and V1>0 and V1<=d8+1 then w0.observedUntil=b0+V1 end
+if w0.observedUntil and w0.observedUntil>b0 then return math.ceil(w0.observedUntil-b0) end
+local x0=K2 and K2[w0.name]
+if x0==nil then
+local a1=l0:FindFirstChild("ToyTimes")
+local v=a1 and a1:FindFirstChild(w0.name)
+if v then x0=v.Value elseif K2 then return 0
+elseif w0.knownUntil and w0.knownUntil>b0 then return math.ceil(w0.knownUntil-b0)
+elseif V1==0 then return 0 else return end
 end
-if type(y0)=="table" then y0=y0.LastUse or y0.Time or y0.LastUsed end
-y0=tonumber(y0)
-if not y0 then return end
-if y0==0 then return 0 end
-if y0>1e12 then y0=y0/1000 end
-if y0<1000000000 or y0>b0+10 then return end
-x0.knownUntil=b8+y0
-return math.max(0,math.ceil(x0.knownUntil-b0))
+if type(x0)=="table" then x0=x0.LastUse or x0.Time or x0.LastUsed end
+x0=tonumber(x0)
+if not x0 then return end
+if x0==0 then return 0 end
+if x0>1e12 then x0=x0/1000 end
+if x0<1000000000 or x0>b0+10 then return end
+w0.knownUntil=d8+x0
+return math.max(0,math.ceil(w0.knownUntil-b0))
 end
-local function yc(n)
+local function zc(n)
 if not n then return "Chưa rõ" end
 if n<=0 then return "Sẵn sàng" end
 return string.format("%02d:%02d:%02d",math.floor(n/3600),math.floor(n/60)%60,n%60)
 end
-local function c8(t,b0)
+local function e8(t,b0)
 if type(t)~="table" then return end
-local J1=tonumber(t.EndTime or t.Expiration or t.ExpiresAt or t.TimerEnd)
+local I1=tonumber(t.EndTime or t.Expiration or t.ExpiresAt or t.TimerEnd)
 local X0=tonumber(t.TimerStart or t.StartTime or t.Start)
-local u3=tonumber(t.TimerDur or t.Duration or t.Dur)
-if not J1 and X0 and u3 then J1=X0+u3 end
-if J1 and J1>b0 and J1<b0+86400 then return J1 end
-if X0 and u3 and X0>0 and X0<1000000000 and u3>0 and u3<=86400 then
-local d8=workspace:FindFirstChild("ServerTime")
-local t0=d8 and tonumber(d8.Value)
-if t0 and t0>=X0 and t0<X0+u3 then return b0+X0+u3-t0 end
+local v3=tonumber(t.TimerDur or t.Duration or t.Dur)
+if not I1 and X0 and v3 then I1=X0+v3 end
+if I1 and I1>b0 and I1<b0+86400 then return I1 end
+if X0 and v3 and X0>0 and X0<1000000000 and v3>0 and v3<=86400 then
+local f8=workspace:FindFirstChild("ServerTime")
+local t0=f8 and tonumber(f8.Value)
+if t0 and t0>=X0 and t0<X0+v3 then return b0+X0+v3-t0 end
 end
 end
-local function yf(x1,b0)
-local D1={}
-for c0 in pairs(f1) do
+local function Bf(w1,b0)
+local C1={}
+for c0 in pairs(e1) do
 local o0=c0.." Boost"
-local p0=type(x1.FieldBoosts)=="table" and x1.FieldBoosts[c0]
-local e8=x1.ActiveBuffs or x1.Buffs
-local J1=c8(p0,b0) or c8(type(e8)=="table" and e8[o0],b0)
-if not J1 and Z7 then
-local f3=K5(Z7,"GetBuffTile",o0)
-J1=c8(f3,b0) or c8(f3 and f3.Timer,b0)
+local p0=type(w1.FieldBoosts)=="table" and w1.FieldBoosts[c0]
+local g8=w1.ActiveBuffs or w1.Buffs
+local I1=e8(p0,b0) or e8(type(g8)=="table" and g8[o0],b0)
+if not I1 and b8 then
+local X2=N5(b8,"GetBuffTile",o0)
+I1=e8(X2,b0) or e8(X2 and X2.Timer,b0)
 end
-if J1 then D1[c0]=J1 end
+if I1 then C1[c0]=I1 end
 end
-return D1
+return C1
 end
-local v3={}
-local function G3()
+local w3={}
+local function K3()
 if not a0.readingStats then
 a0.readingStats=true
 task.spawn(function()
-local ok,p0=pcall(tf)
+local ok,p0=pcall(wf)
 if ok then a0.machineStats=p0 else K2=nil end
 a0.readingStats=false
 end)
 end
-local x1=a0.machineStats or {}
-local b0=wc()
-local b1=workspace:FindFirstChild("Toys")
-local r5=false
-for _,x0 in ipairs(ui.stations) do
-local n2=b1 and b1:FindFirstChild(x0.name)
-local B0=n2 and n2:FindFirstChild("Platform")
-x0.pad=B0 and B0:IsA("BasePart") and B0 or nil
-local cd=n2 and n2:FindFirstChild("Cooldown")
-x0.free=n2 and (x0.name=="Wealth Clock" or (cd and (tonumber(cd.Value) or 0)>0)) and not n2:FindFirstChild("CostType") and not n2:FindFirstChild("CostAmount")
-x0.left=T7(x0,n2,b0)
-x0.sample=os.clock()
-r5=r5 or x0.left~=nil
-local r0=yc(x0.left)
-if not x0.pad and x0.name~="Wealth Clock" then r0="Thiếu máy"
-elseif x0.pad and not x0.free then r0="Bỏ qua"
-elseif (x0.left or 0)==0 and (x0.retry or 0)>os.clock() then r0="Thử lại sau"
-elseif x0.left==nil then r0=a0.usingStation==x0 and "Đang kiểm tra" or "Cần đến máy" end
-n0(x0.clock,r0)
-x0.clock.TextColor3=r0=="Sẵn sàng" and Color3.fromRGB(107,232,177) or e0[6]
+local w1=a0.machineStats or {}
+local b0=xc()
+local a1=workspace:FindFirstChild("Toys")
+local u5=false
+for _,w0 in ipairs(ui.stations) do
+local m2=a1 and a1:FindFirstChild(w0.name)
+local B0=m2 and m2:FindFirstChild("Platform")
+w0.pad=B0 and B0:IsA("BasePart") and B0 or nil
+local cd=m2 and m2:FindFirstChild("Cooldown")
+w0.free=m2 and (w0.name=="Wealth Clock" or (cd and (tonumber(cd.Value) or 0)>0)) and not m2:FindFirstChild("CostType") and not m2:FindFirstChild("CostAmount")
+w0.left=V7(w0,m2,b0)
+w0.sample=os.clock()
+u5=u5 or w0.left~=nil
+local r0=zc(w0.left)
+if not w0.pad and w0.name~="Wealth Clock" then r0="Thiếu máy"
+elseif w0.pad and not w0.free then r0="Bỏ qua"
+elseif (w0.left or 0)==0 and (w0.retry or 0)>os.clock() then r0="Thử lại sau"
+elseif w0.left==nil then r0=a0.usingStation==w0 and "Đang kiểm tra" or "Cần đến máy" end
+n0(w0.clock,r0)
+w0.clock.TextColor3=r0=="Sẵn sàng" and Color3.fromRGB(107,232,177) or e0[6]
 end
 ui.stationCounts()
 if g0.followBoost then
-local ok,e8=pcall(yf,x1,b0)
-if ok then v3=e8 end
+local ok,g8=pcall(Bf,w1,b0)
+if ok then w3=g8 end
 end
-if a0.boost and (not g0.followBoost or a0.boost.untilTime<=os.clock() or a0.boost.expires<=b0 or a0.boost.base~=M1[1]) then a0.boost=nil end
+if a0.boost and (not g0.followBoost or a0.boost.untilTime<=os.clock() or a0.boost.expires<=b0 or a0.boost.base~=L1[1]) then a0.boost=nil end
 if a0.oneShot then ui.stationInfo.Text="Use All • Đã dùng "..a0.oneShot.ok.."/"..a0.oneShot.total.."   "..(a0.usingStation and a0.usingStation.short or "")
 elseif a0.boost then
-ui.stationInfo.Text="Buff • "..a0.boost.name.."   "..yc(math.ceil(a0.boost.expires-b0))
+ui.stationInfo.Text="Buff • "..a0.boost.name.."   "..zc(math.ceil(a0.boost.expires-b0))
 elseif a0.note and os.clock()<a0.noteUntil then ui.stationInfo.Text=a0.note
-elseif not r5 then ui.stationInfo.Text="Chỉ đọc và dùng máy tại chỗ khi có nút E"
+elseif not u5 then ui.stationInfo.Text="Chỉ đọc và dùng máy tại chỗ khi có nút E"
 elseif not g0.autoBooster and not g0.autoDispenser then ui.stationInfo.Text="Mở config để chọn máy"
 else ui.stationInfo.Text="Auto chỉ dùng máy miễn phí tại chỗ khi có nút E" end
 end
-local function p1(I0)
-a0.note=I0;a0.noteUntil=os.clock()+6
-ui.stationInfo.Text=I0
+local function o1(H0)
+a0.note=H0;a0.noteUntil=os.clock()+6
+ui.stationInfo.Text=H0
 end
-local function O2()
-local o2=pg:FindFirstChild("ScreenGui")
-local K1=o2 and o2:FindFirstChild("ActivateButton")
-if K1 and K1.Visible then return true end
+local function P2()
+local n2=pg:FindFirstChild("ScreenGui")
+local J1=n2 and n2:FindFirstChild("ActivateButton")
+if J1 and J1.Visible then return true end
 if (a0.autoQuest and a0.autoFarm) or a0.oneShot or a0.boost or a0.usingStation then return true end
 if not a0.minimized and a0.activeTab=="misc" and os.clock()>=(a0.resumeUI or 0) then return true end
 for _,e in ipairs(ui.stations) do if g0[e.key] and g0[e.master] then return true end end
@@ -3318,62 +3349,62 @@ return false
 end
 task.spawn(function()
 while a0.scriptEnabled do
-if O2() then
-local ok,W2=pcall(G3)
+if P2() then
+local ok,Y2=pcall(K3)
 if not ok then
 for _,e in ipairs(ui.stations) do e.left=nil;e.clock.Text="Chưa rõ" end
-p1("Không đọc được cooldown")
-if not a0.stationError then warn(W2);a0.stationError=true end
+o1("Không đọc được cooldown")
+if not a0.stationError then warn(Y2);a0.stationError=true end
 end
 end
 task.wait(1)
 end
 end)
 local P9=0
-local function zc(e)
+local function Ac(e)
 return g0[e.key] and e.free and e.pad and e.pad.Parent and (e.left==nil or e.left==0)
-and not x2:GetFocusedTextBox() and a8(e)==0
+and not w2:GetFocusedTextBox() and c8(e)==0
 and os.clock()-(e.sample or 0)<3 and (e.retry or 0)<=os.clock()
 end
-local function Ac(e)
-if not zc(e) then return false end
+local function Bc(e)
+if not Ac(e) then return false end
 if a0.oneShot then return a0.oneShot.pending[e]==true end
 return g0[e.master] and not (e.booster and a0.boost and g0.followBoost)
 end
 local function Q9()
-local v1=a0.oneShot
-if not v1 then return end
+local u1=a0.oneShot
+if not u1 then return end
 a0.oneShot=nil
 ui.once.Text="Use All"
-p1("Use All • Đã xác nhận "..v1.ok.."/"..v1.total.." máy")
+o1("Use All • Đã xác nhận "..u1.ok.."/"..u1.total.." máy")
 end
 ui.once.Activated:Connect(function()
 if a0.oneShot then Q9();return end
-if a0.usingStation then p1("Đang sử dụng máy, hãy đợi hoàn tất");return end
-G3()
-local v1={pending={},total=0,ok=0}
+if a0.usingStation then o1("Đang sử dụng máy, hãy đợi hoàn tất");return end
+K3()
+local u1={pending={},total=0,ok=0}
 local V0=0
 for _,e in ipairs(ui.stations) do
 if g0[e.key] then V0+=1 end
-if zc(e) then v1.pending[e]=true;v1.total+=1 end
+if Ac(e) then u1.pending[e]=true;u1.total+=1 end
 end
-if v1.total==0 then
-p1(V0==0 and "Chọn máy trong config trước" or "Không có máy đã chọn nào hiện nút E sẵn sàng")
+if u1.total==0 then
+o1(V0==0 and "Chọn máy trong config trước" or "Không có máy đã chọn nào hiện nút E sẵn sàng")
 return
 end
-a0.oneShot=v1
+a0.oneShot=u1
 ui.once.Text="Dừng Use All"
 P9=0
 end)
-local function l2(r)
-if V2 or a0.usingStation or os.clock()<P9 then return end
-if a2 and a0.autoFarm then return end
+local function k2(r)
+if W2 or a0.usingStation or os.clock()<P9 then return end
+if Z1 and a0.autoFarm then return end
 if not a0.autoFarm and M9()=="running" then return end
-local C0,T1=nil,math.huge
+local C0,S1=nil,math.huge
 for _,e in ipairs(ui.stations) do
-if Ac(e) then
+if Bc(e) then
 local d=(e.pad.Position-r.Position).Magnitude
-if d<T1 then C0,T1=e,d end
+if d<S1 then C0,S1=e,d end
 end
 end
 if not C0 and a0.oneShot then Q9() end
@@ -3382,76 +3413,76 @@ end
 function a0.stationDue(r)
 if os.clock()<(a0.nextMachinePoll or 0) then return false end
 a0.nextMachinePoll=os.clock()+0.5
-return l2(r)~=nil
+return k2(r)~=nil
 end
-local function b2(e)
-if x2:GetFocusedTextBox() then return false end
-return a8(e)==0
+local function a2(e)
+if w2:GetFocusedTextBox() then return false end
+return c8(e)==0
 end
 function a0.visitStation(h,r)
-local e=l2(r)
+local e=k2(r)
 if not e then return false end
-local B0,H2,j5=e.pad,y1,M1[1]
+local B0,H2,m5=e.pad,x1,L1[1]
 local R9=false
-local v1=a0.oneShot
-local function f8()
-return H2~=y1 or not a0.scriptEnabled or V2 or (a2 and a0.autoFarm)
-or a0.oneShot~=v1 or (not v1 and not g0[e.master])
+local u1=a0.oneShot
+local function h8()
+return H2~=x1 or not a0.scriptEnabled or W2 or (Z1 and a0.autoFarm)
+or a0.oneShot~=u1 or (not u1 and not g0[e.master])
 or not g0[e.key] or not B0.Parent or not r.Parent or l0.Character~=r.Parent or h.Health<=0
-or j5~=M1[1] or B0.Parent:FindFirstChild("CostType")~=nil or B0.Parent:FindFirstChild("CostAmount")~=nil
+or m5~=L1[1] or B0.Parent:FindFirstChild("CostType")~=nil or B0.Parent:FindFirstChild("CostAmount")~=nil
 end
 a0.usingStation=e
-local function zf()
-if f8() or not Ac(e) or e.pad~=B0 or not b2(e) then return end
-local M3=v3
-local Bc=os.clock()
-B5()
+local function Cf()
+if h8() or not Bc(e) or e.pad~=B0 or not a2(e) then return end
+local Q3=w3
+local Cc=os.clock()
+E5()
 repeat
 task.wait(0.2)
-if f8() then return end
-if e.left and e.left>0 and e.sample>Bc then
+if h8() then return end
+if e.left and e.left>0 and e.sample>Cc then
 R9=true
 if e.booster and g0.followBoost then
-for c0,J1 in pairs(v3) do
-if J1>(M3[c0] or 0)+1 then
-a0.boost={name=c0,expires=J1,base=j5,untilTime=os.clock()+J1-wc()}
-p1("Buff • "..c0)
+for c0,I1 in pairs(w3) do
+if I1>(Q3[c0] or 0)+1 then
+a0.boost={name=c0,expires=I1,base=m5,untilTime=os.clock()+I1-xc()}
+o1("Buff • "..c0)
 return true
 end
 end
 else
-p1("Đã dùng "..e.short)
+o1("Đã dùng "..e.short)
 return true
 end
 end
-until os.clock()-Bc>5
+until os.clock()-Cc>5
 if R9 then
-p1("Đã dùng "..e.short.." • Chưa xác định được field buff")
+o1("Đã dùng "..e.short.." • Chưa xác định được field buff")
 return true
 end
 end
-local ok,k2=pcall(zf)
+local ok,j2=pcall(Cf)
 a0.usingStation=nil
-if v1 and v1==a0.oneShot then
-v1.pending[e]=nil
-if ok and k2 then v1.ok+=1 end
-if not next(v1.pending) then Q9() end
+if u1 and u1==a0.oneShot then
+u1.pending[e]=nil
+if ok and j2 then u1.ok+=1 end
+if not next(u1.pending) then Q9() end
 end
 P9=os.clock()+1
-if not ok then warn("BeeField station",k2) end
-if (not ok or not k2) and (not v1 or v1==a0.oneShot or not next(v1.pending)) then
-if not f8() or R9 or (v1 and not next(v1.pending)) then e.retry=os.clock()+45 end
-if not f8() then p1("Chưa xác nhận "..e.short.." • Thử lại sau") end
+if not ok then warn("BeeField station",j2) end
+if (not ok or not j2) and (not u1 or u1==a0.oneShot or not next(u1.pending)) then
+if not h8() or R9 or (u1 and not next(u1.pending)) then e.retry=os.clock()+45 end
+if not h8() then o1("Chưa xác nhận "..e.short.." • Thử lại sau") end
 end
 return true
 end
 end
 local S9 = false
-local function g8()
-A0.stopPatrol()
+local function i8()
+z0.stopPatrol()
 a0.autoFarm = not a0.autoFarm
-y1+=1
-A0.reset()
+x1+=1
+z0.reset()
 if not a0.autoFarm then
 local h=l0.Character and l0.Character:FindFirstChildOfClass("Humanoid")
 if h then h:Move(Vector3.zero) end
@@ -3461,76 +3492,78 @@ if a0.autoFarm then
 S9 = false
 end
 if not a0.autoFarm then a0.questPetals=nil;a0.questField=nil;a0.plannedQuest=nil;a0.retryQuest=nil end
-ze(a0.autoFarm)
+Ce(a0.autoFarm)
 end
-local function Af()
+local function Df()
 local u,c=UDim2.fromOffset,Color3.fromRGB
-local function F0(k1,x,y,w,h)
-local f=Instance.new("Frame",k1)
+local function A0(j1,x,y,w,h)
+local f=Instance.new("Frame",j1)
 f.Position=u(x,y);f.Size=u(w,h);f.BorderSizePixel=0
-f.BackgroundColor3=e0[7];H0(f,7)
+f.BackgroundColor3=e0[7];G0(f,7)
+if w>100 and h>28 then a0.rim(f,0.75) end
 return f
 end
-local function o0(k1,x,y,w,h,B1,I0,l3)
-local l=Instance.new("TextLabel",k1)
+local function o0(j1,x,y,w,h,A1,H0,n3)
+local l=Instance.new("TextLabel",j1)
 l.Position=u(x,y);l.Size=u(w,h);l.BackgroundTransparency=1
-l.TextColor3=l3 or e0[2];l.Font=Enum.Font.GothamMedium;l.TextSize=B1
+l.TextColor3=n3 or e0[2];l.Font=Enum.Font.GothamMedium;l.TextSize=A1
 l.TextXAlignment=Enum.TextXAlignment.Left;l.TextTruncate=Enum.TextTruncate.AtEnd
-l.Text=I0
+l.Text=H0
 return l
 end
-local k0=F0(P2,253,231,237,32)
+local k0=A0(Q2,253,231,237,32)
 o0(k0,8,0,82,32,12,"Auto Quest")
-local v2=U0(k0,u(139,3),u(94,26),"Danh sách ›")
-v2.TextSize=12;v2.BackgroundColor3=e0[3];H0(v2,5)
-local N3=F0(P2,510,-65,338,335)
-a0.shade(N3,4,1,90)
-N3.Visible=false
-local O0=o0(N3,14,4,275,32,15,"Danh sách quest")
-local c3=U0(N3,u(302,6),u(28,26),"×")
-c3.TextSize=18;H0(c3,5)
-local function Cc(on)
-N3.Visible=on
-v2.Text=on and "Thu gọn ‹" or "Danh sách ›"
+local u2=U0(k0,u(139,3),u(94,26),"Danh sách ›")
+u2.TextSize=12;u2.BackgroundColor3=e0[3];G0(u2,5)
+local x3=A0(Q2,510,-65,338,335)
+a0.shade(x3,4,1,90)
+a0.rim(x3,0.42)
+x3.Visible=false
+local O0=o0(x3,14,4,275,32,15,"Danh sách quest")
+local g3=U0(x3,u(302,6),u(28,26),"×")
+g3.TextSize=18;G0(g3,5)
+local function Dc(on)
+x3.Visible=on
+u2.Text=on and "Thu gọn ‹" or "Danh sách ›"
 end
-v2.Activated:Connect(function() Cc(not N3.Visible) end)
-c3.Activated:Connect(function() Cc(false) end)
-local p1=o0(N3,12,305,314,26,12,"Mở Quests trong game để đồng bộ",e0[6])
-local p4=Instance.new("ScrollingFrame",N3)
-p4.Position=u(10,40);p4.Size=u(318,263);p4.BackgroundTransparency=1
-p4.BorderSizePixel=0;p4.ScrollBarThickness=4;p4.CanvasSize=u(0,0)
-local x1=F0(P2,253,99,237,127)
-z0.Parent=x1
-z0.Position=u(4,2);z0.Size=u(229,19)
-z0.TextSize=11;z0.TextTruncate=Enum.TextTruncate.AtEnd
-z0.BackgroundTransparency=1
-local a1=F0(x1,124,25,1,96);a1.BackgroundColor3=e0[5]
-local Bf=e0[6]
+u2.Activated:Connect(function() Dc(not x3.Visible) end)
+g3.Activated:Connect(function() Dc(false) end)
+local o1=o0(x3,12,305,314,26,12,"Mở Quests trong game để đồng bộ",e0[6])
+local r4=Instance.new("ScrollingFrame",x3)
+r4.Position=u(10,40);r4.Size=u(318,263);r4.BackgroundTransparency=1
+r4.BorderSizePixel=0;r4.ScrollBarThickness=4;r4.CanvasSize=u(0,0)
+local w1=A0(Q2,253,99,237,127)
+y0.Parent=w1
+y0.Position=u(4,2);y0.Size=u(229,19)
+y0.TextSize=11;y0.TextTruncate=Enum.TextTruncate.AtEnd
+y0.BackgroundTransparency=1
+local K0=A0(w1,124,25,1,96);K0.BackgroundColor3=e0[5]
+local Ef=e0[6]
 local T9=c(255,208,83)
-local Cf=F0(x1,126,22,108,103)
-Cf.BackgroundColor3=e0[1]
-local function h8(x,y,w,j0,Dc)
-o0(x1,x,y,w,11,10,j0,Dc==T9 and T9 or (x>=126 and e0[6] or Bf))
-return o0(x1,x,y+11,w,14,11,"—",Dc)
+local Ff=A0(w1,126,22,108,103)
+Ff.BackgroundColor3=e0[1]
+local function j8(x,y,w,i0,Ec)
+o0(w1,x,y,w,11,10,i0,Ec==T9 and T9 or (x>=126 and e0[6] or Ef))
+return o0(w1,x,y+11,w,14,11,"—",Ec)
 end
-local z4=h8(7,24,114,"Field đã chọn")
-local Df=h8(7,51,114,"Field đang farm",e0[2])
-local P0=h8(7,78,114,"Quest đang làm")
-local L5=o0(x1,7,112,115,13,10,"P/s —  H/s —",e0[2])
-L5.RichText=true
-L5.BackgroundTransparency=0
-L5.BackgroundColor3=e0[1]
-L5.TextXAlignment=Enum.TextXAlignment.Center
-H0(L5,4)
+local B4=j8(7,24,114,"Field đã chọn")
+local Gf=j8(7,51,114,"Field đang farm",e0[2])
+local P0=j8(7,78,114,"Quest đang làm")
+local O5=o0(w1,7,112,115,13,10,"P/s —  H/s —",e0[2])
+O5.RichText=true
+O5.BackgroundTransparency=0
+O5.BackgroundColor3=e0[1]
+O5.TextXAlignment=Enum.TextXAlignment.Center
+G0(O5,4)
 P0.Size=u(114,22);P0.TextWrapped=true;P0.TextYAlignment=Enum.TextYAlignment.Top
-local T6={}
+local V6={}
 for i,k in ipairs({"Average pollen/sec","Average honey/sec","Highest pollen/sec","Highest honey/sec"}) do
-T6[i]=h8(131,24+(i-1)*25,104,k,i%2==0 and T9 or e0[2])
+V6[i]=j8(131,24+(i-1)*25,104,k,i%2==0 and T9 or e0[2])
 end
-local y2,V0,u1,g3={},{},{},{}
+local x2,V0,t1,i3={},{},{},{}
 a0.questChoices=V0
-local M5={"Polar Bear","Bucko Bee","Riley Bee"}
-local Z2={
+local P5={"Polar Bear","Bucko Bee","Riley Bee"}
+local b3={
 MushroomBush="Mushroom Field",["Ladybug Bush"]="Clover Field",["Rhino Bush"]="Clover Field",
 ["Ladybug Bush 2"]="Strawberry Field",["Ladybug Bush 3"]="Strawberry Field",
 ["Rhino Cave 1"]="Blue Flower Field",["Rhino Cave 2"]="Bamboo Field",["Rhino Cave 3"]="Bamboo Field",
@@ -3538,209 +3571,209 @@ PineappleBeetle="Pineapple Patch",PineappleMantis1="Pineapple Patch",
 ForestMantis1="Pine Tree Forest",ForestMantis2="Pine Tree Forest",
 ["Spider Cave"]="Spider Field",RoseBush="Rose Field",RoseBush2="Rose Field"
 }
-local function i8(s)
+local function k8(s)
 return (s:gsub("<[^>]->",""):gsub("%s+"," "):match("^%s*(.-)%s*$"))
 end
 local function U9(v0)
-local R2={}
-local function l4(x)
+local S2={}
+local function n4(x)
 if x:IsA("TextLabel") or x:IsA("TextButton") then
-local t=i8(x.Text)
-if t~="" then table.insert(R2,t) end
+local t=k8(x.Text)
+if t~="" then table.insert(S2,t) end
 end
 end
-l4(v0)
-for _,x in ipairs(v0:GetDescendants()) do l4(x) end
-return R2
+n4(v0)
+for _,x in ipairs(v0:GetDescendants()) do n4(x) end
+return S2
 end
-local function o2() return pg:FindFirstChild("ScreenGui") end
-local function U6(q)
-return q.npc~=nil and table.find(M5,q.npc)~=nil and q.name:sub(1,#q.npc+1)==q.npc..":"
+local function n2() return pg:FindFirstChild("ScreenGui") end
+local function W6(q)
+return q.npc~=nil and table.find(P5,q.npc)~=nil and q.name:sub(1,#q.npc+1)==q.npc..":"
 end
-local j8,k8,V9
-local l8,W4={},{}
+local l8,m8,V9
+local n8,X4={},{}
 local function W9() V9=true end
-local function Ec()
-for _,G4 in ipairs(l8) do G4:Disconnect() end
-table.clear(l8)
-for _,G4 in pairs(W4) do G4:Disconnect() end
-table.clear(W4)
+local function Fc()
+for _,I4 in ipairs(n8) do I4:Disconnect() end
+table.clear(n8)
+for _,I4 in pairs(X4) do I4:Disconnect() end
+table.clear(X4)
 end
-local function F5(v)
+local function I5(v)
 W9()
-if not W4[v] and (v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox")) then
-W4[v]=v:GetPropertyChangedSignal("Text"):Connect(W9)
+if not X4[v] and (v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox")) then
+X4[v]=v:GetPropertyChangedSignal("Text"):Connect(W9)
 end
 end
-local function Ef(v)
+local function Hf(v)
 W9()
-if W4[v] then W4[v]:Disconnect();W4[v]=nil end
+if X4[v] then X4[v]:Disconnect();X4[v]=nil end
 end
-F1.Destroying:Connect(Ec)
-local function m8()
-local m0=o2()
-if k8 and j8 and m0 and j8:IsDescendantOf(m0) and not V9 then return k8 end
-local Fc=m0 and m0:FindFirstChild("Menus")
-local X9=Fc and Fc:FindFirstChild("Quests",true)
-local X4=X9 and (X9:FindFirstChild("Content",true) or X9)
-local D1={}
-local Gc=X4~=j8
-if Gc then
-Ec()
-j8=X4
-k8=nil
-if X4 then
-l8[1]=X4.DescendantAdded:Connect(F5)
-l8[2]=X4.DescendantRemoving:Connect(Ef)
+E1.Destroying:Connect(Fc)
+local function o8()
+local m0=n2()
+if m8 and l8 and m0 and l8:IsDescendantOf(m0) and not V9 then return m8 end
+local Gc=m0 and m0:FindFirstChild("Menus")
+local X9=Gc and Gc:FindFirstChild("Quests",true)
+local Y4=X9 and (X9:FindFirstChild("Content",true) or X9)
+local C1={}
+local Hc=Y4~=l8
+if Hc then
+Fc()
+l8=Y4
+m8=nil
+if Y4 then
+n8[1]=Y4.DescendantAdded:Connect(I5)
+n8[2]=Y4.DescendantRemoving:Connect(Hf)
 end
 end
-if not X4 then return D1 end
-local Y9=X4:GetDescendants()
-if Gc then for _,v in ipairs(Y9) do F5(v) end end
-local w3={}
-for _,p2 in ipairs(Y9) do
-if p2.Name~="TitleBar" and not (p2.Name=="Title" and not p2.Parent:FindFirstChild("TitleBar") and p2.Parent.Name~="TitleBar") then continue end
-local F0=p2.Parent
+if not Y4 then return C1 end
+local Y9=Y4:GetDescendants()
+if Hc then for _,v in ipairs(Y9) do I5(v) end end
+local y3={}
+for _,o2 in ipairs(Y9) do
+if o2.Name~="TitleBar" and not (o2.Name=="Title" and not o2.Parent:FindFirstChild("TitleBar") and o2.Parent.Name~="TitleBar") then continue end
+local A0=o2.Parent
 local c0=""
-for _,s in ipairs(U9(p2)) do if #s>#c0 then c0=s end end
-if #c0<3 or c0=="Quests" or D1[c0] then continue end
+for _,s in ipairs(U9(o2)) do if #s>#c0 then c0=s end end
+if #c0<3 or c0=="Quests" or C1[c0] then continue end
 local q={name=c0,tasks={}}
-if p2:IsA("GuiObject") then
-table.insert(w3,{y=p2.AbsolutePosition.Y,q=q})
+if o2:IsA("GuiObject") then
+table.insert(y3,{y=o2.AbsolutePosition.Y,q=q})
 end
-for _,M0 in ipairs(M5) do if c0:find(M0,1,true) then q.npc=M0 end end
+for _,M0 in ipairs(P5) do if c0:find(M0,1,true) then q.npc=M0 end end
 if not q.npc then
 local Z9=c0:match("^(.-)'s ") or c0:match("^(.-)’s ")
-local b1=Z9 and workspace:FindFirstChild("NPCs")
-if b1 and b1:FindFirstChild(Z9) then q.npc=Z9 end
+local a1=Z9 and workspace:FindFirstChild("NPCs")
+if a1 and a1:FindFirstChild(Z9) then q.npc=Z9 end
 end
-local x1=a0.machineStats
-local L0=x1 and type(x1.Quests)=="table" and x1.Quests.Active
+local w1=a0.machineStats
+local L0=w1 and type(w1.Quests)=="table" and w1.Quests.Active
 if type(L0)=="table" then
-for j0,q4 in pairs(L0) do
-if type(q4)=="table" and (j0==c0 or q4.Name==c0 or q4.Title==c0) then
-for _,M0 in ipairs(M5) do
-if q4.NPC==M0 or q4.Giver==M0 then q.npc=M0 end
+for i0,R3 in pairs(L0) do
+if type(R3)=="table" and (i0==c0 or R3.Name==c0 or R3.Title==c0) then
+for _,M0 in ipairs(P5) do
+if R3.NPC==M0 or R3.Giver==M0 then q.npc=M0 end
 end
 end
 end
 end
-local W1,Hc=0,0
+local V1,Ic=0,0
 local aa={}
-for _,x in ipairs(F0:GetDescendants()) do
-if x==p2 or x:IsDescendantOf(p2) or not (x:IsA("TextLabel") or x:IsA("TextButton")) then continue end
-local t=i8(x.Text):lower():gsub(",","")
+for _,x in ipairs(A0:GetDescendants()) do
+if x==o2 or x:IsDescendantOf(o2) or not (x:IsA("TextLabel") or x:IsA("TextButton")) then continue end
+local t=k8(x.Text):lower():gsub(",","")
 if t=="" then continue end
 local Z0=x.Parent
-if Z0~=F0 and not aa[Z0] then
-local n8=table.concat(U9(Z0)," "):lower():gsub(",","")
-local _,n=n8:gsub("%d+%s*/%s*%d+","")
-if (n==1 and not n8:find("complete!",1,true)) or (n==0 and n8:find("complete!",1,true) and not t:match("^collect ") and not t:match("^defeat ")) then
-t=n8;aa[Z0]=true
+if Z0~=A0 and not aa[Z0] then
+local p8=table.concat(U9(Z0)," "):lower():gsub(",","")
+local _,n=p8:gsub("%d+%s*/%s*%d+","")
+if (n==1 and not p8:find("complete!",1,true)) or (n==0 and p8:find("complete!",1,true) and not t:match("^collect ") and not t:match("^defeat ")) then
+t=p8;aa[Z0]=true
 end
 elseif aa[Z0] then continue end
 local a,b=t:match("(%d+)%s*/%s*(%d+)")
-local k2=t=="complete" or t:find("complete!",1,true) or t:find("completed",1,true) or (a and tonumber(a)>=tonumber(b))
+local j2=t=="complete" or t:find("complete!",1,true) or t:find("completed",1,true) or (a and tonumber(a)>=tonumber(b))
 if t:find("talk to",1,true) or t:find("return to",1,true) then
-for _,M0 in ipairs(M5) do
+for _,M0 in ipairs(P5) do
 if t:find(M0:lower(),1,true) then q.npc=M0;q.ready=true end
 end
 end
-if a or k2 or t:match("^%a+%s+%d") or t:match("^defeat ") or t:match("^collect ") then
-W1+=1
-if k2 then Hc+=1;continue end
-local a1=t
-if a and not t:find("%a") and x.Parent~=F0 then a1=table.concat(U9(x.Parent)," "):lower():gsub(",","") end
-table.insert(q.tasks,a1)
+if a or j2 or t:match("^%a+%s+%d") or t:match("^defeat ") or t:match("^collect ") then
+V1+=1
+if j2 then Ic+=1;continue end
+local K0=t
+if a and not t:find("%a") and x.Parent~=A0 then K0=table.concat(U9(x.Parent)," "):lower():gsub(",","") end
+table.insert(q.tasks,K0)
 end
 end
-q.ready=q.ready or (W1>0 and W1==Hc) or c0:lower():find("complete!",1,true)~=nil
-D1[c0]=q
+q.ready=q.ready or (V1>0 and V1==Ic) or c0:lower():find("complete!",1,true)~=nil
+C1[c0]=q
 end
-table.sort(w3,function(a,b)return a.y<b.y end)
-if #w3>0 and (#w3==1 or w3[1].y<w3[#w3].y) then
-local r4={}
+table.sort(y3,function(a,b)return a.y<b.y end)
+if #y3>0 and (#y3==1 or y3[1].y<y3[#y3].y) then
+local s4={}
 for _,x in ipairs(Y9) do
 if not (x:IsA("TextLabel") or x:IsA("TextButton") or x:IsA("TextBox")) then continue end
-local t=i8(x.ContentText or x.Text):lower():gsub(",","")
+local t=k8(x.ContentText or x.Text):lower():gsub(",","")
 if t=="" then continue end
 local y=x.AbsolutePosition.Y+x.AbsoluteSize.Y/2
-local lo,hi=1,#w3
+local lo,hi=1,#y3
 while lo<hi do
 local m=math.ceil((lo+hi)/2)
-if w3[m].y<=y then lo=m else hi=m-1 end
+if y3[m].y<=y then lo=m else hi=m-1 end
 end
-local q1=w3[lo]
-if y<=q1.y or t==q1.q.name:lower():gsub(",","") then continue end
+local p1=y3[lo]
+if y<=p1.y or t==p1.q.name:lower():gsub(",","") then continue end
 if t:find("talk to",1,true) or t:find("return to",1,true) then
-for _,M0 in ipairs(M5) do
-if t:find(M0:lower(),1,true) and (not q1.q.npc or q1.q.npc==M0) then
-q1.q.npc=M0;q1.q.handIn=true;q1.q.ready=true
+for _,M0 in ipairs(P5) do
+if t:find(M0:lower(),1,true) and (not p1.q.npc or p1.q.npc==M0) then
+p1.q.npc=M0;p1.q.handIn=true;p1.q.ready=true
 end
 end
 end
-local Ic=t:match("^collect ") or t:match("^defeat ") or t:match("^kill ") or t:match("^feed ") or t:match("^catch ") or t:match("^gather ") or t:match("^pick up ") or t:match("^touch ") or (t:match("^make ") and t:find("%f[%a]goo%f[%A]"))
-if Ic or t:match("^%d+%s*/") or t=="complete!" then
-r4[q1]=r4[q1] or {}
-table.insert(r4[q1],{y=y,t=t,action=Ic})
+local Jc=t:match("^collect ") or t:match("^defeat ") or t:match("^kill ") or t:match("^feed ") or t:match("^catch ") or t:match("^gather ") or t:match("^pick up ") or t:match("^touch ") or (t:match("^make ") and t:find("%f[%a]goo%f[%A]"))
+if Jc or t:match("^%d+%s*/") or t=="complete!" then
+s4[p1]=s4[p1] or {}
+table.insert(s4[p1],{y=y,t=t,action=Jc})
 end
 end
-for q1,y2 in pairs(r4) do
-table.sort(y2,function(a,b)return a.y<b.y end)
-local V6={}
-local Jc,R6=0,0
-local W1={}
-for _,Z0 in ipairs(y2) do
+for p1,x2 in pairs(s4) do
+table.sort(x2,function(a,b)return a.y<b.y end)
+local X6={}
+local Kc,T6=0,0
+local V1={}
+for _,Z0 in ipairs(x2) do
 local t=Z0.t
 if not Z0.action then continue end
 if not t:find("/") and not t:find("complete!",1,true) then
 local C0=24
-local Z5=""
-for _,ba in ipairs(y2) do
+local b6=""
+for _,ba in ipairs(x2) do
 local d=math.abs(ba.y-Z0.y)
-if not ba.action and d<C0 then C0=d;Z5=" "..ba.t end
+if not ba.action and d<C0 then C0=d;b6=" "..ba.t end
 end
-t=t..Z5
+t=t..b6
 end
 local a,b=t:match("(%d+)%s*/%s*(%d+)")
-if t:find("complete!",1,true) or (a and tonumber(a)>=tonumber(b)) then Jc+=1;continue end
-if not a then R6+=1 end
-if a and not W1[t] then W1[t]=true;table.insert(V6,t) end
+if t:find("complete!",1,true) or (a and tonumber(a)>=tonumber(b)) then Kc+=1;continue end
+if not a then T6+=1 end
+if a and not V1[t] then V1[t]=true;table.insert(X6,t) end
 end
-if q1.q.handIn then table.clear(q1.q.tasks);q1.q.ready=true
-elseif #V6==0 and Jc>0 and R6==0 and #q1.q.tasks==0 then
-q1.q.ready=true
-elseif #V6>0 then
-q1.q.ready=false
-for _,a1 in ipairs(q1.q.tasks) do
-if not W1[a1] and not a1:match("^%d+%s*/") and not a1:find("complete!",1,true) and not a1:match("^collect ") and not a1:match("^defeat ") then
-table.insert(V6,a1)
-end
-end
-q1.q.tasks=V6
+if p1.q.handIn then table.clear(p1.q.tasks);p1.q.ready=true
+elseif #X6==0 and Kc>0 and T6==0 and #p1.q.tasks==0 then
+p1.q.ready=true
+elseif #X6>0 then
+p1.q.ready=false
+for _,K0 in ipairs(p1.q.tasks) do
+if not V1[K0] and not K0:match("^%d+%s*/") and not K0:find("complete!",1,true) and not K0:match("^collect ") and not K0:match("^defeat ") then
+table.insert(X6,K0)
 end
 end
+p1.q.tasks=X6
 end
-k8,V9=D1,false
-return D1
 end
-local function d8(sp)
-local o8=sp:FindFirstChild("TimerGui",true)
-local o0=o8 and o8:FindFirstChild("TimerLabel",true)
-if o8 and o8.Enabled and o0 and o0.Visible then
-local t=i8(o0.Text)
+end
+m8,V9=C1,false
+return C1
+end
+local function f8(sp)
+local q8=sp:FindFirstChild("TimerGui",true)
+local o0=q8 and q8:FindFirstChild("TimerLabel",true)
+if q8 and q8.Enabled and o0 and o0.Visible then
+local t=k8(o0.Text)
 local h,m,s=t:match("(%d+):(%d+):(%d+)")
 if not h then m,s=t:match("(%d+):(%d+)") end
 if m then return (tonumber(h) or 0)*3600+tonumber(m)*60+tonumber(s) end
 end
-local x1=a0.machineStats
-local I1=x1 and x1.MonsterTimes
-local Y0=type(I1)=="table" and tonumber(I1[sp.Name])
+local w1=a0.machineStats
+local H1=w1 and w1.MonsterTimes
+local Y0=type(H1)=="table" and tonumber(H1[sp.Name])
 local cd=sp:FindFirstChild("Cooldown")
 if Y0 and cd and Y0>1e9 then return math.max(0,math.ceil(Y0+cd.Value-workspace:GetServerTimeNow())) end
 end
-local ca,p8,da={},{},{}
-local R1
+local ca,r8,da={},{},{}
+local Q1
 local function ea(id)
 if id:find("Mantis") then return "mantis" end
 if id:find("Rhino") or id=="PineappleBeetle" then return "rhino beetle" end
@@ -3748,28 +3781,28 @@ if id:find("Rose") then return "scorpion" end
 if id=="Spider Cave" then return "spider" end
 return "ladybug"
 end
-local Ff={"Owner","Player","SpawnerPlayer","SpawnedBy","OwnerUserId","PlayerUserId","OwnerId","UserId","PlayerName","OwnerName"}
-local function Gf(h3)
-local P4=false
-local function Kc(E0)
+local If={"Owner","Player","SpawnerPlayer","SpawnedBy","OwnerUserId","PlayerUserId","OwnerId","UserId","PlayerName","OwnerName"}
+local function Jf(j3)
+local Q4=false
+local function Lc(E0)
 return E0~=nil and (E0==l0 or E0==l0.Character or E0==l0.Name
 or tonumber(E0)==l0.UserId or (typeof(E0)=="Instance" and l0.Character and E0:IsDescendantOf(l0.Character)))
 end
-for _,j0 in ipairs(Ff) do
-local Q4=h3:FindFirstChild(j0)
-if Q4 and Q4:IsA("ValueBase") then
-if not Kc(Q4.Value) then return false end
-P4=true
+for _,i0 in ipairs(If) do
+local R4=j3:FindFirstChild(i0)
+if R4 and R4:IsA("ValueBase") then
+if not Lc(R4.Value) then return false end
+Q4=true
 end
-local v=h3:GetAttribute(j0)
+local v=j3:GetAttribute(i0)
 if v~=nil then
-if not Kc(v) then return false end
-P4=true
+if not Lc(v) then return false end
+Q4=true
 end
 end
-return P4
+return Q4
 end
-local function Hf(D0)
+local function Kf(D0)
 local b0=os.clock()
 local fa={}
 for c0,q in pairs(D0) do
@@ -3781,63 +3814,63 @@ if t:find(k,1,true) then fa[k=="rhino" and "rhino beetle" or k]=c0 end
 end
 end
 end
-local X2,x3={},{}
-local function Lc(c0,f0,m2)
-if not f0 or not m2 then return end
-if m2==0 then
-X2[c0]=X2[c0] or {};X2[c0][f0]=true
-else x3[c0]=math.min(x3[c0] or math.huge,m2) end
+local Z2,z3={},{}
+local function Mc(c0,f0,l2)
+if not f0 or not l2 then return end
+if l2==0 then
+Z2[c0]=Z2[c0] or {};Z2[c0][f0]=true
+else z3[c0]=math.min(z3[c0] or math.huge,l2) end
 end
-local b1=workspace:FindFirstChild("MonsterSpawners")
-local q8
-for id,f0 in pairs(Z2) do
-local A1=ea(id)
-local sp=b1 and b1:FindFirstChild(id)
-local m2=sp and d8(sp)
-if m2 and m2>0 then
-ca[id]=b0+m2
-p8[id]=nil
+local a1=workspace:FindFirstChild("MonsterSpawners")
+local s8
+for id,f0 in pairs(b3) do
+local z1=ea(id)
+local sp=a1 and a1:FindFirstChild(id)
+local l2=sp and f8(sp)
+if l2 and l2>0 then
+ca[id]=b0+l2
+r8[id]=nil
 elseif ca[id] then
-m2=math.max(0,math.ceil(ca[id]-b0))
+l2=math.max(0,math.ceil(ca[id]-b0))
 end
-if m2 and m2>0 then Lc(A1,f0,m2) end
-if not fa[A1] then p8[id]=nil;continue end
-if (m2 and m2>0) or p8[id] or (da[id] or 0)>b0 or (u1[f0] or 0)>b0 then continue end
-if R1 and R1.id==id then
-if b0-R1.start>75 then da[id]=b0+90 else q8=R1 end
-elseif not q8 and f1[f0] then
-q8={id=id,field=f0,start=b0}
+if l2 and l2>0 then Mc(z1,f0,l2) end
+if not fa[z1] then r8[id]=nil;continue end
+if (l2 and l2>0) or r8[id] or (da[id] or 0)>b0 or (t1[f0] or 0)>b0 then continue end
+if Q1 and Q1.id==id then
+if b0-Q1.start>75 then da[id]=b0+90 else s8=Q1 end
+elseif not s8 and e1[f0] then
+s8={id=id,field=f0,start=b0}
 end
 end
-R1=q8
-if R1 then R1.quest=fa[ea(R1.id)] end
-for _,h3 in ipairs(u4:GetChildren()) do
-local u0=z7(h3)
-if u0 and Gf(h3) then
+Q1=s8
+if Q1 then Q1.quest=fa[ea(Q1.id)] end
+for _,j3 in ipairs(w4:GetChildren()) do
+local u0=B7(j3)
+if u0 and Jf(j3) then
 for _,c0 in ipairs({"ladybug","rhino beetle","mantis","spider","scorpion"}) do
-if h3.Name:lower():find(c0,1,true) then
-local f0=g5(u0)
-Lc(c0,f0,0)
+if j3.Name:lower():find(c0,1,true) then
+local f0=h5(u0)
+Mc(c0,f0,0)
 end
 end
 end
 end
-if R1 and X2[ea(R1.id)] then R1=nil end
-return X2,x3
+if Q1 and Z2[ea(Q1.id)] then Q1=nil end
+return Z2,z3
 end
 function a0.checkSpawn(h,r,f0)
-if not a0.autoQuest or not R1 or R1.field~=f0 then return false end
-local p=R1
-local b1=workspace:FindFirstChild("MonsterSpawners")
-local sp=b1 and b1:FindFirstChild(p.id)
-local q0=f1[f0].pos
+if not a0.autoQuest or not Q1 or Q1.field~=f0 then return false end
+local p=Q1
+local a1=workspace:FindFirstChild("MonsterSpawners")
+local sp=a1 and a1:FindFirstChild(p.id)
+local q0=e1[f0].pos
 if sp then
 local u0=sp:IsA("BasePart") and sp or sp:FindFirstChildWhichIsA("BasePart",true)
 if u0 then q0=u0.Position end
 end
-local Mc=q0-r.Position
-local d=Vector3.new(Mc.X,0,Mc.Z).Magnitude
-n0(z0,"Kiểm tra • "..p.id)
+local Nc=q0-r.Position
+local d=Vector3.new(Nc.X,0,Nc.Z).Magnitude
+n0(y0,"Kiểm tra • "..p.id)
 if d>14 then
 p.arrived=nil
 if not p.move or os.clock()-p.move>0.5 then
@@ -3847,70 +3880,70 @@ end
 else
 p.arrived=p.arrived or os.clock()
 if os.clock()-p.arrived>=3 then
-if sp then p8[p.id]=true else da[p.id]=os.clock()+90 end
-R1=nil
+if sp then r8[p.id]=true else da[p.id]=os.clock()+90 end
+Q1=nil
 end
 end
 return true
 end
-local If={white=1,red=2,orange=3,yellow=4,green=5,lime=5,teal=6,cyan=6,aqua=6,turquoise=6,blue=7,purple=8,violet=8,pink=9,gray=10,grey=10,black=11}
-local function Nc(t)
+local Lf={white=1,red=2,orange=3,yellow=4,green=5,lime=5,teal=6,cyan=6,aqua=6,turquoise=6,blue=7,purple=8,violet=8,pink=9,gray=10,grey=10,black=11}
+local function Oc(t)
 local f0
-for f in pairs(f1) do
+for f in pairs(e1) do
 if t:find(f:lower(),1,true) and (not f0 or #f>#f0) then f0=f end
 end
 return f0
 end
-local function Jf(t)
+local function Mf(t)
 if not t:find("%f[%a]petals?%f[%A]") or not (t:find("collect") or t:find("gather") or t:find("catch") or t:find("pick up") or t:find("touch")) then return end
 if t:find("spirit petal") or t:find("petal wand") or t:find("petal belt") or t:find("petal planter") then return end
-local f0=Nc(t)
+local f0=Oc(t)
 if f0 then
 local i,j=t:find(f0:lower(),1,true)
 t=t:sub(1,i-1).." "..t:sub(j+1)
 elseif not t:find("any field") and (t:find(" field") or t:find(" patch") or t:find(" forest")) then return end
-local s3={}
-for Kf in t:gmatch("%a+") do
-local id=If[Kf]
-if id then s3[tostring(id)]=true end
+local t3={}
+for Nf in t:gmatch("%a+") do
+local id=Lf[Nf]
+if id then t3[tostring(id)]=true end
 end
-return f0 or M1[1] or "Sunflower Field",s3
+return f0 or L1[1] or "Sunflower Field",t3
 end
-local function Oc(D0,X2,x3,b0)
-local W6={}
-local ga,j1={},{}
-local r8,r3={},nil
+local function Pc(D0,Z2,z3,b0)
+local Y6={}
+local ga,i1={},{}
+local t8,s3={},nil
 local ha=false
-local i3,m1
+local k3,l1
 local function ia(f0,t,ja)
-if not f0 or not f1[f0] or (u1[f0] or 0)>b0 then return end
+if not f0 or not e1[f0] or (t1[f0] or 0)>b0 then return end
 ga[f0]=(ga[f0] or 0)+ja
-j1[f0]=j1[f0] or {}
-table.insert(j1[f0],t)
-if not r8[f0] or ja>r8[f0].weight then r8[f0]={name=r3,weight=ja} end
+i1[f0]=i1[f0] or {}
+table.insert(i1[f0],t)
+if not t8[f0] or ja>t8[f0].weight then t8[f0]={name=s3,weight=ja} end
 end
 for c0,q in pairs(D0) do
 if not V0[c0] then continue end
-r3=c0
-if q.ready and q.npc and (u1[q.npc] or 0)<=b0 then m1=m1 or q end
+s3=c0
+if q.ready and q.npc and (t1[q.npc] or 0)<=b0 then l1=l1 or q end
 for _,t in ipairs(q.tasks) do
 if t:find("complete!",1,true) or t:find("robo bear",1,true) then continue end
 if t:find("defeat") or t:find("kill") then
-for _,A1 in ipairs({"ladybug","rhino beetle","mantis","spider","scorpion"}) do
-if not t:find(A1,1,true) and not (A1=="rhino beetle" and t:find("rhino")) then continue end
-for f0 in pairs(X2[A1] or {}) do ia(f0,t,3) end
-if x3[A1] and (not i3 or x3[A1]<i3.time) then i3={name=A1,time=x3[A1]} end
+for _,z1 in ipairs({"ladybug","rhino beetle","mantis","spider","scorpion"}) do
+if not t:find(z1,1,true) and not (z1=="rhino beetle" and t:find("rhino")) then continue end
+for f0 in pairs(Z2[z1] or {}) do ia(f0,t,3) end
+if z3[z1] and (not k3 or z3[z1]<k3.time) then k3={name=z1,time=z3[z1]} end
 end
 elseif t:find("%f[%a]petals?%f[%A]") then
-local f0,s3=Jf(t)
+local f0,t3=Mf(t)
 if f0 then
-W6[f0]=W6[f0] or {}
-for k in pairs(s3) do W6[f0][k]=true end
+Y6[f0]=Y6[f0] or {}
+for k in pairs(t3) do Y6[f0][k]=true end
 ia(f0,t,2)
 end
 elseif t:find("pollen") or t:find("%f[%a]goo%f[%A]") or t:find("token") then
 if t:find("donate") or t:find("use ") or t:find("planter") or t:find("craft") or t:find("feed ") then continue end
-local f0=Nc(t)
+local f0=Oc(t)
 if not f0 and not t:find(" from ") and not t:find(" in ") then
 if t:find("red pollen") then f0="Rose Field"
 elseif t:find("blue pollen") then f0="Pine Tree Forest"
@@ -3921,140 +3954,140 @@ ia(f0,t,1)
 end
 end
 end
-local C0,U1=nil,0
+local C0,T1=nil,0
 for f0,n in pairs(ga) do
-if n>U1 or (n==U1 and f0==a0.questField) then C0,U1=f0,n end
+if n>T1 or (n==T1 and f0==a0.questField) then C0,T1=f0,n end
 end
 a0.questPetals=nil
-if C0 and W6[C0] then
-local s3=W6[C0]
-local j0=C0
-for i=1,11 do if s3[tostring(i)] then j0..=":"..i end end
-a0.questPetals={field=C0,colors=s3,key=j0,mode=next(s3) and 3 or 1}
+if C0 and Y6[C0] then
+local t3=Y6[C0]
+local i0=C0
+for i=1,11 do if t3[tostring(i)] then i0..=":"..i end end
+a0.questPetals={field=C0,colors=t3,key=i0,mode=next(t3) and 3 or 1}
 end
-if C0 then table.sort(j1[C0]) elseif ha then return M1[1],"general",m1,i3,ha end
-return C0,C0 and table.concat(j1[C0],"|"),m1,i3,C0 and r8[C0].name
+if C0 then table.sort(i1[C0]) elseif ha then return L1[1],"general",l1,k3,ha end
+return C0,C0 and table.concat(i1[C0],"|"),l1,k3,C0 and t8[C0].name
 end
-local function Pc(D0)
+local function Qc(D0)
 for c0,q in pairs(D0) do
-local d2=q.npc and g3[q.npc]
-if not d2 or not U6(q) then continue end
-if os.clock()>d2.expires then g3[q.npc]=nil;continue end
-if (not D0[d2.old] and not d2.before[c0]) or (c0==d2.old and d2.removed and not q.ready) then
-V0[d2.old]=nil;V0[c0]=true;g3[q.npc]=nil
+local b2=q.npc and i3[q.npc]
+if not b2 or not W6(q) then continue end
+if os.clock()>b2.expires then i3[q.npc]=nil;continue end
+if (not D0[b2.old] and not b2.before[c0]) or (c0==b2.old and b2.removed and not q.ready) then
+V0[b2.old]=nil;V0[c0]=true;i3[q.npc]=nil
 end
 end
 end
-local function Lf(D0)
-for _,M0 in ipairs(M5) do
-local Qc=M0..":"
-local X6
+local function Of(D0)
+for _,M0 in ipairs(P5) do
+local Rc=M0..":"
+local Z6
 for c0,q in pairs(D0) do
-if q.npc==M0 and U6(q) then
-if X6 then X6=nil;break end
-X6=c0
+if q.npc==M0 and W6(q) then
+if Z6 then Z6=nil;break end
+Z6=c0
 end
 end
-if X6 then
-local j2={}
+if Z6 then
+local i2={}
 for c0,on in pairs(V0) do
-if on and not D0[c0] and c0:sub(1,#Qc)==Qc then table.insert(j2,c0) end
+if on and not D0[c0] and c0:sub(1,#Rc)==Rc then table.insert(i2,c0) end
 end
-if #j2>0 then
-for _,c0 in ipairs(j2) do V0[c0]=nil end
-V0[X6]=true
-g3[M0]=nil
-end
-end
+if #i2>0 then
+for _,c0 in ipairs(i2) do V0[c0]=nil end
+V0[Z6]=true
+i3[M0]=nil
 end
 end
-local v3,m1,y0,t3={},nil,nil,0
-local Y6,ka,Rc
-local function G3()
+end
+end
+local w3,l1,x0,u3={},nil,nil,0
+local a7,ka,Sc
+local function K3()
 if a0.talking then return end
-local D0=m8()
-v3=D0
+local D0=o8()
+w3=D0
 a0.plannedQuest=nil
 a0.questPetals=nil
-Pc(D0)
-Lf(D0)
-local h1=0
-for c0 in pairs(D0) do if V0[c0] then h1+=1 end end
-if not a0.minimized and a0.activeTab=="farm" and N3.Visible and os.clock()>=(a0.resumeUI or 0) then
-if Rc~=D0 or not Y6 then
-Rc=D0
-local n4={}
-for c0 in pairs(D0) do table.insert(n4,c0) end
-table.sort(n4,function(a,b)
+Qc(D0)
+Of(D0)
+local g1=0
+for c0 in pairs(D0) do if V0[c0] then g1+=1 end end
+if not a0.minimized and a0.activeTab=="farm" and x3.Visible and os.clock()>=(a0.resumeUI or 0) then
+if Sc~=D0 or not a7 then
+Sc=D0
+local p4={}
+for c0 in pairs(D0) do table.insert(p4,c0) end
+table.sort(p4,function(a,b)
 if (V0[a]==true)~=(V0[b]==true) then return V0[a]==true end
 return a<b
 end)
-local j0=tostring(h1).."|"..table.concat(n4,"\n")
-if Y6~=j0 then
-for c0,b in pairs(y2) do if not D0[c0] then b:Destroy();y2[c0]=nil end end
-for i,c0 in ipairs(n4) do
-local b=y2[c0]
+local i0=tostring(g1).."|"..table.concat(p4,"\n")
+if a7~=i0 then
+for c0,b in pairs(x2) do if not D0[c0] then b:Destroy();x2[c0]=nil end end
+for i,c0 in ipairs(p4) do
+local b=x2[c0]
 if not b then
-b=U0(p4,u(0,0),u(310,34),"")
-y2[c0]=b;b.TextSize=14;b.TextTruncate=Enum.TextTruncate.AtEnd
-b.TextXAlignment=Enum.TextXAlignment.Left;H0(b,5)
+b=U0(r4,u(0,0),u(310,34),"")
+x2[c0]=b;b.TextSize=14;b.TextTruncate=Enum.TextTruncate.AtEnd
+b.TextXAlignment=Enum.TextXAlignment.Left;G0(b,5)
 b.Activated:Connect(function()
 V0[c0]=not V0[c0] or nil
-Y6=nil
-if not V0[c0] and v3[c0] and U6(v3[c0]) then g3[v3[c0].npc]=nil end
-a0.questField=nil;m1=nil;y0=nil;table.clear(u1)
+a7=nil
+if not V0[c0] and w3[c0] and W6(w3[c0]) then i3[w3[c0].npc]=nil end
+a0.questField=nil;l1=nil;x0=nil;table.clear(t1)
 end)
 end
 b.Position=u(0,(i-1)*38)
 b.BackgroundColor3=V0[c0] and e0[3] or e0[4]
 b.Text=(V0[c0] and "  ✓  " or "  ○  ")..c0
 end
-O0.Text="Danh sách quest  ·  "..h1.."/"..#n4
-p4.CanvasSize=u(0,#n4*38)
-Y6=j0
+O0.Text="Danh sách quest  ·  "..g1.."/"..#p4
+r4.CanvasSize=u(0,#p4*38)
+a7=i0
 end
 end
 end
-if not a0.autoQuest or not a0.autoFarm or h1==0 then
-m1=nil;a0.questField=nil;y0=nil
-n0(p1,not next(D0) and "Mở Quests trong game để đồng bộ" or h1==0 and "Chọn một hoặc nhiều quest" or "Đang tắt")
+if not a0.autoQuest or not a0.autoFarm or g1==0 then
+l1=nil;a0.questField=nil;x0=nil
+n0(o1,not next(D0) and "Mở Quests trong game để đồng bộ" or g1==0 and "Chọn một hoặc nhiều quest" or "Đang tắt")
 return
 end
-if V2 or a2 or a0.talking then
-if V2 or a2 then p1.Text="Đợi nộp phấn và Balloon" end
-t3=os.clock();return
+if W2 or Z1 or a0.talking then
+if W2 or Z1 then o1.Text="Đợi nộp phấn và Balloon" end
+u3=os.clock();return
 end
 if ka and ka(D0) then return end
 for c0,q in pairs(D0) do
-if V0[c0] and q.ready and q.npc and (u1[q.npc] or 0)<=os.clock() then
-if not m1 then y1+=1;A0.stopPatrol() end
-m1=q;a0.questField=nil;y0=nil
-n0(p1,"Chờ tới NPC • "..q.npc)
+if V0[c0] and q.ready and q.npc and (t1[q.npc] or 0)<=os.clock() then
+if not l1 then x1+=1;z0.stopPatrol() end
+l1=q;a0.questField=nil;x0=nil
+n0(o1,"Chờ tới NPC • "..q.npc)
 return
 end
 end
-local X2,x3=Hf(D0)
-if R1 then
-a0.questField=R1.field;m1=nil;y0=nil
-a0.plannedQuest=R1.quest
-n0(p1,"Dò • "..R1.id)
+local Z2,z3=Kf(D0)
+if Q1 then
+a0.questField=Q1.field;l1=nil;x0=nil
+a0.plannedQuest=Q1.quest
+n0(o1,"Dò • "..Q1.id)
 return
 end
 local b0=os.clock()
-local f0,Z6,M0,i3,Sc=Oc(D0,X2,x3,b0)
-if f0 and (Z6~=y0 or f0~=a0.questField) then y0=Z6;t3=b0 end
+local f0,b7,M0,k3,Tc=Pc(D0,Z2,z3,b0)
+if f0 and (b7~=x0 or f0~=a0.questField) then x0=b7;u3=b0 end
 local m0=l0.Character and l0.Character:FindFirstChild("HumanoidRootPart")
-if f0 and (not m0 or not f1[f0] or not g2(m0.Position,f1[f0])) then t3=b0 end
-if f0 and Z6~="general" and b0-t3>90 then
-u1[f0]=b0+120
-f0,Z6,M0,i3,Sc=Oc(D0,X2,x3,b0)
-y0=Z6;t3=b0
+if f0 and (not m0 or not e1[f0] or not f2(m0.Position,e1[f0])) then u3=b0 end
+if f0 and b7~="general" and b0-u3>90 then
+t1[f0]=b0+120
+f0,b7,M0,k3,Tc=Pc(D0,Z2,z3,b0)
+x0=b7;u3=b0
 end
-a0.questField=f0;m1=M0
-a0.plannedQuest=f0 and Sc or nil
-local Tc=M1[1] or "Chọn field dự phòng"
-n0(p1,M0 and ("Trả • "..M0.npc) or (f0 and ("Quest → "..f0) or ("Dự phòng • "..Tc)))
-if i3 and not M0 and not f0 then p1.Text=string.format("%s %d:%02d · %s",i3.name,math.floor(i3.time/60),i3.time%60,f0 or Tc) end
+a0.questField=f0;l1=M0
+a0.plannedQuest=f0 and Tc or nil
+local Uc=L1[1] or "Chọn field dự phòng"
+n0(o1,M0 and ("Trả • "..M0.npc) or (f0 and ("Quest → "..f0) or ("Dự phòng • "..Uc)))
+if k3 and not M0 and not f0 then o1.Text=string.format("%s %d:%02d · %s",k3.name,math.floor(k3.time/60),k3.time%60,f0 or Uc) end
 end
 local v=Vector3.new
 local la={
@@ -4071,325 +4104,325 @@ v(-367,46,271),v(-339.6,46,271),v(-339.6,68,259),v(-339.6,68,249),
 v(-339.6,68,231),v(-350,73,213)
 }
 }
-local function Mf(V1,p)
-local d1,w1=1,math.huge
-for i=2,#V1 do
-local a=V1[i-1]
-local d=V1[i]-a
+local function Pf(U1,p)
+local c1,v1=1,math.huge
+for i=2,#U1 do
+local a=U1[i-1]
+local d=U1[i]-a
 local t=math.clamp((p-a):Dot(d)/d:Dot(d),0,1)
-local Uc=p-(a+d*t)
-local U1=Uc.Magnitude+math.abs(Uc.Y)
-if U1<w1 then w1=U1;d1=i end
+local Vc=p-(a+d*t)
+local T1=Vc.Magnitude+math.abs(Vc.Y)
+if T1<v1 then v1=T1;c1=i end
 end
-return d1,w1
+return c1,v1
 end
-local function Nf(h,r,q0,i0)
-local Of=os.clock()+6
-local Vc=0
-local Wc=-math.huge
-while not i0() and os.clock()<Of do
+local function Qf(h,r,q0,j0)
+local Rf=os.clock()+6
+local Wc=0
+local Xc=-math.huge
+while not j0() and os.clock()<Rf do
 local p=r.Position
 if math.abs(p.X-q0.X)>6 then return false end
-local z2=h.FloorMaterial~=Enum.Material.Air
+local y2=h.FloorMaterial~=Enum.Material.Air
 if p.Y>=q0.Y-1 and math.abs(p.Z-q0.Z)<4 then return true end
 h:MoveTo(q0)
-if z2 and p.Y<q0.Y-1 and os.clock()>Vc and p.Y>Wc+1 then
-Wc=p.Y;Vc=os.clock()+0.5;h.Jump=true
+if y2 and p.Y<q0.Y-1 and os.clock()>Wc and p.Y>Xc+1 then
+Xc=p.Y;Wc=os.clock()+0.5;h.Jump=true
 end
 N2.PreSimulation:Wait()
 end
 return false
 end
-local function Xc(q,h,r,i0,D1)
-local V1=la[q.npc]
-if not V1 then return true end
-local d1,w2=Mf(V1,r.Position)
-if not D1 and (w2>13 or d1==2 and (r.Position-V1[1]).Magnitude<14) then
-n0(z0,"Đến cửa • "..q.npc)
-if not G1(h,r,V1[1],i0,3,false) then return false end
-d1=2
-elseif D1 then
-if w2>24 then return false end
-if (r.Position-V1[#V1]).Magnitude<21 then d1=#V1 else d1-=1 end
+local function Yc(q,h,r,j0,C1)
+local U1=la[q.npc]
+if not U1 then return true end
+local c1,v2=Pf(U1,r.Position)
+if not C1 and (v2>13 or c1==2 and (r.Position-U1[1]).Magnitude<14) then
+n0(y0,"Đến cửa • "..q.npc)
+if not F1(h,r,U1[1],j0,3,false) then return false end
+c1=2
+elseif C1 then
+if v2>24 then return false end
+if (r.Position-U1[#U1]).Magnitude<21 then c1=#U1 else c1-=1 end
 end
-local Pf=D1 and -1 or 1
-for i=d1,D1 and 1 or #V1,Pf do
-if i0() then return false end
-n0(z0,(D1 and "Ra HQ • " or "Vào HQ • ")..q.npc.." "..i.."/"..#V1)
-local q0=V1[i]
+local Sf=C1 and -1 or 1
+for i=c1,C1 and 1 or #U1,Sf do
+if j0() then return false end
+n0(y0,(C1 and "Ra HQ • " or "Vào HQ • ")..q.npc.." "..i.."/"..#U1)
+local q0=U1[i]
 local ok=false
-for A5=1,2 do
-if i0() then return false end
-if not D1 and q.npc=="Riley Bee" and (i==6 or i==10) then
-ok=Nf(h,r,q0,i0)
+for D5=1,2 do
+if j0() then return false end
+if not C1 and q.npc=="Riley Bee" and (i==6 or i==10) then
+ok=Qf(h,r,q0,j0)
 else
-ok=G1(h,r,q0,i0,2.5,true,true)
+ok=F1(h,r,q0,j0,2.5,true,true)
 end
 if ok then break end
-if not i0() then task.wait(0.15) end
+if not j0() then task.wait(0.15) end
 end
 if not ok then return false end
 end
 return true
 end
 local function L0(q)
-return a0.scriptEnabled and a0.autoFarm and a0.autoQuest and V0[q.name] and not a2 and not V2
+return a0.scriptEnabled and a0.autoFarm and a0.autoQuest and V0[q.name] and not Z1 and not W2
 end
-local function Qf(h,r,B0,i0)
+local function Tf(h,r,B0,j0)
 if (r.Position-B0.Position).Magnitude<7 then return true end
-if g0.air and r.Position.Y<95 then a0.airTravel(h,r,B0.Position,"Polar Bear",i0) end
-if i0() then return false end
+if g0.air and r.Position.Y<95 then a0.airTravel(h,r,B0.Position,"Polar Bear",j0) end
+if j0() then return false end
 if r.Position.Y<60 then
-if not G1(h,r,WP.cong_15,i0,4,false) then
+if not F1(h,r,WP.cong_15,j0,4,false) then
 for _,p in ipairs({WP.dau_cau_thang_strawberry,WP.giua_cau_thang_strawberry,WP.cong_15}) do
-if i0() or not G1(h,r,p,i0,3,false,true) then return false end
+if j0() or not F1(h,r,p,j0,3,false,true) then return false end
 end
 end
 end
 if r.Position.Y<111 then
-if not G1(h,r,WP.chan_doc_mountain,i0,4,false) then return false end
-if not G1(h,r,WP.giua_doc_mountain,i0,3,true,true) then return false end
+if not F1(h,r,WP.chan_doc_mountain,j0,4,false) then return false end
+if not F1(h,r,WP.giua_doc_mountain,j0,3,true,true) then return false end
 end
-if r.Position.Z< -162 and not G1(h,r,WP.giua_doc_mountain_2,i0,3,false,true) then return false end
-if r.Position.Z< -130 and not G1(h,r,WP.giua_doc_mountain_3,i0,3,false,true) then return false end
-if r.Position.Z< -100 and not G1(h,r,WP.giua_doc_mountain_4,i0,3,false,true) then return false end
-return G1(h,r,B0.Position,i0,3,false,true)
+if r.Position.Z< -162 and not F1(h,r,WP.giua_doc_mountain_2,j0,3,false,true) then return false end
+if r.Position.Z< -130 and not F1(h,r,WP.giua_doc_mountain_3,j0,3,false,true) then return false end
+if r.Position.Z< -100 and not F1(h,r,WP.giua_doc_mountain_4,j0,3,false,true) then return false end
+return F1(h,r,B0.Position,j0,3,false,true)
 end
-local function ma(S1,M0)
-if not S1 or not S1:IsA("GuiObject") or not S1.Visible then return end
-local b2,j3,o1
-local r4={}
-for _,v in ipairs(S1:GetDescendants()) do
+local function ma(R1,M0)
+if not R1 or not R1:IsA("GuiObject") or not R1.Visible then return end
+local a2,l3,n1
+local s4={}
+for _,v in ipairs(R1:GetDescendants()) do
 if not (v:IsA("TextLabel") or v:IsA("TextButton")) then continue end
 local v0=v
-while v0 and v0~=S1 and (not v0:IsA("GuiObject") or v0.Visible) do v0=v0.Parent end
-if v0~=S1 then continue end
+while v0 and v0~=R1 and (not v0:IsA("GuiObject") or v0.Visible) do v0=v0.Parent end
+if v0~=R1 then continue end
 local t=(v.ContentText or v.Text):gsub("%s+"," "):match("^%s*(.-)%s*$")
 if t=="" then continue end
-if t:lower():gsub("^gifted ",""):gsub(":$","")==M0:lower():gsub("^gifted ","") then j3=true end
+if t:lower():gsub("^gifted ",""):gsub(":$","")==M0:lower():gsub("^gifted ","") then l3=true end
 if t:lower():find("click to continue",1,true) then
-b2=v
+a2=v
 else
-if v:IsA("TextButton") and v.Name~="ButtonOverlay" then o1=true end
-table.insert(r4,t)
+if v:IsA("TextButton") and v.Name~="ButtonOverlay" then n1=true end
+table.insert(s4,t)
 end
 end
-if #r4==0 and not b2 then return end
-local e2=S1:FindFirstChild("ButtonOverlay") or S1:FindFirstChild("ButtonOverlay",true)
-if e2 and (not e2:IsA("GuiButton") or not e2.Visible) then e2=nil end
-return S1,j3 and not o1 and (b2 or e2),table.concat(r4,"\n"),j3,e2
+if #s4==0 and not a2 then return end
+local d2=R1:FindFirstChild("ButtonOverlay") or R1:FindFirstChild("ButtonOverlay",true)
+if d2 and (not d2:IsA("GuiButton") or not d2.Visible) then d2=nil end
+return R1,l3 and not n1 and (a2 or d2),table.concat(s4,"\n"),l3,d2
 end
-local a7,N5=nil,0
-local function s8(m0,M0)
+local c7,Q5=nil,0
+local function u8(m0,M0)
 if not m0 then return end
-local t8=m0:FindFirstChild("NPC")
-local d,p,a1,m,o=ma(t8,M0)
-if m and p then return d,p,a1,m,o end
-if a7 and a7.Parent then
-local v0=a7
+local v8=m0:FindFirstChild("NPC")
+local d,p,K0,m,o=ma(v8,M0)
+if m and p then return d,p,K0,m,o end
+if c7 and c7.Parent then
+local v0=c7
 while v0 and v0:IsA("GuiObject") and v0.Visible do
-local N1,T0,O3,ok,e2=ma(v0,M0)
-if ok and T0 then return N1,T0,O3,ok,e2 end
+local M1,T0,S3,ok,d2=ma(v0,M0)
+if ok and T0 then return M1,T0,S3,ok,d2 end
 v0=v0.Parent
 end
 end
-if (t8 and t8:IsA("GuiObject") and not t8.Visible and not a0.talking) or not m0.GetDescendants or os.clock()<N5 then return d,p,a1,m,o end
-N5=os.clock()+1.2
+if (v8 and v8:IsA("GuiObject") and not v8.Visible and not a0.talking) or not m0.GetDescendants or os.clock()<Q5 then return d,p,K0,m,o end
+Q5=os.clock()+1.2
 for _,v in ipairs(m0:GetDescendants()) do
 if not (v:IsA("TextLabel") or v:IsA("TextButton")) or not v.Visible then continue end
 if not v.ContentText:lower():gsub("%s+"," "):find("click to continue",1,true) then continue end
 local v0=v.Parent
-local u5=true
+local x5=true
 while v0 and v0~=pg do
-if (v0:IsA("GuiObject") and not v0.Visible) or (v0:IsA("ScreenGui") and not v0.Enabled) then u5=false;break end
+if (v0:IsA("GuiObject") and not v0.Visible) or (v0:IsA("ScreenGui") and not v0.Enabled) then x5=false;break end
 v0=v0.Parent
 end
-if not u5 then continue end
+if not x5 then continue end
 v0=v.Parent
 while v0 and v0:IsA("GuiObject") do
-local N1,T0,O3,ok,e2=ma(v0,M0)
+local M1,T0,S3,ok,d2=ma(v0,M0)
 if ok then
-a7=v0
-return N1,T0,O3,ok,e2
+c7=v0
+return M1,T0,S3,ok,d2
 end
 v0=v0.Parent
 end
-a7=v.Parent
+c7=v.Parent
 d=d or v.Parent
 end
-return d,p,a1,m,o
+return d,p,K0,m,o
 end
-local function Rf(S1,b2,e2,A5,M0,P1)
-if not B2 then return false,"Thiếu VIM" end
+local function Uf(R1,a2,d2,D5,M0,O1)
+if not A2 then return false,"Thiếu VIM" end
 local dx,dy=0,0
 pcall(function()
-local Yc=game:GetService("GuiService"):GetGuiInset()
-dx,dy=Yc.X or 0,Yc.Y or 0
+local Zc=game:GetService("GuiService"):GetGuiInset()
+dx,dy=Zc.X or 0,Zc.Y or 0
 end)
 local function na(x,y)
-for _,O5 in ipairs(pg:GetGuiObjectsAtPosition(x,y)) do
-if O5==S1 or O5:IsDescendantOf(S1) then return true end
-if O5.Active or O5:IsA("GuiButton") or O5:IsA("TextBox") then
-return false,"Vướng "..O5.Name
+for _,R5 in ipairs(pg:GetGuiObjectsAtPosition(x,y)) do
+if R5==R1 or R5:IsDescendantOf(R1) then return true end
+if R5.Active or R5:IsA("GuiButton") or R5:IsA("TextBox") then
+return false,"Vướng "..R5.Name
 end
 end
 return false,"Chưa khớp tọa độ"
 end
-local function Zc(f2)
-if not f2 or f2.AbsoluteSize.X<1 or f2.AbsoluteSize.Y<1 then return end
-local p=f2.AbsolutePosition+f2.AbsoluteSize*0.5
+local function ad(e2)
+if not e2 or e2.AbsoluteSize.X<1 or e2.AbsoluteSize.Y<1 then return end
+local p=e2.AbsolutePosition+e2.AbsoluteSize*0.5
 local x,y=math.round(p.X),math.round(p.Y)
-local ok,Y4=na(x,y)
+local ok,Z4=na(x,y)
 if ok then
-if A5==2 then return x,y,x,y end
+if D5==2 then return x,y,x,y end
 return x,y,x+dx,y+dy
 end
-if (dx~=0 or dy~=0) and Y4=="Chưa khớp tọa độ" then
-local Sf,oa=na(x+dx,y+dy)
-if Sf then return x+dx,y+dy,x+dx,y+dy end
-Y4=oa
+if (dx~=0 or dy~=0) and Z4=="Chưa khớp tọa độ" then
+local Vf,oa=na(x+dx,y+dy)
+if Vf then return x+dx,y+dy,x+dx,y+dy end
+Z4=oa
 end
-return nil,Y4
+return nil,Z4
 end
-local d1=(A5~=1 and e2) or b2
-local x,y,mx,my=Zc(d1)
-if not x and e2 and e2~=b2 then
-local ax,ay,bx,by=Zc(d1==b2 and e2 or b2)
+local c1=(D5~=1 and d2) or a2
+local x,y,mx,my=ad(c1)
+if not x and d2 and d2~=a2 then
+local ax,ay,bx,by=ad(c1==a2 and d2 or a2)
 if ax then x,y,mx,my=ax,ay,bx,by else y=y or ay end
 end
 if not x then return false,y or "Nút chưa hiện" end
-pcall(function() B2:SendMouseMoveEvent(mx,my,game) end)
+pcall(function() A2:SendMouseMoveEvent(mx,my,game) end)
 task.wait(0.08)
-if not a0.autoQuest or not a0.autoFarm or x2:GetFocusedTextBox() then return false,"Chờ UI" end
+if not a0.autoQuest or not a0.autoFarm or w2:GetFocusedTextBox() then return false,"Chờ UI" end
 local ok,oa=na(x,y)
 if not ok then return false,oa end
-local X2,K1,P0,j3=s8(o2(),M0)
-if P0~=P1 or X2~=S1 or not j3 or not K1 then return false,"UI đã đổi" end
-B2:SendMouseButtonEvent(mx,my,0,true,game,0)
+local Z2,J1,P0,l3=u8(n2(),M0)
+if P0~=O1 or Z2~=R1 or not l3 or not J1 then return false,"UI đã đổi" end
+A2:SendMouseButtonEvent(mx,my,0,true,game,0)
 task.wait(0.07)
-B2:SendMouseButtonEvent(mx,my,0,false,game,0)
+A2:SendMouseButtonEvent(mx,my,0,false,game,0)
 return true
 end
-local function ad(q,h,r)
-local I5,_,_,j3=s8(o2(),q.npc)
-local b7=I5 and j3
-local b1=workspace:FindFirstChild("NPCs")
-local M0=b1 and b1:FindFirstChild(q.npc)
+local function bd(q,h,r)
+local L5,_,_,l3=u8(n2(),q.npc)
+local d7=L5 and l3
+local a1=workspace:FindFirstChild("NPCs")
+local M0=a1 and a1:FindFirstChild(q.npc)
 local B0=M0 and M0:FindFirstChild("Platform")
 if B0 and not B0:IsA("BasePart") then B0=nil end
-if not b7 and not B0 then p1.Text="Thiếu bệ • "..q.npc;return end
-local A3=os.clock()+120
-local A2=b7
-local Z4
-local function i0()
+if not d7 and not B0 then o1.Text="Thiếu bệ • "..q.npc;return end
+local C3=os.clock()+120
+local z2=d7
+local a5
+local function j0()
 if not a0.scriptEnabled or not a0.autoQuest or not a0.autoFarm or not V0[q.name]
 or not r.Parent or l0.Character~=r.Parent or h.Health<=0 then return true end
-if A2 then return false end
-return not L0(q) or (not b7 and not B0.Parent) or os.clock()>A3
+if z2 then return false end
+return not L0(q) or (not d7 and not B0.Parent) or os.clock()>C3
 end
-local function r0(O3)
-n0(p1,O3)
-n0(z0,O3)
+local function r0(S3)
+n0(o1,S3)
+n0(y0,S3)
 end
 r0("Đến bệ • "..q.npc)
-if b7 then
+if d7 then
 r0("Tiếp tục thoại • "..q.npc)
-elseif I5 then
-n0(p1,"Chờ đúng NPC")
+elseif L5 then
+n0(o1,"Chờ đúng NPC")
 return
 elseif q.npc=="Polar Bear" then
-if not Qf(h,r,B0,i0) then return end
+if not Tf(h,r,B0,j0) then return end
 elseif la[q.npc] then
 if (r.Position-B0.Position).Magnitude>=7 then
-if not Xc(q,h,r,i0,false) or i0() then return end
-if not G1(h,r,B0.Position,i0,3,true,true) then return end
+if not Yc(q,h,r,j0,false) or j0() then return end
+if not F1(h,r,B0.Position,j0,3,true,true) then return end
 end
-elseif not s9(h,r,{},B0.Position,"Trả quest • "..q.npc,i0) then return end
-if i0() then return end
-if not b7 then r0("Kiểm tra E • "..q.npc) end
-A3=os.clock()+40
-local a5=U6(q)
-local M3={}
-for c0 in pairs(m8()) do M3[c0]=true end
-local P3,pa,bd=0,0,false
+elseif not s9(h,r,{},B0.Position,"Trả quest • "..q.npc,j0) then return end
+if j0() then return end
+if not d7 then r0("Kiểm tra E • "..q.npc) end
+C3=os.clock()+40
+local b5=W6(q)
+local Q3={}
+for c0 in pairs(o8()) do Q3[c0]=true end
+local T3,pa,dd=0,0,false
 local qa=false
-local sa,u8,b5=nil,0,0
-while not i0() do
+local sa,w8,c5=nil,0,0
+while not j0() do
 task.wait(0.35)
-if i0() then return end
-if x2:GetFocusedTextBox() then r0("Đang nhập chữ");continue end
-local m0=o2()
-if not m0 then Z4=nil;r0("Chờ ScreenGui");continue end
-local K1=m0:FindFirstChild("ActivateButton")
-local s1=K1 and K1:FindFirstChild("TextBox",true)
-local S1,b2,P1,j3,e2=s8(m0,q.npc)
-if A2 and not S1 then
-local N1=m0:FindFirstChild("NPC")
-if N1 and N1:IsA("GuiObject") and N1.Visible then
-Z4=nil
+if j0() then return end
+if w2:GetFocusedTextBox() then r0("Đang nhập chữ");continue end
+local m0=n2()
+if not m0 then a5=nil;r0("Chờ ScreenGui");continue end
+local J1=m0:FindFirstChild("ActivateButton")
+local r1=J1 and J1:FindFirstChild("TextBox",true)
+local R1,a2,O1,l3,d2=u8(m0,q.npc)
+if z2 and not R1 then
+local M1=m0:FindFirstChild("NPC")
+if M1 and M1:IsA("GuiObject") and M1.Visible then
+a5=nil
 r0("Chờ câu tiếp • "..q.npc)
 continue
 end
-Z4=Z4 or os.clock()
-if os.clock()-Z4<3 then
+a5=a5 or os.clock()
+if os.clock()-a5<3 then
 r0("Xác nhận đóng • "..q.npc)
 continue
 end
-A2=false
-if i0() then return end
+z2=false
+if j0() then return end
 end
-if S1 then
-A2=true
-Z4=nil
-A3=os.clock()+40
-if not j3 then
+if R1 then
+z2=true
+a5=nil
+C3=os.clock()+40
+if not l3 then
 r0("Chờ đóng hội thoại khác")
 continue
 end
-if P3==0 then
-P3=1
-if a5 then g3[q.npc]={old=q.name,before=M3,expires=os.clock()+120} end
+if T3==0 then
+T3=1
+if b5 then i3[q.npc]={old=q.name,before=Q3,expires=os.clock()+120} end
 end
-if a5 and g3[q.npc] then g3[q.npc].expires=os.clock()+120 end
+if b5 and i3[q.npc] then i3[q.npc].expires=os.clock()+120 end
 pa=os.clock()+1
-if P1~=sa then
+if O1~=sa then
 r0("Đọc thoại • "..q.npc)
-sa,u8,b5=P1,os.clock()+0.2,0
+sa,w8,c5=O1,os.clock()+0.2,0
 continue
 end
-if not b2 then r0("Chờ nút • "..q.npc);continue end
-if b5>=3 then
+if not a2 then r0("Chờ nút • "..q.npc);continue end
+if c5>=3 then
 r0("Thử lại thoại • "..q.npc)
-if os.clock()<u8+2 then continue end
-b5=0
+if os.clock()<w8+2 then continue end
+c5=0
 end
-if os.clock()>=u8 then
-local ok,dd,Y4=pcall(Rf,S1,b2,e2,b5,q.npc,P1)
-if ok and dd then
-b5+=1
-r0("Click "..b5.." • "..q.npc)
+if os.clock()>=w8 then
+local ok,ed,Z4=pcall(Uf,R1,a2,d2,c5,q.npc,O1)
+if ok and ed then
+c5+=1
+r0("Click "..c5.." • "..q.npc)
 elseif not ok then
 r0("Lỗi click • "..q.npc)
-warn("BeeField NPC click",dd)
-b5+=1
+warn("BeeField NPC click",ed)
+c5+=1
 else
-r0(Y4.." • "..q.npc)
+r0(Z4.." • "..q.npc)
 end
-u8=os.clock()+1.5
+w8=os.clock()+1.5
 end
 elseif not B0 or not B0.Parent or (r.Position-B0.Position).Magnitude>=8 then
 return
 elseif os.clock()>pa then
 sa=nil
-local D0=m8()
-if P3>0 then
-if not a5 and not D0[q.name] then return end
-if a5 then
-local d2=g3[q.npc]
-if not D0[q.name] and d2 then d2.removed=true end
+local D0=o8()
+if T3>0 then
+if not b5 and not D0[q.name] then return end
+if b5 then
+local b2=i3[q.npc]
+if not D0[q.name] and b2 then b2.removed=true end
 for c0,ta in pairs(D0) do
-if ta.npc==q.npc and U6(ta) and ((not M3[c0] and not D0[q.name]) or
-(c0==q.name and d2 and d2.removed and not ta.ready)) then
+if ta.npc==q.npc and W6(ta) and ((not Q3[c0] and not D0[q.name]) or
+(c0==q.name and b2 and b2.removed and not ta.ready)) then
 r0("Đã nhận • "..q.npc)
 return
 end
@@ -4402,209 +4435,209 @@ if not D0[q.name] then
 r0("Nhận tiếp • "..q.npc)
 end
 end
-if D0[q.name] or not a5 then
+if D0[q.name] or not b5 then
 r0("Chưa thấy thoại • "..q.npc)
-if P3>=2 or bd or not D0[q.name] or not D0[q.name].ready then continue end
-if not s1 or not K1.Visible or not s1.Text:lower():find("talk") then continue end
-bd=true;P3=0
+if T3>=2 or dd or not D0[q.name] or not D0[q.name].ready then continue end
+if not r1 or not J1.Visible or not r1.Text:lower():find("talk") then continue end
+dd=true;T3=0
 end
 end
-if not K1 or not K1.Visible then r0("Chờ nút E • "..q.npc);continue end
-local I0=s1 and s1.Text:lower() or ""
-if not I0:find(q.npc:lower(),1,true) and K1.GetDescendants then
-for _,v in ipairs(K1:GetDescendants()) do
+if not J1 or not J1.Visible then r0("Chờ nút E • "..q.npc);continue end
+local H0=r1 and r1.Text:lower() or ""
+if not H0:find(q.npc:lower(),1,true) and J1.GetDescendants then
+for _,v in ipairs(J1:GetDescendants()) do
 if v:IsA("TextLabel") or v:IsA("TextButton") then
 local E0=v.ContentText:lower()
-if v.Visible and E0:find(q.npc:lower(),1,true) then I0=E0;break end
+if v.Visible and E0:find(q.npc:lower(),1,true) then H0=E0;break end
 end
 end
 end
-if not I0:find(q.npc:lower(),1,true) then r0("Chưa đúng E • "..q.npc);continue end
-if not I0:find("talk") or I0:find("buy") or I0:find("cost") then return end
-if P3>=2 then r0("Chờ quest mới • "..q.npc);continue end
-if P3==0 then
+if not H0:find(q.npc:lower(),1,true) then r0("Chưa đúng E • "..q.npc);continue end
+if not H0:find("talk") or H0:find("buy") or H0:find("cost") then return end
+if T3>=2 then r0("Chờ quest mới • "..q.npc);continue end
+if T3==0 then
 if not D0[q.name] or not D0[q.name].ready then return end
-if a5 then g3[q.npc]={old=q.name,before=M3,expires=os.clock()+120} end
+if b5 then i3[q.npc]={old=q.name,before=Q3,expires=os.clock()+120} end
 end
-qa=P3>0 and a5
+qa=T3>0 and b5
 r0((qa and "E nhận tiếp • " or "Nhấn E • ")..q.npc)
-A2=true;Z4=nil
-B5();P3+=1;pa=os.clock()+2
+z2=true;a5=nil
+E5();T3+=1;pa=os.clock()+2
 end
 end
 end
-local c7={}
+local e7={}
 function a0.turnQuest(h,r)
 if a0.talking then return true end
-local q=m1
-local c5=a0.retryQuest
-if c5 then
-if not L0(c5) or not v3[c5.name] or not v3[c5.name].ready then
+local q=l1
+local d5=a0.retryQuest
+if d5 then
+if not L0(d5) or not w3[d5.name] or not w3[d5.name].ready then
 a0.retryQuest=nil
-elseif not q and os.clock()<(u1[c5.npc] or 0) then
-n0(p1,"Thử lại • "..c5.npc)
+elseif not q and os.clock()<(t1[d5.npc] or 0) then
+n0(o1,"Thử lại • "..d5.npc)
 task.wait(0.15)
 return true
 else
 a0.retryQuest=nil
-q=q or c5
+q=q or d5
 end
 end
 if not q or not L0(q) then return false end
-m1=nil;a0.talking=true;a0.dialogQuest=q.name
-local ok,W2=pcall(ad,q,h,r)
+l1=nil;a0.talking=true;a0.dialogQuest=q.name
+local ok,Y2=pcall(bd,q,h,r)
 while not ok and a0.scriptEnabled and a0.autoFarm and a0.autoQuest and V0[q.name]
 and r.Parent and l0.Character==r.Parent and h.Health>0 do
-local m0=o2()
-local N1=m0 and m0:FindFirstChild("NPC")
-if not N1 or not N1:IsA("GuiObject") or not N1.Visible then break end
-n0(p1,"Khôi phục thoại • "..q.npc)
+local m0=n2()
+local M1=m0 and m0:FindFirstChild("NPC")
+if not M1 or not M1:IsA("GuiObject") or not M1.Visible then break end
+n0(o1,"Khôi phục thoại • "..q.npc)
 task.wait(1)
 if not a0.autoQuest or not a0.autoFarm then break end
-ok,W2=pcall(ad,q,h,r)
+ok,Y2=pcall(bd,q,h,r)
 end
 local ua=false
-local Tf,d7=pcall(m8)
-if Tf then
-local d2=g3[q.npc]
-ua=(not d7[q.name] and (next(d7)~=nil or (d2 and d2.removed))) or
-(d2 and d2.removed and d7[q.name] and not d7[q.name].ready)
+local Wf,f7=pcall(o8)
+if Wf then
+local b2=i3[q.npc]
+ua=(not f7[q.name] and (next(f7)~=nil or (b2 and b2.removed))) or
+(b2 and b2.removed and f7[q.name] and not f7[q.name].ready)
 end
 if ua and la[q.npc] and L0(q) and l0.Character==r.Parent and h.Health>0 then
-local A3=os.clock()+45
-local function Uf()
-return not L0(q) or not r.Parent or l0.Character~=r.Parent or h.Health<=0 or os.clock()>A3
+local C3=os.clock()+45
+local function Xf()
+return not L0(q) or not r.Parent or l0.Character~=r.Parent or h.Health<=0 or os.clock()>C3
 end
-local Vf,k2=pcall(Xc,q,h,r,Uf,true)
-if not Vf or not k2 then p1.Text="Chưa ra được HQ • "..q.npc end
+local Yf,j2=pcall(Yc,q,h,r,Xf,true)
+if not Yf or not j2 then o1.Text="Chưa ra được HQ • "..q.npc end
 end
 a0.talking=false;a0.dialogQuest=nil
 if ua then
-c7[q.name]=nil
-u1[q.npc]=nil
-Pc(d7)
-pcall(G3)
+e7[q.name]=nil
+t1[q.npc]=nil
+Qc(f7)
+pcall(K3)
 elseif L0(q) then
-c7[q.name]=(c7[q.name] or 0)+1
-if c7[q.name]>=3 then
-c7[q.name]=nil
-u1[q.npc]=os.clock()+30
-n0(p1,"Chưa trả được • "..q.npc)
+e7[q.name]=(e7[q.name] or 0)+1
+if e7[q.name]>=3 then
+e7[q.name]=nil
+t1[q.npc]=os.clock()+30
+n0(o1,"Chưa trả được • "..q.npc)
 else
-u1[q.npc]=os.clock()+4
+t1[q.npc]=os.clock()+4
 a0.retryQuest=q
-n0(p1,"Thử lại • "..q.npc)
+n0(o1,"Thử lại • "..q.npc)
 end
 end
-if not ok then warn("BeeField quest NPC",W2) end
+if not ok then warn("BeeField quest NPC",Y2) end
 return true
 end
 ka=function(D0)
 if a0.talking then return true end
-local m0=o2()
+local m0=n2()
 for c0,q in pairs(D0) do
 if not V0[c0] or not q.ready or not q.npc then continue end
-local S1,_,_,j3=s8(m0,q.npc)
-if not S1 or not j3 then continue end
+local R1,_,_,l3=u8(m0,q.npc)
+if not R1 or not l3 then continue end
 local W0=l0.Character
 local h=W0 and W0:FindFirstChildOfClass("Humanoid")
 local r=W0 and W0:FindFirstChild("HumanoidRootPart")
 if not h or not r or h.Health<=0 then return false end
-y1+=1
-A0.stopPatrol()
-m1=q
+x1+=1
+z0.stopPatrol()
+l1=q
 a0.retryQuest=nil
 a0.questField=nil
 return a0.turnQuest(h,r)
 end
 return false
 end
-local _,D3=a3(k0,u(92,6),u(40,19),false,function(on)
+local _,G3=c3(k0,u(92,6),u(40,19),false,function(on)
 a0.autoQuest=on
-if on and not a0.autoFarm and not a0.restoringQuest then g8() end
-if not on then a0.questPetals=nil;a0.questField=nil;m1=nil;y0=nil;a0.retryQuest=nil end
+if on and not a0.autoFarm and not a0.restoringQuest then i8() end
+if not on then a0.questPetals=nil;a0.questField=nil;l1=nil;x0=nil;a0.retryQuest=nil end
 end)
-a0.setQuest=function(on) Y6=nil;D3(on) end
+a0.setQuest=function(on) a7=nil;G3(on) end
 task.spawn(function()
 local M2=a0.formatAmount
-local function ed(I0)
-local Y7,Wf=I0:lower():gsub(",",""):match("([%d%.]+)%s*([kmbt]?)%s*/%s*sec")
-local E0=tonumber(Y7)
-if E0 then return E0*(({k=1e3,m=1e6,b=1e9,t=1e12})[Wf] or 1) end
+local function fd(H0)
+local a8,Zf=H0:lower():gsub(",",""):match("([%d%.]+)%s*([kmbt]?)%s*/%s*sec")
+local E0=tonumber(a8)
+if E0 then return E0*(({k=1e3,m=1e6,b=1e9,t=1e12})[Zf] or 1) end
 end
-local P5,N5={},0
-local fd,v8,T2=nil,{},{}
-local function gd()
-for _,v in ipairs(T2) do v:Disconnect() end
-table.clear(T2);table.clear(v8);table.clear(P5)
+local S5,Q5={},0
+local gd,x8,U2=nil,{},{}
+local function hd()
+for _,v in ipairs(U2) do v:Disconnect() end
+table.clear(U2);table.clear(x8);table.clear(S5)
 end
-F1.Destroying:Connect(gd)
-local function hd(v)
-if v:IsA("TextLabel") or v:IsA("TextButton") then v8[v]=true end
+E1.Destroying:Connect(hd)
+local function jd(v)
+if v:IsA("TextLabel") or v:IsA("TextButton") then x8[v]=true end
 end
-local function Xf(m0,b0)
+local function ag(m0,b0)
 if not m0 or not m0.Enabled then return end
-if m0~=fd then
-gd()
-fd=m0;N5=0
-T2[1]=m0.DescendantAdded:Connect(hd)
-T2[2]=m0.DescendantRemoving:Connect(function(v) v8[v]=nil end)
-for _,v in ipairs(m0:GetDescendants()) do hd(v) end
+if m0~=gd then
+hd()
+gd=m0;Q5=0
+U2[1]=m0.DescendantAdded:Connect(jd)
+U2[2]=m0.DescendantRemoving:Connect(function(v) x8[v]=nil end)
+for _,v in ipairs(m0:GetDescendants()) do jd(v) end
 end
-if (not P5[1] or not P5[2]) and b0>=N5 then
-N5=b0+1
-local jd=m0.AbsoluteSize.X/2
-for v in pairs(v8) do
+if (not S5[1] or not S5[2]) and b0>=Q5 then
+Q5=b0+1
+local kd=m0.AbsoluteSize.X/2
+for v in pairs(x8) do
 local d0=v.AbsolutePosition
-if d0.Y< -60 or d0.Y>100 or math.abs(d0.X-jd)>370 then continue end
-if ed(v.ContentText) then
-local z1=d0.X+v.AbsoluteSize.X/2<jd and 2 or 1
-P5[z1]=v
+if d0.Y< -60 or d0.Y>100 or math.abs(d0.X-kd)>370 then continue end
+if fd(v.ContentText) then
+local y1=d0.X+v.AbsoluteSize.X/2<kd and 2 or 1
+S5[y1]=v
 end
 end
 end
-local function K5(i)
-local v=P5[i]
-if not v or not v:IsDescendantOf(m0) then P5[i]=nil;return nil end
+local function N5(i)
+local v=S5[i]
+if not v or not v:IsDescendantOf(m0) then S5[i]=nil;return nil end
 local v0=v
 while v0 and v0~=m0 do
 if v0:IsA("GuiObject") and not v0.Visible then return 0 end
 v0=v0.Parent
 end
-return ed(v.ContentText) or 0
+return fd(v.ContentText) or 0
 end
-return K5(1),K5(2)
+return N5(1),N5(2)
 end
 local at=os.clock()
-local Q5,R5
-local kd,ld,va,wa=0,0,0,0
+local T5,U5
+local ld,md,va,wa=0,0,0,0
 while a0.scriptEnabled do
 local b0=os.clock()
-local J5=b0-at
-if Q5 then kd+=Q5*J5; va+=J5 end
-if R5 then ld+=R5*J5; wa+=J5 end
+local M5=b0-at
+if T5 then ld+=T5*M5; va+=M5 end
+if U5 then md+=U5*M5; wa+=M5 end
 at=b0
 if a0.updateStats then a0.updateStats() end
-Q5,R5=Xf(o2(),b0)
-if Q5 then a0.peakPollen=math.max(a0.peakPollen or 0,Q5) end
-if R5 then a0.peakHoney=math.max(a0.peakHoney or 0,R5) end
+T5,U5=ag(n2(),b0)
+if T5 then a0.peakPollen=math.max(a0.peakPollen or 0,T5) end
+if U5 then a0.peakHoney=math.max(a0.peakHoney or 0,U5) end
 if not a0.minimized and a0.activeTab=="farm" then
 local m0=l0.Character and l0.Character:FindFirstChild("HumanoidRootPart")
-local md=m0 and M8(m0)
-local nd=a0.autoFarm and not V2 and not a0.usingStation
-local f0=nd and not a2 and not a0.talking and md==a0.field() and md
-local e7
-if nd and a0.autoQuest then
-if a0.talking then e7=a0.dialogQuest
-elseif not a2 and a0.questField and not m1 then e7=a0.plannedQuest end
+local nd=m0 and N8(m0)
+local od=a0.autoFarm and not W2 and not a0.usingStation
+local f0=od and not Z1 and not a0.talking and nd==a0.field() and nd
+local g7
+if od and a0.autoQuest then
+if a0.talking then g7=a0.dialogQuest
+elseif not Z1 and a0.questField and not l1 then g7=a0.plannedQuest end
 end
-n0(z4,M1[1] or "Chưa chọn")
-n0(Df,f0 or "Không farm")
-n0(P0,e7 and V0[e7] and e7 or "Không làm")
-n0(L5,'P/s '..M2(Q5)..'  <font color="#FFD053">H/s '..M2(R5)..'</font>')
-n0(T6[1],M2(va>0 and kd/va))
-n0(T6[2],M2(wa>0 and ld/wa))
-n0(T6[3],M2(a0.peakPollen));n0(T6[4],M2(a0.peakHoney))
+n0(B4,L1[1] or "Chưa chọn")
+n0(Gf,f0 or "Không farm")
+n0(P0,g7 and V0[g7] and g7 or "Không làm")
+n0(O5,'P/s '..M2(T5)..'  <font color="#FFD053">H/s '..M2(U5)..'</font>')
+n0(V6[1],M2(va>0 and ld/va))
+n0(V6[2],M2(wa>0 and md/wa))
+n0(V6[3],M2(a0.peakPollen));n0(V6[4],M2(a0.peakHoney))
 end
 task.wait(0.25)
 end
@@ -4612,20 +4645,20 @@ end)
 task.spawn(function()
 while a0.scriptEnabled do
 if a0.autoQuest or next(V0) or (not a0.minimized and a0.activeTab=="farm" and os.clock()>=(a0.resumeUI or 0)) then
-local ok,W2=pcall(G3)
+local ok,Y2=pcall(K3)
 if not ok then
-a0.questField=nil;m1=nil;p1.Text="Chưa đọc được quest"
-if not a0.questError then a0.questError=true;warn("BeeField quest",W2) end
+a0.questField=nil;l1=nil;o1.Text="Chưa đọc được quest"
+if not a0.questError then a0.questError=true;warn("BeeField quest",Y2) end
 end
 end
 task.wait(1)
 end
 end)
 end
-Af()
+Df()
 task.spawn(function()
 while a0.scriptEnabled do
-task.wait(a0.autoFarm and (V2 and 0.15 or 0.05) or (g0.standalone and (g0.red or g0.mobs) and 0.08 or 0.3))
+task.wait(a0.autoFarm and (W2 and 0.15 or 0.05) or (g0.standalone and (g0.red or g0.mobs) and 0.08 or 0.3))
 if not a0.scriptEnabled then break end
 if not a0.autoFarm then
 if a0.oneShot or g0.autoBooster or g0.autoDispenser then
@@ -4634,13 +4667,13 @@ local h=W0 and W0:FindFirstChildOfClass("Humanoid")
 local r=W0 and W0:FindFirstChild("HumanoidRootPart")
 if h and r and h.Health>0 and a0.visitStation(h,r) then continue end
 end
-if g0.standalone and (g0.red or g0.mobs) and not V2 then
+if g0.standalone and (g0.red or g0.mobs) and not W2 then
 local c=l0.Character
 local h=c and c:FindFirstChildOfClass("Humanoid")
 local r=c and c:FindFirstChild("HumanoidRootPart")
-if h and r and h.Health>0 and not x2:GetFocusedTextBox() then
-local _,f=g5(r)
-if not A0.escape(h,r,f) then ui.live.Text="Đang canh nguy hiểm" end
+if h and r and h.Health>0 and not w2:GetFocusedTextBox() then
+local _,f=h5(r)
+if not z0.escape(h,r,f) then ui.live.Text="Đang canh nguy hiểm" end
 end
 end
 continue
@@ -4653,404 +4686,405 @@ if not s0 or not Q0 or Q0.Health <= 0 then continue end
 if a0.talking then continue end
 if not S9 then
 S9 = true
-Ub(Q0, s0)
+Vb(Q0, s0)
 end
-if a2 then
-if V2 then continue end
-V2 = true
-local Yf=f1[a0.field()]
-local H2=y1
+if Z1 then
+if W2 then continue end
+W2 = true
+local cg=e1[a0.field()]
+local H2=x1
 task.spawn(function()
-local ok, W2 = pcall(function()
+local ok, Y2 = pcall(function()
 local c2 = l0.Character
 local h2 = c2 and c2:FindFirstChild("HumanoidRootPart")
-local y3 = c2 and c2:FindFirstChild("Humanoid")
-if not h2 or not y3 or y3.Health <= 0 then return end
-local I7,c4,Zf=a0.bagTrip(h2,y3,Yf)
-local function od()
-return H2~=y1 or not a0.autoFarm or not a0.scriptEnabled or l0.Character~=c2 or not h2.Parent or y3.Health<=0
+local A3 = c2 and c2:FindFirstChild("Humanoid")
+if not h2 or not A3 or A3.Health <= 0 then return end
+local K7,e4,dg=a0.bagTrip(h2,A3,cg)
+local function pd()
+return H2~=x1 or not a0.autoFarm or not a0.scriptEnabled or l0.Character~=c2 or not h2.Parent or A3.Health<=0
 end
-if not c4(od) then return end
+if not e4(pd) then return end
 local G2 = l0:FindFirstChild("SpawnPos")
-if not G2 or (G2.Value.Position - v6).Magnitude < 1 then
-Ub(y3, h2)
+if not G2 or (G2.Value.Position - x6).Magnitude < 1 then
+Vb(A3, h2)
 G2 = l0:FindFirstChild("SpawnPos")
-if not G2 or (G2.Value.Position - v6).Magnitude < 1 then
-n0(z0,"⚠️ Chưa nhận được hive")
+if not G2 or (G2.Value.Position - x6).Magnitude < 1 then
+n0(y0,"⚠️ Chưa nhận được hive")
 task.wait(1.5)
 return
 end
 end
-local G0 = G2.Value.Position
-local function S5()
-return od() or I7() or (not a2 and not g0.balloon)
+local F0 = G2.Value.Position
+local function V5()
+return pd() or K7() or (not Z1 and not g0.balloon)
 end
-if S5() then return end
-local function ag()
+if V5() then return end
+local function eg()
 local c = l0.Character
 local h = c and c:FindFirstChild("HumanoidRootPart")
 if not h then return {} end
-if (h.Position - G0).Magnitude <= 50 then return {} end
-local pd = M8(h) or (#M1 > 0 and a0.field() or nil)
-return pd and Fe(pd, h.Position) or {}
+if (h.Position - F0).Magnitude <= 50 then return {} end
+local qd = N8(h) or (#L1 > 0 and a0.field() or nil)
+return qd and Ie(qd, h.Position) or {}
 end
-a0.airTravel(y3,h2,G0,"Hive",S5)
-if S5() then return end
-if not s9(y3,h2,ag(),G0,"🍯 Full → về hive",S5) then return end
-if S5() or (h2.Position-G0).Magnitude>8 then return end
-Zf()
-y3:MoveTo(h2.Position)
-local cg=8
-local dg  = 8
-local eg = 6
-local fg     = 3
-local qd = v4.Value
-local w8 = 0
-local rd  = dg
+a0.airTravel(A3,h2,F0,"Hive",V5)
+if V5() then return end
+if not s9(A3,h2,eg(),F0,"🍯 Full → về hive",V5) then return end
+if V5() or (h2.Position-F0).Magnitude>8 then return end
+dg()
+A3:MoveTo(h2.Position)
+local fg=8
+local gg  = 8
+local hg = 6
+local ig     = 3
+local rd = x4.Value
+local y8 = 0
+local sd  = gg
 local xa    = 0
-n0(z0,"Đang nộp phấn...")
+n0(y0,"Đang nộp phấn...")
 task.wait(0.25)
-if S5() then return end
-if M9()~="running" then B5() end
-local f7,e1
-local sd=os.clock()
+if V5() then return end
+if M9()~="running" then E5() end
+local h7,d1
+local td=os.clock()
 while task.wait(0.25) do
-if H2~=y1 or not a0.scriptEnabled or not a0.autoFarm or l0.Character~=c2
-or not h2.Parent or y3.Health<=0 then return end
-if (h2.Position-G0).Magnitude>cg+2 then
-f7=nil
-y3:MoveTo(G0)
-n0(z0,"Quay lại tổ để nộp tiếp")
+if H2~=x1 or not a0.scriptEnabled or not a0.autoFarm or l0.Character~=c2
+or not h2.Parent or A3.Health<=0 then return end
+if (h2.Position-F0).Magnitude>fg+2 then
+h7=nil
+A3:MoveTo(F0)
+n0(y0,"Quay lại tổ để nộp tiếp")
 continue
 end
 local b0=os.clock()
-local U4=v4.Value
-local U2
-if g0.balloon then U2=sc(G0) end
-local k2
-k2,f7=sf(U4,g0.balloon,U2,b0,f7)
-if k2 then
-a2=false
-n0(z0,"Đã nộp xong • Quay lại ruộng")
+local V4=x4.Value
+local V2
+if g0.balloon then V2=tc(F0) end
+local j2
+j2,h7=vf(V4,g0.balloon,V2,b0,h7)
+if j2 then
+Z1=false
+n0(y0,"Đã nộp xong • Quay lại ruộng")
 break
 end
-local j1=U4<qd or (U2 and e1 and U2<e1)
-qd,e1=U4,U2
-if j1 then
-w8=0; xa=0; rd=eg
+local i1=V4<rd or (V2 and d1 and V2<d1)
+rd,d1=V4,V2
+if i1 then
+y8=0; xa=0; sd=hg
 else
-w8+=0.25
+y8+=0.25
 end
-local o0="Phấn "..math.floor(U4)
+local o0="Phấn "..math.floor(V4)
 if g0.balloon then
-o0..="  •  Balloon "..(U2 and tostring(U2) or "chưa đọc được")
-if f7 then o0..="  •  Xác nhận hết" end
+o0..="  •  Balloon "..(V2 and tostring(V2) or "chưa đọc được")
+if h7 then o0..="  •  Xác nhận hết" end
 end
-n0(z0,o0)
-if not f7 and w8>=rd and b0-sd>=8 then
-local b2=M9()
-if b2=="start" or (U4>0 and b2==nil and xa<fg) then
-B5(); sd=b0; xa+=1; w8=0
-elseif b2~="running" then
-n0(z0,o0.."  •  Kiểm tra nút E")
+n0(y0,o0)
+if not h7 and y8>=sd and b0-td>=8 then
+local a2=M9()
+if a2=="start" or (V4>0 and a2==nil and xa<ig) then
+E5(); td=b0; xa+=1; y8=0
+elseif a2~="running" then
+n0(y0,o0.."  •  Kiểm tra nút E")
 end
 end
 end
 end)
 if not ok then
-warn("❌ Lỗi khi nộp phấn:", W2)
+warn("❌ Lỗi khi nộp phấn:", Y2)
 end
-V2 = false
+W2 = false
 end)
 continue
 end
-if V2 then continue end
+if W2 then continue end
 if a0.turnQuest(Q0,s0) then continue end
 if a0.visitStation(Q0,s0) then continue end
 if not a0.field() then
-n0(z0,"Chưa chọn field nào")
+n0(y0,"Chưa chọn field nào")
 Q0:MoveTo(s0.Position)
 continue
 end
-if a0.field() ~= Xb then
-Xb = a0.field();L7=true;a0.middleRoot=nil
-A0.reset()
-table.clear(q5)
-table.clear(B4)
+if a0.field() ~= Yb then
+Yb = a0.field();N7=true;a0.middleRoot=nil
+z0.reset()
+table.clear(t5)
+table.clear(D4)
 end
-local J0, i1 = Tb()
-if not g2(s0.Position,i1) then J0=nil end
-if J0 then a0.middleRoot=nil end
-if J0 and a0.checkSpawn(Q0,s0,J0) then continue end
-if not J0 then
-local Y2, ya = Tb()
-if not Y2 then
-n0(z0,"Không tìm thấy field")
+local I0, h1 = Ub()
+if not f2(s0.Position,h1) then I0=nil end
+if I0 then a0.middleRoot=nil end
+if I0 and a0.checkSpawn(Q0,s0,I0) then continue end
+if not I0 then
+local a3, ya = Ub()
+if not a3 then
+n0(y0,"Không tìm thấy field")
 continue
 end
-if g2(s0.Position, ya) then continue end
-local w6   = ya.pos
-local S2 = function() return not a0.autoFarm or a2 or a0.field()~=Y2 end
-if Y2~="Pepper Patch" or a0.middleRoot~=s0 or a0.middleTrip~=y1 then
-a0.airTravel(Q0,s0,w6,Y2,S2)
+if f2(s0.Position, ya) then continue end
+local y6   = ya.pos
+local T2 = function() return not a0.autoFarm or Z1 or a0.field()~=a3 end
+if a3~="Pepper Patch" or a0.middleRoot~=s0 or a0.middleTrip~=x1 then
+a0.airTravel(Q0,s0,y6,a3,T2)
 end
-if S2() or not s0.Parent or Q0.Health<=0 then continue end
-if g2(s0.Position,ya) then A0.reset();continue end
-if a0.route35(Q0,s0,Y2,w6,S2) or S2() then continue end
-if (Y2=="Pepper Patch" or Y2=="Coconut Field") and (s0.Position.Y<66 or s0.Position.Z<423 or a0.middleRoot==s0) then task.wait(0.35);continue end
+if T2() or not s0.Parent or Q0.Health<=0 then continue end
+if f2(s0.Position,ya) then z0.reset();continue end
+if a0.route35(Q0,s0,a3,y6,T2) or T2() then continue end
+if (a3=="Pepper Patch" or a3=="Coconut Field") and (s0.Position.Y<66 or s0.Position.Z<423 or a0.middleRoot==s0) then task.wait(0.35);continue end
 local R0      = nil
-local za = M8(s0)
-if za and za ~= Y2 then
-R0 = De(za, Y2, s0.Position)
+local za = N8(s0)
+if za and za ~= a3 then
+R0 = Ge(za, a3, s0.Position)
 end
 if not R0 then
-R0 = Ee(Y2, s0.Position)
+R0 = He(a3, s0.Position)
 end
-s9(Q0, s0, R0, w6,
-"→ Đến field: " .. Y2, S2,Y2=="Stump Field")
+s9(Q0, s0, R0, y6,
+"→ Đến field: " .. a3, T2,a3=="Stump Field")
 continue
 end
-if A0.step(Q0,s0,i1) then A0.stopPatrol(); continue end
-Te(Q0, s0, i1, J0)
-if not a0.autoFarm or a2 or a0.field()~=J0 or not s0.Parent or Q0.Health<=0 then A0.stopPatrol();continue end
-local f2, c0, Aa = X7(s0, i1, nil)
-if not f2 then
-n0(z0,"[" .. J0 .. "] Đang di chuyển trong ruộng")
-A0.patrol(Q0,s0,i1)
+if z0.step(Q0,s0,h1) then z0.stopPatrol(); continue end
+We(Q0, s0, h1, I0)
+if not a0.autoFarm or Z1 or a0.field()~=I0 or not s0.Parent or Q0.Health<=0 then z0.stopPatrol();continue end
+local e2, c0, Aa = Z7(s0, h1, nil)
+if not e2 then
+n0(y0,"[" .. I0 .. "] Đang di chuyển trong ruộng")
+z0.patrol(Q0,s0,h1)
 continue
 end
-A0.stopPatrol()
-local H2=y1
-local td,Ba,E4=os.clock()+0.05,0,0
-local e1,C0,j1,ud,vd
-local function K4(d0,q,b0)
+z0.stopPatrol()
+local H2=x1
+local ud,Ba,G4=os.clock()+0.05,0,0
+local d1,C0,i1,vd,wd
+local function L4(d0,q,b0)
 local dx,dz=q.X-d0.X,q.Z-d0.Z
 local d=math.sqrt(dx*dx+dz*dz)
-local B3=math.clamp(Q0.WalkSpeed*0.085,2,6)/math.max(d,0.01)
-local q0=Vector3.new(q.X+dx*B3,d0.Y,q.Z+dz*B3)
-if not g2(q0,i1) or not A0.safe(d0,q0) then q0=q end
+local D3=math.clamp(Q0.WalkSpeed*0.085,2,6)/math.max(d,0.01)
+local q0=Vector3.new(q.X+dx*D3,d0.Y,q.Z+dz*D3)
+if not f2(q0,h1) or not z0.safe(d0,q0) then q0=q end
 Q0:MoveTo(q0)
-ud,vd=q,b0
+vd,wd=q,b0
 end
-local function x8(t,n,X1)
-f2,c0,Aa=t,n,X1
-E4=os.clock()
-Ba=E4+0.1
-e1,C0,j1=s0.Position,math.huge,E4
-K4(e1,t.Position,E4)
-n0(z0,"["..J0.."] "..n..(X1 and " ?" or ""))
+local function z8(t,n,W1)
+e2,c0,Aa=t,n,W1
+G4=os.clock()
+Ba=G4+0.1
+d1,C0,i1=s0.Position,math.huge,G4
+L4(d1,t.Position,G4)
+n0(y0,"["..I0.."] "..n..(W1 and " ?" or ""))
 end
-x8(f2,c0,Aa)
+z8(e2,c0,Aa)
 while a0.scriptEnabled do
 N2.Heartbeat:Wait()
-if not a0.scriptEnabled or not a0.autoFarm or y1~=H2 or a2
-or a0.field()~=J0 or not s0.Parent or Q0.Health<=0 or l0.Character~=W0 then break end
+if not a0.scriptEnabled or not a0.autoFarm or x1~=H2 or Z1
+or a0.field()~=I0 or not s0.Parent or Q0.Health<=0 or l0.Character~=W0 then break end
 if a0.stationDue(s0) then break end
 local b0=os.clock()
 local d0=s0.Position
-if not g2(d0,i1) then break end
-local y8=not f4.allowed(f2,b0)
-local g4,z8=false,false
-if not y8 then
-local q=f2.Position
-local dx,dz=d0.X-e1.X,d0.Z-e1.Z
-local z5=dx*dx+dz*dz
+if not f2(d0,h1) then break end
+local A8=not h4.allowed(e2,b0)
+local i4,B8=false,false
+if not A8 then
+local q=e2.Position
+local dx,dz=d0.X-d1.X,d0.Z-d1.Z
+local C5=dx*dx+dz*dz
 local u=1
-if z5>0.0001 and z5<400 then
-u=math.clamp(((q.X-e1.X)*dx+(q.Z-e1.Z)*dz)/z5,0,1)
+if C5>0.0001 and C5<400 then
+u=math.clamp(((q.X-d1.X)*dx+(q.Z-d1.Z)*dz)/C5,0,1)
 end
-local x,z=e1.X+u*dx-q.X,e1.Z+u*dz-q.Z
-local y=e1.Y+u*(d0.Y-e1.Y)-q.Y
-local E1=x*x+z*z
-g4=E1+y*y<16 or (E1<2.25 and math.abs(y)<5)
-z8=not g2(q,i1) or not A0.safe(d0,q)
+local x,z=d1.X+u*dx-q.X,d1.Z+u*dz-q.Z
+local y=d1.Y+u*(d0.Y-d1.Y)-q.Y
+local D1=x*x+z*z
+i4=D1+y*y<16 or (D1<2.25 and math.abs(y)<5)
+B8=not f2(q,h1) or not z0.safe(d0,q)
 local d=math.sqrt((d0.X-q.X)^2+(d0.Z-q.Z)^2)
-if d<C0-0.4 then C0,j1=d,b0 end
-if not g4 and not z8 and b0-vd>=0.14 and
-((ud-q).Magnitude>1.5 or b0-j1>=0.14) then K4(d0,q,b0) end
+if d<C0-0.4 then C0,i1=d,b0 end
+if not i4 and not B8 and b0-wd>=0.14 and
+((vd-q).Magnitude>1.5 or b0-i1>=0.14) then L4(d0,q,b0) end
 end
-e1=d0
-local wd=b0-E4>Ae or b0-j1>0.38
-local A8=y8 or g4 or z8 or wd
-if y8 or g4 then
-if g4 then f4.mark(f2,true) end
-A0.tokenTurn()
+d1=d0
+local xd=b0-G4>De or b0-i1>0.38
+local C8=A8 or i4 or B8 or xd
+if A8 or i4 then
+if i4 then h4.mark(e2,true) end
+z0.tokenTurn()
 end
-if wd and not (y8 or g4 or z8) then f4.mark(f2,false) end
-local g7
-if A8 or b0>=td then
-td=b0+0.05
-if A0.step(Q0,s0,i1,A8 and f2 or nil) then break end
-g7=A0.preferred
+if xd and not (A8 or i4 or B8) then h4.mark(e2,false) end
+local i7
+if C8 or b0>=ud then
+ud=b0+0.05
+if z0.step(Q0,s0,h1,C8 and e2 or nil) then break end
+i7=z0.preferred
 end
-if not A8 and g7 and g7[1]~=f2 then
-x8(g7[1],g7[2],true)
-elseif A8 then
-local t,n,p=X7(s0,i1,f2)
+if not C8 and i7 and i7[1]~=e2 then
+z8(i7[1],i7[2],true)
+elseif C8 then
+local t,n,p=Z7(s0,h1,e2)
 if not t then
-n0(z0,"["..J0.."] Đang di chuyển trong ruộng")
-A0.patrol(Q0,s0,i1)
+n0(y0,"["..I0.."] Đang di chuyển trong ruộng")
+z0.patrol(Q0,s0,h1)
 break
 end
-x8(t,n,p)
+z8(t,n,p)
 elseif not Aa and b0>=Ba then
 Ba=b0+0.1
-local t,n,p=X7(s0,i1,f2)
-if t and p then x8(t,n,p) end
+local t,n,p=Z7(s0,h1,e2)
+if t and p then z8(t,n,p) end
 end
 end
 end
 end)
-k5.MouseButton1Click:Connect(g8)
-a0.connect(x2.InputBegan,function(i, gp)
-if not a0.scriptEnabled or gp or x2:GetFocusedTextBox() then return end
-if i.KeyCode == Enum.KeyCode.T then g8()
+n5.MouseButton1Click:Connect(i8)
+a0.connect(w2.InputBegan,function(i, gp)
+if not a0.scriptEnabled or gp or w2:GetFocusedTextBox() then return end
+if i.KeyCode == Enum.KeyCode.T then i8()
 elseif i.KeyCode == Enum.KeyCode.P then ui.dig(not a0.digEnabled) end
 end)
 do
-local P1=a0.statsPage
+local O1=a0.statsPage
 local u=UDim2.fromOffset
-local B8=Color3.fromRGB(255,208,83)
-local C8=Color3.fromRGB(110,215,137)
-local gg=Color3.fromRGB(255,93,69)
-local function s1(x,y,w,h,c)
-local b=Instance.new("Frame",P1)
+local D8=Color3.fromRGB(255,208,83)
+local E8=Color3.fromRGB(110,215,137)
+local jg=Color3.fromRGB(255,93,69)
+local function r1(x,y,w,h,c)
+local b=Instance.new("Frame",O1)
 b.Position=u(x,y);b.Size=u(w,h);b.BorderSizePixel=0
 b.BackgroundColor3=c or e0[4]
 return b
 end
-local function n3(x,y,w,t,c,hg)
-local b=b6(P1,u(x,y),u(w,17),t)
+local function o3(x,y,w,t,c,kg)
+local b=d6(O1,u(x,y),u(w,17),t)
 b.BackgroundTransparency=1;b.TextSize=11;b.TextColor3=c or e0[6]
-b.TextXAlignment=hg and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+b.TextXAlignment=kg and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
 return b
 end
-local s4={}
+local t4={}
 for i,x in ipairs({9,254}) do
-local F0=s1(x,7,237,62)
-H0(F0,6)
-a0.shade(F0,4,7,70)
-local c1=n3(x+8,29,32,i==1 and "🍯" or "🕒",e0[2])
-c1.TextSize=23
+local A0=r1(x,7,237,62)
+G0(A0,6)
+a0.shade(A0,4,7,70)
+a0.rim(A0,0.7)
+local b1=o3(x+8,29,32,i==1 and "🍯" or "🕒",e0[2])
+b1.TextSize=23
 for j,o0 in ipairs(i==1 and {"Honey 60 phút","Trung bình / giờ","Balloon trung bình"} or {"Honey hiện có","Honey cả phiên","Thời gian chạy"}) do
 local y=12+17*(j-1)
-n3(x+42,y,110,o0)
-s4[#s4+1]=n3(x+150,y,79,"—",(j==3 and e0[2] or B8),true)
+o3(x+42,y,110,o0)
+t4[#t4+1]=o3(x+150,y,79,"—",(j==3 and e0[2] or D8),true)
 end
 end
 local Ca,Da={},{}
 for i,y in ipairs({76,170}) do
-local bg=s1(9,y,482,89,e0[1])
-H0(bg,6)
-n3(18,y+2,225,i==1 and "HONEY / SEC" or "BALO TRUNG BÌNH  %",i==1 and B8 or C8)
-Da[i]=n3(245,y+2,237,"",nil,true)
+local bg=r1(9,y,482,89,e0[1])
+G0(bg,6)
+o3(18,y+2,225,i==1 and "HONEY / SEC" or "BALO TRUNG BÌNH  %",i==1 and D8 or E8)
+Da[i]=o3(245,y+2,237,"",nil,true)
 for k=0,2 do
-local a1=s1(18,y+21+24*k,464,1,e0[5])
-a1.BackgroundTransparency=0.45
+local K0=r1(18,y+21+24*k,464,1,e0[5])
+K0.BackgroundTransparency=0.45
 end
 for j,c0 in ipairs({"−60p","−45p","−30p","−15p","Hiện tại"}) do
-n3(j==5 and 422 or 18+116*(j-1),y+70,60,c0,nil,j==5)
+o3(j==5 and 422 or 18+116*(j-1),y+70,60,c0,nil,j==5)
 end
 Ca[i]={}
 for j=1,120 do
 local x=math.floor((j-1)*464/120)
-local b=s1(18+x,y+69,math.floor(j*464/120)-x,0,C8)
+local b=r1(18+x,y+69,math.floor(j*464/120)-x,0,E8)
 b.AnchorPoint=Vector2.new(0,1)
 Ca[i][j]={b=b,w=math.floor(j*464/120)-x}
 end
 end
-local function y7(t)
+local function A7(t)
 return string.format("%02d:%02d:%02d",math.floor(t/3600),math.floor(t/60)%60,math.floor(t)%60)
 end
 local M2=a0.formatAmount
-local D8={}
-for i=1,120 do D8[i]={id=-1} end
+local F8={}
+for i=1,120 do F8[i]={id=-1} end
 local X0=os.clock()
-local Y0,xd,yd=X0,0,X0
-local d5=q7:FindFirstChild("Honey")
-local e1=d5 and d5.Value
-local Ea,zd,h1=0,0,0
-local I1,Ad,d1,B1,Fa={},{},1,0,0
-local function ig(id)
-local h7=0
-for _,b in ipairs(D8) do
-if b.id>=0 and b.id>id-120 then h7=math.max(h7,b.gain/b.time) end
+local Y0,yd,zd=X0,0,X0
+local e5=s7:FindFirstChild("Honey")
+local d1=e5 and e5.Value
+local Ea,Ad,g1=0,0,0
+local H1,Bd,c1,A1,Fa={},{},1,0,0
+local function lg(id)
+local j7=0
+for _,b in ipairs(F8) do
+if b.id>=0 and b.id>id-120 then j7=math.max(j7,b.gain/b.time) end
 end
-n0(Da[1],"Đỉnh  "..M2(h7).."/s")
+n0(Da[1],"Đỉnh  "..M2(j7).."/s")
 n0(Da[2],"100%")
 for j=1,120 do
 local n=id-120+j
-local b=D8[n%120+1]
-local jg=n>=0 and b.id==n
+local b=F8[n%120+1]
+local mg=n>=0 and b.id==n
 for i=1,2 do
 local r=0
-if jg then
-if i==1 then r=h7>0 and b.gain/b.time/h7 or 0
+if mg then
+if i==1 then r=j7>0 and b.gain/b.time/j7 or 0
 else r=b.fill/b.time end
 end
-local p2=Ca[i][j]
+local o2=Ca[i][j]
 local h=r>0 and math.max(1,math.floor(r*48+0.5)) or 0
-if p2.h~=h then
-p2.b.Size=u(p2.w,h)
-p2.h=h
-p2.b.BackgroundColor3=i==1 and (r>=0.7 and B8 or C8) or (r>=0.85 and gg or r>=0.55 and B8 or C8)
+if o2.h~=h then
+o2.b.Size=u(o2.w,h)
+o2.h=h
+o2.b.BackgroundColor3=i==1 and (r>=0.7 and D8 or E8) or (r>=0.85 and jg or r>=0.55 and D8 or E8)
 end
 end
 end
 end
-function a0.updateStats(y4)
+function a0.updateStats(A4)
 local b0=os.clock()
 local dt=b0-Y0
-if dt<1 and not y4 then return end
-local E8=b0-X0
-local id=math.max(0,math.ceil(E8/30)-1)
+if dt<1 and not A4 then return end
+local G8=b0-X0
+local id=math.max(0,math.ceil(G8/30)-1)
 if dt>=1 then
 Y0=b0
-if not d5 or not d5.Parent then d5=q7:FindFirstChild("Honey") end
-local E0=d5 and d5.Value
-local i7=E0 and e1 and math.max(0,E0-e1) or 0
-e1=E0
-Ea+=i7
-while B1>0 and b0-I1[d1]>=3600 do
-Fa-=Ad[d1]
-d1=d1%3601+1
-B1-=1
+if not e5 or not e5.Parent then e5=s7:FindFirstChild("Honey") end
+local E0=e5 and e5.Value
+local k7=E0 and d1 and math.max(0,E0-d1) or 0
+d1=E0
+Ea+=k7
+while A1>0 and b0-H1[c1]>=3600 do
+Fa-=Bd[c1]
+c1=c1%3601+1
+A1-=1
 end
-if i7>0 then
-local Bd=(d1+B1-1)%3601+1
-I1[Bd]=b0;Ad[Bd]=i7
-B1+=1;Fa+=i7
+if k7>0 then
+local Cd=(c1+A1-1)%3601+1
+H1[Cd]=b0;Bd[Cd]=k7
+A1+=1;Fa+=k7
 end
-local b=D8[id%120+1]
+local b=F8[id%120+1]
 if b.id~=id then b.id=id;b.gain=0;b.fill=0;b.time=0 end
-b.time+=dt;b.gain+=i7
-local Cd=Y5.Value
-if Cd>0 then b.fill+=math.clamp(v4.Value/Cd,0,1)*dt end
-if b0>=yd then
-yd=b0+15
+b.time+=dt;b.gain+=k7
+local Dd=a6.Value
+if Dd>0 then b.fill+=math.clamp(x4.Value/Dd,0,1)*dt end
+if b0>=zd then
+zd=b0+15
 local d0=l0:FindFirstChild("SpawnPos")
-if d0 and d0.Value and (d0.Value.Position-v6).Magnitude>1 then
-local ok,v=pcall(sc,d0.Value.Position)
-if ok and v and v>0 then zd+=v;h1+=1 end
+if d0 and d0.Value and (d0.Value.Position-x6).Magnitude>1 then
+local ok,v=pcall(tc,d0.Value.Position)
+if ok and v and v>0 then Ad+=v;g1+=1 end
 end
 end
 end
 if a0.minimized or a0.activeTab~="stats" then return end
-n0(s4[4],M2(e1))
-n0(s4[5],M2(e1 and Ea))
-n0(s4[6],y7(E8))
-if y4 or b0>=xd then
-xd=b0+5
-n0(s4[1],M2(e1 and Fa))
-n0(s4[2],M2(e1 and E8>0 and Ea*3600/E8 or nil))
-n0(s4[3],M2(h1>0 and zd/h1 or nil))
-ig(id)
+n0(t4[4],M2(d1))
+n0(t4[5],M2(d1 and Ea))
+n0(t4[6],A7(G8))
+if A4 or b0>=yd then
+yd=b0+5
+n0(t4[1],M2(d1 and Fa))
+n0(t4[2],M2(d1 and G8>0 and Ea*3600/G8 or nil))
+n0(t4[3],M2(g1>0 and Ad/g1 or nil))
+lg(id)
 end
 end
 end
-R3="Settings"
-local j7="bss_field_v3_"..tostring(l0.UserId)..".json"
-local F8=false
+V3="Settings"
+local l7="bss_field_v3_"..tostring(l0.UserId)..".json"
+local H8=false
 function a0.sameData(a,b)
 if a==b then return true end
 if type(a)~="table" or type(b)~="table" then return false end
@@ -5059,31 +5093,31 @@ for k in pairs(b) do if a[k]==nil then return false end end
 return true
 end
 local function Ga(l9)
-if F8 and not l9 then return false end
+if H8 and not l9 then return false end
 g0.hold=g0.hold or 0.18
 if not writefile then return false end
-local p0={version=3,theme=a0.theme,userId=l0.UserId,autoQuest=a0.autoQuest==true,peakPollen=a0.peakPollen,peakHoney=a0.peakHoney,walkSpeed=a0.walkSpeed,jumpPower=a0.jumpPower,speedOn=a0.speedOn,jumpOn=a0.jumpOn,outsideOnly=a0.outsideOnly==true,
-khoangcachpart=a0.khoangcachpart,autoSp=w7,autoDig=a0.digEnabled,
-questChoices=table.clone(a0.questChoices),selectedField=M1[1],discovered=table.clone(l1.extra),tokenPriority={},misc=table.clone(g0),panel=a0.farmPanel}
-for _,t in ipairs(T3) do p0.tokenPriority[t.id]=t.priority end
-local ok,W2=pcall(function()
-if a0.sameData(p0,a0.savedData) and isfile and isfile(j7) then return end
-local L1=I8:JSONEncode(p0)
-writefile(j7,L1)
-a0.savedData=I8:JSONDecode(L1)
+local p0={version=3,themeName=a0.themeName,userId=l0.UserId,autoQuest=a0.autoQuest==true,peakPollen=a0.peakPollen,peakHoney=a0.peakHoney,walkSpeed=a0.walkSpeed,jumpPower=a0.jumpPower,speedOn=a0.speedOn,jumpOn=a0.jumpOn,outsideOnly=a0.outsideOnly==true,
+khoangcachpart=a0.khoangcachpart,autoSp=y7,autoDig=a0.digEnabled,
+questChoices=table.clone(a0.questChoices),selectedField=L1[1],discovered=table.clone(k1.extra),tokenPriority={},misc=table.clone(g0),panel=a0.farmPanel}
+for _,t in ipairs(X3) do p0.tokenPriority[t.id]=t.priority end
+local ok,Y2=pcall(function()
+if a0.sameData(p0,a0.savedData) and isfile and isfile(l7) then return end
+local K1=J8:JSONEncode(p0)
+writefile(l7,K1)
+a0.savedData=J8:JSONDecode(K1)
 end)
-if not ok then warn(W2) end
+if not ok then warn(Y2) end
 return ok
 end
-local function kg()
+local function og()
 if not readfile or not isfile then return nil end
 local ok,p0=pcall(function()
-local R0=isfile(j7) and j7 or (isfile("bss_field_v2.json") and "bss_field_v2.json" or "bss_settings.json")
+local R0=isfile(l7) and l7 or (isfile("bss_field_v2.json") and "bss_field_v2.json" or "bss_settings.json")
 if isfile(R0) then
-local L1=readfile(R0)
-local Dd=I8:JSONDecode(L1)
-if R0==j7 then a0.savedData=Dd end
-return Dd
+local K1=readfile(R0)
+local Ed=J8:JSONDecode(K1)
+if R0==l7 then a0.savedData=Ed end
+return Ed
 end
 end)
 if not ok then error(p0,0) end
@@ -5091,29 +5125,29 @@ if p0~=nil and type(p0)~="table" then error("Invalid settings",0) end
 if p0 and p0.userId and p0.userId~=l0.UserId then return nil end
 return p0
 end
-local function lg(p0)
+local function qg(p0)
 if not p0 then return false end
-a0.applyTheme(p0.theme)
-local function Ha(x,j2,mg)
-return type(x)=="number" and math.clamp(x,1,mg) or j2
+a0.applyTheme(p0.themeName)
+local function Ha(x,i2,rg)
+return type(x)=="number" and math.clamp(x,1,rg) or i2
 end
-a0.walkSpeed=Ha(p0.walkSpeed,a0.walkSpeed,V5.maxWalkSpeed)
-a0.jumpPower=Ha(p0.jumpPower,a0.jumpPower,V5.maxJumpPower)
+a0.walkSpeed=Ha(p0.walkSpeed,a0.walkSpeed,X5.maxWalkSpeed)
+a0.jumpPower=Ha(p0.jumpPower,a0.jumpPower,X5.maxJumpPower)
 a0.khoangcachpart=Ha(p0.khoangcachpart,a0.khoangcachpart,50)
-h5.Text=tostring(a0.walkSpeed); i5.Text=tostring(a0.jumpPower); g6.Text=tostring(a0.khoangcachpart)
+k5.Text=tostring(a0.walkSpeed); l5.Text=tostring(a0.jumpPower); i6.Text=tostring(a0.khoangcachpart)
 a0.movementReady=false
 a0.setOutsideOnly(p0.outsideOnly==true)
 a0.setSpeed(p0.speedOn~=false)
 a0.setJump(p0.jumpOn~=false)
 a0.movementReady=true
 a0.syncMovement()
-local k7=type(p0.misc)=="table" and p0.misc or {}
-g0.hold=k7.hold or 0.18
+local m7=type(p0.misc)=="table" and p0.misc or {}
+g0.hold=m7.hold or 0.18
 a0.boost=nil
-ui.setPetalFilter(k7)
-for k,D3 in pairs(ui.set) do D3(k7[k]==true or (k=="air" and k7.air==nil)) end
-for k,k6 in pairs(ui.boxes) do k6(k7[k]) end
-me(p0.autoSp==true)
+ui.setPetalFilter(m7)
+for k,G3 in pairs(ui.set) do G3(m7[k]==true or (k=="air" and m7.air==nil)) end
+for k,m6 in pairs(ui.boxes) do m6(m7[k]) end
+pe(p0.autoSp==true)
 ui.dig(p0.autoDig==true)
 if p0.userId==l0.UserId and l0.UserId then
 if type(p0.peakPollen)=="number" then a0.peakPollen=math.max(a0.peakPollen or 0,p0.peakPollen) end
@@ -5126,77 +5160,77 @@ table.clear(a0.questChoices)
 if type(p0.questChoices)=="table" then
 for c0,on in pairs(p0.questChoices) do if type(c0)=="string" and on==true then a0.questChoices[c0]=true end end
 end
-table.clear(M1)
-if f1[p0.selectedField] then table.insert(M1,p0.selectedField) end
-for c0,b in pairs(u7) do b.BackgroundColor3=c0==M1[1] and S3 or q2 end
+table.clear(L1)
+if e1[p0.selectedField] then table.insert(L1,p0.selectedField) end
+for c0,b in pairs(w7) do b.BackgroundColor3=c0==L1[1] and W3 or p2 end
 if type(p0.discovered)=="table" then
 for id,c0 in pairs(p0.discovered) do
-if type(c0)=="string" and #c0<=32 then l1.insert(id,c0,false,true) end
+if type(c0)=="string" and #c0<=32 then k1.insert(id,c0,false,true) end
 end
 end
 if type(p0.tokenPriority)=="table" then
-for _,b in ipairs(t2:GetChildren()) do
+for _,b in ipairs(s2:GetChildren()) do
 if not b:IsA("TextButton") then continue end
-local t=T3[b.LayoutOrder]
+local t=X3[b.LayoutOrder]
 if t and type(p0.tokenPriority[t.id])=="boolean" then
 t.priority=p0.tokenPriority[t.id]
-W5[t.id]=t.priority or nil
-b.BackgroundColor3=t.priority and S3 or q2
+Y5[t.id]=t.priority or nil
+b.BackgroundColor3=t.priority and W3 or p2
 end
 end
 end
-local o4=p0.panel~="field"
-a0.farmPanel=o4 and "token" or "field"
-t2.Visible=o4;u2.Visible=not o4
-C2.BackgroundColor3=o4 and m7 or q2
-D2.BackgroundColor3=o4 and q2 or n7
-L7=true
-A0.reset()
+local q4=p0.panel~="field"
+a0.farmPanel=q4 and "token" or "field"
+s2.Visible=q4;t2.Visible=not q4
+C2.BackgroundColor3=q4 and o7 or p2
+D2.BackgroundColor3=q4 and p2 or p7
+N7=true
+z0.reset()
 return true
 end
 do
 local u=UDim2.fromOffset
 do
-local j0="BeeFieldRenderMode61"
-local v2=U0(Q1,u(18,6),u(222,30),"Giảm render  ▾")
-v2.TextSize=13
-local O1=workspace:GetAttribute(j0)
-local function A2(Q3)
-v2.Text="Render  ·  Mức "..Q3.."  •  Đã khóa"
-v2.Active=false
-v2.AutoButtonColor=false
+local i0="BeeFieldRenderMode61"
+local u2=U0(P1,u(18,6),u(222,30),"Giảm render  ▾")
+u2.TextSize=13
+local N1=workspace:GetAttribute(i0)
+local function z2(U3)
+u2.Text="Render  ·  Mức "..U3.."  •  Đã khóa"
+u2.Active=false
+u2.AutoButtonColor=false
 end
-if O1 then
-A2(O1)
+if N1 then
+z2(N1)
 else
-local k0=Instance.new("Frame",Q1)
+local k0=Instance.new("Frame",P1)
 a0.renderMenu=k0
 k0.Position=u(10,38);k0.Size=u(476,222)
 k0.ZIndex=55;k0.BorderSizePixel=0;k0.Active=true;k0.Visible=false
-H0(k0);a0.shade(k0,7,1,78)
-local m6=C1(k0,14,6,450,25,"Chọn một mức • Chỉ khôi phục khi rời game rồi vào lại",true)
-m6.ZIndex=56
-local y2={}
-local o1
-local c4=U0(k0,u(246,176),u(216,34),"Áp dụng")
-local Z3=U0(k0,u(14,176),u(218,34),"Đóng")
-c4.ZIndex=56;Z3.ZIndex=56
+G0(k0);a0.shade(k0,7,1,78);a0.rim(k0,0.42)
+local o6=B1(k0,14,6,450,25,"Chọn một mức • Chỉ khôi phục khi rời game rồi vào lại",true)
+o6.ZIndex=56
+local x2={}
+local n1
+local e4=U0(k0,u(246,176),u(216,34),"Áp dụng")
+local b4=U0(k0,u(14,176),u(218,34),"Đóng")
+e4.ZIndex=56;b4.ZIndex=56
 local function Ia(i)
-o1=i
-for j,b in ipairs(y2) do b.BackgroundColor3=j==i and e0[3] or e0[4] end
-c4.Text=i and ("Xác nhận mức "..i) or "Chọn mức trước"
-c4.BackgroundColor3=i and e0[3] or e0[5]
+n1=i
+for j,b in ipairs(x2) do b.BackgroundColor3=j==i and e0[3] or e0[4] end
+e4.Text=i and ("Xác nhận mức "..i) or "Chọn mức trước"
+e4.BackgroundColor3=i and e0[3] or e0[5]
 end
 for i,t in ipairs({"1   •   Nhẹ     |     Tắt bóng và hậu kỳ","2   •   Mạnh     |     Ẩn cảnh vật và hiệu ứng, giữ nhân vật","3   •   Tối đa     |     Tắt dựng hình 3D, giữ giao diện"}) do
 local b=U0(k0,u(14,32+46*(i-1)),u(448,40),t)
 b.ZIndex=56;b.TextSize=13
-y2[i]=b
+x2[i]=b
 b.Activated:Connect(function() Ia(i) end)
 end
-local function og(Q3)
-if Q3==3 then
-local ok,R2=pcall(function() return N2:Set3dRenderingEnabled(false) end)
-return ok and R2~=false
+local function sg(U3)
+if U3==3 then
+local ok,S2=pcall(function() return N2:Set3dRenderingEnabled(false) end)
+return ok and S2~=false
 end
 local Ja=game:GetService("Lighting")
 local function Ka(v)
@@ -5205,8 +5239,8 @@ end
 Ja.GlobalShadows=false
 for _,v in ipairs(Ja:GetChildren()) do Ka(v) end
 Ja.ChildAdded:Connect(Ka)
-if Q3==2 then
-local function Ed(v)
+if U3==2 then
+local function Fd(v)
 if v:IsA("BasePart") then
 local W0=l0.Character
 if not W0 or not v:IsDescendantOf(W0) then v.LocalTransparencyModifier=1 end
@@ -5214,113 +5248,117 @@ elseif v:IsA("ParticleEmitter") or v:IsA("Beam") or v:IsA("Trail") or v:IsA("Lig
 v.Enabled=false
 elseif v:IsA("PostEffect") then Ka(v) end
 end
-workspace.DescendantAdded:Connect(Ed)
+workspace.DescendantAdded:Connect(Fd)
 task.spawn(function()
-local h4=workspace:GetDescendants()
-for i,v in ipairs(h4) do
-if v.Parent then pcall(Ed,v) end
+local j4=workspace:GetDescendants()
+for i,v in ipairs(j4) do
+if v.Parent then pcall(Fd,v) end
 if i%300==0 then task.wait() end
 end
 end)
 end
 return true
 end
-v2.Activated:Connect(function()
-if workspace:GetAttribute(j0) then return end
+u2.Activated:Connect(function()
+if workspace:GetAttribute(i0) then return end
 a0.themeMenu.Visible=false
 Ia(nil)
 k0.Visible=not k0.Visible
 end)
-Z3.Activated:Connect(function() k0.Visible=false end)
-c4.Activated:Connect(function()
-if not o1 or workspace:GetAttribute(j0) then return end
-local Q3=o1
-local ok,k2=pcall(og,Q3)
-if not ok or not k2 then
-m6.Text="Không áp dụng được mức "..Q3..". Hãy chọn mức khác."
+b4.Activated:Connect(function() k0.Visible=false end)
+e4.Activated:Connect(function()
+if not n1 or workspace:GetAttribute(i0) then return end
+local U3=n1
+local ok,j2=pcall(sg,U3)
+if not ok or not j2 then
+o6.Text="Không áp dụng được mức "..U3..". Hãy chọn mức khác."
 Ia(nil)
 return
 end
-workspace:SetAttribute(j0,Q3)
-A2(Q3)
+workspace:SetAttribute(i0,U3)
+z2(U3)
 k0.Visible=false
 end)
 end
 end
 do
-local w0=Color3.fromRGB
-local T5={{"Navy · Mặc định",table.clone(e0)},
-{"Biển sâu",{w0(11,19,43),w0(240,249,249),w0(47,66,92),w0(23,31,58),w0(54,102,118),w0(211,238,237),w0(16,25,50)}},
-{"Thạch anh",{w0(41,0,68),w0(253,252,248),w0(116,32,108),w0(68,0,99),w0(146,95,139),w0(250,247,234),w0(53,0,82)}},
-{"Ngọc bích",{w0(9,35,40),w0(245,249,245),w0(34,109,82),w0(15,68,67),w0(69,127,107),w0(224,237,226),w0(12,51,52)}},
-{"Rượu vang",{w0(44,44,44),w0(254,254,254),w0(85,45,74),w0(105,53,71),w0(179,136,151),w0(252,252,252),w0(72,48,56)}},
-{"Đồng cổ",{w0(15,48,64),w0(252,246,243),w0(131,97,91),w0(52,64,80),w0(132,107,104),w0(245,228,220),w0(33,56,72)}},
-{"Rừng đêm",{w0(27,33,26),w0(253,251,247),w0(113,142,85),w0(75,98,53),w0(156,164,110),w0(250,244,232),w0(50,64,38)}},
-{"Dung nham",{w0(40,9,5),w0(253,239,234),w0(159,15,10),w0(92,10,4),w0(164,39,13),w0(248,208,193),w0(64,9,4)}}}
-local La=U0(Q1,u(254,6),u(224,30),"")
-local k0=Instance.new("Frame",Q1)
+local u4={{"Thanh Lam",table.clone(e0)},
+{"Tử Sắc",{Color3.fromRGB(16,12,27),Color3.fromRGB(242,236,255),Color3.fromRGB(96,60,145),Color3.fromRGB(37,28,56),Color3.fromRGB(73,55,97),Color3.fromRGB(188,176,209),Color3.fromRGB(25,19,39),Color3.fromRGB(198,154,255)}},
+{"Huyết Đỏ",{Color3.fromRGB(18,13,20),Color3.fromRGB(255,239,238),Color3.fromRGB(140,45,54),Color3.fromRGB(48,27,36),Color3.fromRGB(87,48,59),Color3.fromRGB(205,176,182),Color3.fromRGB(33,19,27),Color3.fromRGB(255,129,117)}},
+{"Hoàng Kim",{Color3.fromRGB(16,15,17),Color3.fromRGB(255,245,221),Color3.fromRGB(119,81,28),Color3.fromRGB(42,36,31),Color3.fromRGB(81,69,49),Color3.fromRGB(205,191,158),Color3.fromRGB(28,25,23),Color3.fromRGB(255,212,119)}},
+{"Lục Ngọc",{Color3.fromRGB(7,20,19),Color3.fromRGB(230,255,244),Color3.fromRGB(22,96,71),Color3.fromRGB(19,45,40),Color3.fromRGB(39,80,71),Color3.fromRGB(159,190,175),Color3.fromRGB(13,33,31),Color3.fromRGB(105,239,165)}},
+{"Băng Sương",{Color3.fromRGB(7,17,30),Color3.fromRGB(234,249,255),Color3.fromRGB(22,96,137),Color3.fromRGB(19,44,64),Color3.fromRGB(43,74,97),Color3.fromRGB(164,196,216),Color3.fromRGB(11,31,49),Color3.fromRGB(131,229,255)}}}
+local La=U0(P1,u(254,6),u(224,30),"")
+local k0=Instance.new("Frame",P1)
 k0.Position=u(10,38)
 k0.Size=u(476,222)
 k0.ZIndex=50
 k0.BorderSizePixel=0
 k0.Active=true
 k0.Visible=false
-H0(k0)
-a0.shade(k0,7,1,78)
-local Y3={}
+G0(k0)
+a0.shade(k0,7,1,78);a0.rim(k0,0.42)
+local J3={}
 function a0.applyTheme(id)
-if type(id)~="number" or not T5[id] then id=1 end
+if type(id)=="string" then
+for i,t in ipairs(u4) do if t[1]==id then id=i;break end end
+end
+if type(id)~="number" or not u4[id] then id=1 end
 k0.Visible=false
 if a0.theme==id then return end
-local p=T5[id][2]
+local p=u4[id][2]
 if a0.theme or id~=1 then
 local function n0(o,k)
-local j2=o[k]
+local i2=o[k]
 for i,v in ipairs(e0) do
-if j2==v then o[k]=p[i];return end
+if i2==v then o[k]=p[i];return end
 end
 end
-for _,o in ipairs(F1:GetDescendants()) do
+for _,o in ipairs(E1:GetDescendants()) do
 if o:IsA("GuiObject") then
 n0(o,"BackgroundColor3")
 if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then n0(o,"TextColor3") end
 if o:IsA("TextBox") then n0(o,"PlaceholderColor3") end
 if o:IsA("ScrollingFrame") then n0(o,"ScrollBarImageColor3") end
 if o:IsA("ImageLabel") or o:IsA("ImageButton") then n0(o,"ImageColor3") end
-elseif o:IsA("UIStroke") then n0(o,"Color") end
+elseif o:IsA("UIStroke") and o.Name~="PreviewRim" then n0(o,"Color") end
 end
 for i,v in ipairs(p) do e0[i]=v end
-S3,q2,m7,n7=p[3],p[4],p[3],p[3]
-for g,Fd in pairs(a0.gradients) do
-if g.Parent then g.Color=ColorSequence.new(p[Fd[1]],p[Fd[2]]) end
+W3,p2,o7,p7=p[3],p[4],p[3],p[3]
+for g,Gd in pairs(a0.gradients) do
+if g.Parent then g.Color=ColorSequence.new(p[Gd[1]],p[Gd[2]]) end
 end
 end
 a0.theme=id
-La.Text="Màu giao diện  ·  "..T5[id][1].."  ▾"
+a0.themeName=u4[id][1]
+La.Text="Màu giao diện  ·  "..u4[id][1].."  ▾"
 La.TextSize=13
-for i,b in ipairs(Y3) do
-b.Text=(i==id and "✓  " or "")..T5[i][1]
-b.TextColor3=T5[i][2][2]
+for i,b in ipairs(J3) do
+b.Text=(i==id and "✓  " or "")..u4[i][1]
+b.TextColor3=u4[i][2][8]
 end
 end
-for i,q4 in ipairs(T5) do
+for i,R3 in ipairs(u4) do
 local k=i-1
-local b=U0(k0,u(10+k%2*232,10+math.floor(k/2)*52),u(224,46),"")
-Y3[i]=b
+local b=U0(k0,u(10+k%2*232,12+math.floor(k/2)*68),u(224,60),"")
+J3[i]=b
 b.ZIndex=51
 b.TextSize=15
-local f3=Instance.new("Frame",k0)
-f3.Size=b.Size
-f3.Position=b.Position
-f3.ZIndex=51
-f3.BackgroundColor3=Color3.new(1,1,1)
-f3.BorderSizePixel=0
-H0(f3)
+local X2=Instance.new("Frame",k0)
+X2.Size=b.Size
+X2.Position=b.Position
+X2.ZIndex=51
+X2.BackgroundColor3=Color3.new(1,1,1)
+X2.BorderSizePixel=0
+G0(X2)
+local Hd=a0.rim(X2,0.4)
+Hd.Name="PreviewRim"
+Hd.Color=R3[2][8]
 b.ZIndex=52
 b.BackgroundTransparency=1
-local g=Instance.new("UIGradient",f3)
-g.Color=ColorSequence.new(q4[2][1],q4[2][3])
-g.Rotation=8
+local g=Instance.new("UIGradient",X2)
+g.Color=ColorSequence.new(R3[2][1],R3[2][3])
+g.Rotation=24
 b.Activated:Connect(function() a0.applyTheme(i) end)
 end
 a0.themeMenu=k0
@@ -5330,144 +5368,144 @@ k0.Visible=not k0.Visible
 end)
 a0.applyTheme(1)
 end
-C1(Q1,18,40,460,24,"Chu kỳ Auto Dig (giây)     0.12 – 1.00")
-local _,qg=a3(Q1,u(435,225),u(40,20),false,function(v) g0.standalone=v end)
-ui.set.standalone=qg
-local Ma=a6(Q1,u(372,38),u(106,28),"0.20")
+B1(P1,18,40,460,24,"Chu kỳ Auto Dig (giây)     0.12 – 1.00")
+local _,tg=c3(P1,u(435,225),u(40,20),false,function(v) g0.standalone=v end)
+ui.set.standalone=tg
+local Ma=c6(P1,u(372,38),u(106,28),"0.20")
 ui.boxes.delay=function(v)
 g0.delay=math.clamp(tonumber(v) or g0.delay,0.12,1)
 Ma.Text=string.format("%.2f",g0.delay)
 end
 ui.boxes.delay(g0.delay)
 Ma.FocusLost:Connect(function() ui.boxes.delay(Ma.Text) end)
-C1(Q1,18,76,400,22,"Cannon + Dù  •  Đi ruộng và về tổ")
-local _,Q6=a3(Q1,u(435,77),u(40,20),true,function(on) g0.air=on end)
-ui.set.air=Q6
-C1(Q1,18,106,400,22,"Speed chỉ ngoài field")
-local _,rg=a3(Q1,u(435,107),u(40,20),false,function(on)
+B1(P1,18,76,400,22,"Cannon + Dù  •  Đi ruộng và về tổ")
+local _,S6=c3(P1,u(435,77),u(40,20),true,function(on) g0.air=on end)
+ui.set.air=S6
+B1(P1,18,106,400,22,"Speed chỉ ngoài field")
+local _,ug=c3(P1,u(435,107),u(40,20),false,function(on)
 a0.outsideOnly=on
 a0.syncMovement()
 end)
-a0.setOutsideOnly=rg
-local Gd=U0(Q1,u(18,140),u(222,38),"Lưu cấu hình")
-Gd.BackgroundColor3=S3
-local sg=U0(Q1,u(254,140),u(224,38),"Áp dụng bản đã lưu")
-local k3=C1(Q1,18,192,466,25,"",true)
-C1(Q1,18,223,404,22,"Cho phép né khi tắt Auto Farm")
-local function tg()
-local p0=kg()
-if p0 and a0.autoFarm then g8() end
-k3.Text=lg(p0) and "Đã áp dụng cấu hình" or "Chưa đọc được cấu hình • Dùng mặc định"
+a0.setOutsideOnly=ug
+local Id=U0(P1,u(18,140),u(222,38),"Lưu cấu hình")
+Id.BackgroundColor3=W3
+local vg=U0(P1,u(254,140),u(224,38),"Áp dụng bản đã lưu")
+local m3=B1(P1,18,192,466,25,"",true)
+B1(P1,18,223,404,22,"Cho phép né khi tắt Auto Farm")
+local function wg()
+local p0=og()
+if p0 and a0.autoFarm then i8() end
+m3.Text=qg(p0) and "Đã áp dụng cấu hình" or "Chưa đọc được cấu hình • Dùng mặc định"
 end
-local function Hd()
-local ok,Y4=pcall(tg)
-F8=not ok
+local function Jd()
+local ok,Z4=pcall(wg)
+H8=not ok
 if not ok then
-k3.Text="Lỗi cấu hình • Đã tắt tự lưu"
-warn("BeeField [Settings] "..tostring(Y4))
+m3.Text="Lỗi cấu hình • Đã tắt tự lưu"
+warn("BeeField [Settings] "..tostring(Z4))
 end
 end
-Gd.Activated:Connect(function()
-local Id=Ga(true)
-if Id then F8=false end
-k3.Text=Id and "Đã lưu cấu hình" or "Không ghi được tệp"
+Id.Activated:Connect(function()
+local Kd=Ga(true)
+if Kd then H8=false end
+m3.Text=Kd and "Đã lưu cấu hình" or "Không ghi được tệp"
 end)
-sg.Activated:Connect(Hd)
-Hd()
+vg.Activated:Connect(Jd)
+Jd()
 a0.movementReady=true
 a0.syncMovement()
 task.spawn(function()
 while a0.scriptEnabled do
 task.wait(10)
-if a0.scriptEnabled and not F8 and not Ga() then k3.Text="Tự lưu thất bại" end
+if a0.scriptEnabled and not H8 and not Ga() then m3.Text="Tự lưu thất bại" end
 end
 end)
 end
-a0.connect(d6.MouseButton1Click,function()
+a0.connect(g6.MouseButton1Click,function()
 a0.minimized=not a0.minimized
 a0.body.Visible=not a0.minimized
-d6.Text=a0.minimized and "+" or "-"
+g6.Text=a0.minimized and "+" or "-"
 a0.resumeUI=os.clock()+0.25
 end)
-r7.MouseButton1Click:Connect(function()
+t7.MouseButton1Click:Connect(function()
 Ga()
 a0.stopDig()
 a0.scriptEnabled = false; a0.autoFarm = false
-local p = workspace:FindFirstChild(U5); if p then p:Destroy() end
-F1:Destroy()
+local p = workspace:FindFirstChild(W5); if p then p:Destroy() end
+E1:Destroy()
 end)
 U8.MouseButton1Click:Connect(function()
 if a0.minimized then return end
-local v = tonumber(h5.Text); if not v then return end
-a0.walkSpeed = math.clamp(v,1,V5.maxWalkSpeed); h5.Text = tostring(a0.walkSpeed)
+local v = tonumber(k5.Text); if not v then return end
+a0.walkSpeed = math.clamp(v,1,X5.maxWalkSpeed); k5.Text = tostring(a0.walkSpeed)
 a0.syncMovement("WalkSpeed")
 end)
 V8.MouseButton1Click:Connect(function()
 if a0.minimized then return end
-local v = tonumber(i5.Text); if not v then return end
-a0.jumpPower = math.clamp(v,1,V5.maxJumpPower); i5.Text = tostring(a0.jumpPower)
+local v = tonumber(l5.Text); if not v then return end
+a0.jumpPower = math.clamp(v,1,X5.maxJumpPower); l5.Text = tostring(a0.jumpPower)
 a0.syncMovement("JumpPower")
 end)
-Xa.MouseButton1Click:Connect(function()
+Ya.MouseButton1Click:Connect(function()
 if a0.minimized then return end
-local v = tonumber(g6.Text); if not v then return end
-a0.khoangcachpart = math.clamp(v,1,50); g6.Text = tostring(a0.khoangcachpart)
-local p = workspace:FindFirstChild(U5)
+local v = tonumber(i6.Text); if not v then return end
+a0.khoangcachpart = math.clamp(v,1,50); i6.Text = tostring(a0.khoangcachpart)
+local p = workspace:FindFirstChild(W5)
 if p then
 local W0 = l0.Character
-local q1 = W0 and W0:FindFirstChild("Head")
-if q1 then p.CFrame = q1.CFrame * CFrame.new(0,a0.khoangcachpart,0) end
+local p1 = W0 and W0:FindFirstChild("Head")
+if p1 then p.CFrame = p1.CFrame * CFrame.new(0,a0.khoangcachpart,0) end
 end
 end)
 do
 local L0={}
 function a0.refreshLocate()
-local Jd={}
-local function G8(u0,O0,t5)
+local Ld={}
+local function r3(u0,O0,w5)
 if not u0 or not u0:IsA("BasePart") then return end
-Jd[u0]=true
-we(u0,O0,t5)
+Ld[u0]=true
+ze(u0,O0,w5)
 end
 if L0.vic then
-local t5=Color3.fromRGB(255,124,144)
-local Kd=f5:FindFirstChild("WaitingThorn")
-if Kd then G8(Kd,"Vicious Thorn",t5)
+local w5=Color3.fromRGB(255,124,144)
+local Md=g5:FindFirstChild("WaitingThorn")
+if Md then r3(Md,"Vicious Thorn",w5)
 else
-for _,h3 in ipairs(u4:GetChildren()) do
-if h3:IsA("Model") and h3.Name:lower():find("vicious") then
-G8(z7(h3),"Vicious · Lv "..(h3.Name:match("%d+") or "?"),t5)
+for _,j3 in ipairs(w4:GetChildren()) do
+if j3:IsA("Model") and j3.Name:lower():find("vicious") then
+r3(B7(j3),"Vicious · Lv "..(j3.Name:match("%d+") or "?"),w5)
 end
 end
 end
 end
 if L0.windy then
-G8(p7:FindFirstChild("Windy"),"Windy · Lv "..(xe() or "?"),Color3.fromRGB(103,202,255))
+r3(r7:FindFirstChild("Windy"),"Windy · Lv "..(Ae() or "?"),Color3.fromRGB(103,202,255))
 end
 if L0.stickers then
 local n=0
-for _,u0 in ipairs(X5:GetChildren()) do
+for _,u0 in ipairs(Z5:GetChildren()) do
 if u0.Name=="HiddenStickerPart" then
 n+=1
-G8(u0,"Sticker #"..n,Color3.fromRGB(255,197,88))
+r3(u0,"Sticker #"..n,Color3.fromRGB(255,197,88))
 end
 end
 end
-for u0 in pairs(a0.markers) do if not Jd[u0] then s5(u0) end end
+for u0 in pairs(a0.markers) do if not Ld[u0] then v5(u0) end end
 end
-local function Na(r1,j0)
-local k3=TweenInfo.new(0.2,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
-r1.Activated:Connect(function()
+local function Na(q1,i0)
+local m3=TweenInfo.new(0.2,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+q1.Activated:Connect(function()
 if a0.minimized then return end
-local on=not L0[j0]
-L0[j0]=on or nil
-t4:Create(r1.Thumb,k3,{Position=UDim2.fromOffset(on and 27 or 3,3)}):Play()
-t4:Create(r1,k3,{BackgroundColor3=on and e0[3] or e0[5]}):Play()
+local on=not L0[i0]
+L0[i0]=on or nil
+v4:Create(q1.Thumb,m3,{Position=UDim2.fromOffset(on and 27 or 3,3)}):Play()
+v4:Create(q1,m3,{BackgroundColor3=on and e0[3] or e0[5]}):Play()
 a0.refreshLocate()
 end)
 end
-Na(Yd,"vic")
-Na(Zd,"windy")
-Na(ae,"stickers")
+Na(be,"vic")
+Na(ce,"windy")
+Na(de,"stickers")
 task.spawn(function()
 while a0.scriptEnabled do
 if next(L0) then a0.refreshLocate() end
@@ -5478,34 +5516,34 @@ end
 a0.connect(l0.CharacterAdded,function()
 task.wait(0.1)
 if not a0.scriptEnabled then return end
-A0.reset()
+z0.reset()
 a0.syncMovement()
 end)
-Ya.MouseButton1Click:Connect(function()
-if a0.minimized or workspace:FindFirstChild(U5) then return end
+Za.MouseButton1Click:Connect(function()
+if a0.minimized or workspace:FindFirstChild(W5) then return end
 local W0 = l0.Character or l0.CharacterAdded:Wait()
-local q1 = W0:WaitForChild("Head"); local m0 = W0:WaitForChild("HumanoidRootPart")
+local p1 = W0:WaitForChild("Head"); local m0 = W0:WaitForChild("HumanoidRootPart")
 local u0 = Instance.new("Part")
-u0.Name = U5; u0.Size = Vector3.new(6,0.5,6)
+u0.Name = W5; u0.Size = Vector3.new(6,0.5,6)
 u0.Material = Enum.Material.Neon; u0.Color = Color3.fromRGB(0,255,0)
 u0.Anchored = true; u0.CanCollide = true
-u0.CFrame = q1.CFrame * CFrame.new(0,a0.khoangcachpart,0)
+u0.CFrame = p1.CFrame * CFrame.new(0,a0.khoangcachpart,0)
 u0.Parent = workspace
-t4:Create(m0, TweenInfo.new(0.5,Enum.EasingStyle.Sine,Enum.EasingDirection.Out), {
+v4:Create(m0, TweenInfo.new(0.5,Enum.EasingStyle.Sine,Enum.EasingDirection.Out), {
 CFrame = u0.CFrame * CFrame.new(0,3,0)
 }):Play()
 end)
-s7.MouseButton1Click:Connect(function()
+u7.MouseButton1Click:Connect(function()
 if a0.minimized then return end
-local p = workspace:FindFirstChild(U5); if p then p:Destroy() end
+local p = workspace:FindFirstChild(W5); if p then p:Destroy() end
 end)
 end
-local ok,W2=pcall(X0)
+local ok,Y2=pcall(X0)
 Oa()
 if not ok then
-if H8 then H8:Destroy() end
-local O3="BeeField ["..R3.."] "..tostring(W2)
-warn(O3)
+if I8 then I8:Destroy() end
+local S3="BeeField ["..V3.."] "..tostring(Y2)
+warn(S3)
 if pg then
 local k0=Instance.new("ScreenGui",pg)
 k0.DisplayOrder=500
@@ -5516,7 +5554,7 @@ b.BackgroundColor3=Color3.fromRGB(75,25,25)
 b.TextColor3=Color3.new(1,1,1)
 b.TextWrapped=true
 b.TextSize=16
-b.Text=O3
+b.Text=S3
 b.Activated:Connect(function() k0:Destroy() end)
 k0.Name="BeeFieldError"
 k0:SetAttribute("BeeFieldManaged",true)
