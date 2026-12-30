@@ -391,10 +391,10 @@ local function makeBeeFrame(parent, beeName)
     local u,c=UDim2.fromOffset,Color3.fromRGB
     local frame=Instance.new("Frame",parent)
     frame.Size=u(218,76)
-    frame.BackgroundColor3=c(30,39,53)
+    frame.BackgroundColor3=c(50,50,50)
     frame.BorderSizePixel=0
     createUICorner(frame,10)
-    local accent=beeName=="Sticker" and c(255,197,88) or beeName=="Windy Bee" and c(103,202,255) or c(255,124,144)
+    local accent=c(255,255,255)
     local function label(x,y,w,h,title,size,color)
         local l=Instance.new("TextLabel",frame)
         l.Position=u(x,y);l.Size=u(w,h);l.BackgroundTransparency=1
@@ -403,18 +403,18 @@ local function makeBeeFrame(parent, beeName)
         return l
     end
     label(13,6,130,28,beeName,15,accent)
-    local status=label(142,10,64,21,"",11,c(226,237,249))
+    local status=label(142,10,64,21,"",11,c(255,255,255))
     status.TextXAlignment=Enum.TextXAlignment.Center
     status.BackgroundTransparency=0
     createUICorner(status,7)
-    label(13,38,90,28,"Locate",13,c(198,211,229))
+    label(13,38,90,28,"Locate",13,c(230,230,230))
     local track=Instance.new("TextButton",frame)
     track.Size=u(48,24);track.Position=u(158,40)
-    track.Text="";track.AutoButtonColor=false;track.BackgroundColor3=c(68,82,102)
+    track.Text="";track.AutoButtonColor=false;track.BackgroundColor3=c(80,80,80)
     createUICorner(track,12)
     local knob=Instance.new("Frame",track)
     knob.Name="Thumb";knob.Size=u(18,18);knob.Position=u(3,3)
-    knob.BackgroundColor3=c(247,251,255);knob.BorderSizePixel=0
+    knob.BackgroundColor3=c(255,255,255);knob.BorderSizePixel=0
     createUICorner(knob,9)
     return frame,status,track
 end
@@ -501,11 +501,11 @@ do
     for _,v in ipairs({{12,122,"Di chuyển"},{143,115,"Bệ dịch chuyển"}}) do
         local card=Instance.new("Frame",mainTab)
         card.Size=u(246,v[2]);card.Position=u(12,v[1])
-        card.BorderSizePixel=0;card.BackgroundColor3=Color3.fromRGB(30,39,53)
+        card.BorderSizePixel=0;card.BackgroundColor3=Color3.fromRGB(50,50,50)
         createUICorner(card,10)
         local title=makeLabel(card,u(12,6),u(214,23),v[3])
         title.BackgroundTransparency=1;title.TextXAlignment=Enum.TextXAlignment.Left
-        title.TextColor3=Color3.fromRGB(135,202,255);title.TextSize=14
+        title.TextColor3=Color3.fromRGB(255,255,255);title.TextSize=14
     end
 end
 local beeContainer = Instance.new("Frame", mainTab)
@@ -590,10 +590,10 @@ local kcBtn=makeBtn(mainTab,UDim2.fromOffset(185,177),UDim2.fromOffset(60,30),"A
 local createPartBtn=makeBtn(mainTab,UDim2.fromOffset(24,215),UDim2.fromOffset(128,32),"Tạo / TP")
 local deletePartBtn=makeBtn(mainTab,UDim2.fromOffset(159,215),UDim2.fromOffset(86,32),"Xóa bệ")
 for _,b in ipairs({wsBox,jpBox,kcBox,wsBtn,jpBtn,kcBtn,createPartBtn,deletePartBtn}) do
-    b.TextSize=12;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(240,246,255)
-    b.BackgroundColor3=b:IsA("TextBox") and Color3.fromRGB(17,25,37) or Color3.fromRGB(36,83,145)
+    b.TextSize=12;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(255,255,255)
+    b.BackgroundColor3=b:IsA("TextBox") and Color3.fromRGB(40,40,40) or Color3.fromRGB(60,60,60)
 end
-deletePartBtn.BackgroundColor3=Color3.fromRGB(108,50,67)
+deletePartBtn.BackgroundColor3=Color3.fromRGB(180,50,50)
 local _, vicBeeTF,    locateVicBtn     = makeBeeFrame(beeContainer, "Vicious Bee")
 local _, windyBeeTF,  locateWindyBtn   = makeBeeFrame(beeContainer, "Windy Bee")
 local _, stickerTF,   locateStickerBtn = makeBeeFrame(beeContainer, "Sticker")
@@ -1065,7 +1065,7 @@ do
 	label.BackgroundTransparency = 1
 	label.TextColor3 = Color3.new(1,1,1)
 	label.TextSize = 11
-	label.TextColor3=Color3.fromRGB(201,213,229)
+	label.TextColor3=Color3.fromRGB(220,220,220)
 	label.Text = "phím tắt P"
 	local function status(value)
 		state.digStatus = value
@@ -3346,7 +3346,7 @@ do
         local screen=pg:FindFirstChild("ScreenGui")
         local button=screen and screen:FindFirstChild("ActivateButton")
         if button and button.Visible then return true end
-        if state.autoQuest or state.oneShot or state.boost or state.usingStation then return true end
+        if (state.autoQuest and state.autoFarm) or state.oneShot or state.boost or state.usingStation then return true end
         if not state.minimized and state.activeTab=="misc" and os.clock()>=(state.resumeUI or 0) then return true end
         for _,e in ipairs(ui.stations) do if opt[e.key] and opt[e.master] then return true end end
         return false
@@ -3496,7 +3496,7 @@ local function toggleFarm()
 	if state.autoFarm then
 		hiveChecked = false  -- cho phép check lại khi bật
 	end
-	if not state.autoFarm and state.autoQuest then state.setQuest(false) end
+	if not state.autoFarm then state.questField=nil;state.plannedQuest=nil;state.retryQuest=nil end
 	updateFarmStatus(state.autoFarm)
 end
 local function setupQuests()
@@ -3504,13 +3504,13 @@ local function setupQuests()
     local function card(parent,x,y,w,h)
         local f=Instance.new("Frame",parent)
         f.Position=u(x,y);f.Size=u(w,h);f.BorderSizePixel=0
-        f.BackgroundColor3=c(29,38,51);createUICorner(f,7)
+        f.BackgroundColor3=c(50,50,50);createUICorner(f,7)
         return f
     end
     local function label(parent,x,y,w,h,size,text,color)
         local l=Instance.new("TextLabel",parent)
         l.Position=u(x,y);l.Size=u(w,h);l.BackgroundTransparency=1
-        l.TextColor3=color or c(232,240,251);l.Font=Enum.Font.GothamMedium;l.TextSize=size
+        l.TextColor3=color or c(255,255,255);l.Font=Enum.Font.GothamMedium;l.TextSize=size
         l.TextXAlignment=Enum.TextXAlignment.Left;l.TextTruncate=Enum.TextTruncate.AtEnd
         l.Text=text
         return l
@@ -3518,7 +3518,7 @@ local function setupQuests()
     local panel=card(farmTab,253,231,237,32)
     label(panel,8,0,82,32,12,"Auto Quest")
     local open=makeBtn(panel,u(139,3),u(94,26),"Danh sách ›")
-    open.TextSize=12;open.BackgroundColor3=c(34,80,137);createUICorner(open,5)
+    open.TextSize=12;open.BackgroundColor3=c(65,65,65);createUICorner(open,5)
     local drawer=card(farmTab,510,-65,338,335)
     drawer.Visible=false
     local title=label(drawer,14,4,275,32,15,"Danh sách quest")
@@ -3530,7 +3530,7 @@ local function setupQuests()
     end
     open.Activated:Connect(function() showList(not drawer.Visible) end)
     close.Activated:Connect(function() showList(false) end)
-    local note=label(drawer,12,305,314,26,12,"Mở Quests trong game để đồng bộ",c(171,202,233))
+    local note=label(drawer,12,305,314,26,12,"Mở Quests trong game để đồng bộ",c(220,220,220))
     local list=Instance.new("ScrollingFrame",drawer)
     list.Position=u(10,40);list.Size=u(318,263);list.BackgroundTransparency=1
     list.BorderSizePixel=0;list.ScrollBarThickness=4;list.CanvasSize=u(0,0)
@@ -3539,20 +3539,20 @@ local function setupQuests()
     targetLabel.Position=u(4,2);targetLabel.Size=u(229,19)
     targetLabel.TextSize=11;targetLabel.TextTruncate=Enum.TextTruncate.AtEnd
     targetLabel.BackgroundTransparency=1
-    local line=card(stats,124,25,1,96);line.BackgroundColor3=c(63,80,101)
-    local muted=c(156,185,216)
+    local line=card(stats,124,25,1,96);line.BackgroundColor3=c(80,80,80)
+    local muted=c(200,200,200)
     local function metric(x,y,w,key,ink)
         label(stats,x,y,w,11,10,key,muted)
         return label(stats,x,y+11,w,14,11,"—",ink)
     end
     local selected=metric(7,24,114,"Field đã chọn")
-    local farming=metric(7,51,114,"Field đang farm",c(99,230,188))
+    local farming=metric(7,51,114,"Field đang farm",c(255,255,255))
     local current=metric(7,78,114,"Quest đang làm")
     local liveRate=label(stats,7,112,115,13,10,"P/s —  H/s —",muted)
     current.Size=u(114,22);current.TextWrapped=true;current.TextYAlignment=Enum.TextYAlignment.Top
     local rates={}
     for i,k in ipairs({"Average pollen/sec","Average honey/sec","Highest pollen/sec","Highest honey/sec"}) do
-        rates[i]=metric(131,24+(i-1)*25,104,k,i%2==1 and c(137,228,192) or c(255,207,104))
+        rates[i]=metric(131,24+(i-1)*25,104,k,c(255,255,255))
     end
     local rows,chosen,blocked,repeatNpc={},{},{},{}
     state.questChoices=chosen
@@ -3883,6 +3883,29 @@ local function setupQuests()
             end
         end
     end
+    local function syncManual(all)
+        for _,npc in ipairs(npcs) do
+            local prefix=npc..":"
+            local replacement
+            for name,q in pairs(all) do
+                if q.npc==npc and recurring(q) then
+                    if replacement then replacement=nil;break end
+                    replacement=name
+                end
+            end
+            if replacement then
+                local old={}
+                for name,on in pairs(chosen) do
+                    if on and not all[name] and name:sub(1,#prefix)==prefix then table.insert(old,name) end
+                end
+                if #old>0 then
+                    for _,name in ipairs(old) do chosen[name]=nil end
+                    chosen[replacement]=true
+                    repeatNpc[npc]=nil
+                end
+            end
+        end
+    end
     local snapshot,turn,stamp,since={},nil,nil,0
     local rendered,resumeOpen
     local function refresh()
@@ -3891,6 +3914,7 @@ local function setupQuests()
         snapshot=all
         state.plannedQuest=nil
         inherit(all)
+        syncManual(all)
         local count=0
         for name in pairs(all) do if chosen[name] then count+=1 end end
         if not state.minimized and state.activeTab=="farm" and os.clock()>=(state.resumeUI or 0) then
@@ -3916,7 +3940,7 @@ local function setupQuests()
                         end)
                     end
                     b.Position=u(0,(i-1)*38)
-                    b.BackgroundColor3=chosen[name] and c(25,105,99) or c(48,62,82)
+                    b.BackgroundColor3=chosen[name] and c(0,140,60) or c(60,60,60)
                     b.Text=(chosen[name] and "  ✓  " or "  ○  ")..name
                 end
                 title.Text="Danh sách quest  ·  "..count.."/"..#names
@@ -4431,7 +4455,7 @@ local function setupQuests()
     end
     local _,set=makeBoolBtn(panel,u(92,6),u(40,19),false,function(on)
         state.autoQuest=on
-        if on and not state.autoFarm then toggleFarm() end
+        if on and not state.autoFarm and not state.restoringQuest then toggleFarm() end
         if not on then state.questField=nil;turn=nil;stamp=nil;state.retryQuest=nil end
     end)
     state.setQuest=set
@@ -4478,7 +4502,7 @@ local function setupQuests()
             return read(1),read(2)
         end
         local at=os.clock()
-        local pRate,hRate,pMax,hMax
+        local pRate,hRate
         local pTotal,hTotal,pTime,hTime=0,0,0,0
         while state.scriptEnabled do
             local now=os.clock()
@@ -4487,8 +4511,8 @@ local function setupQuests()
             if hRate then hTotal+=hRate*elapsed; hTime+=elapsed end
             at=now
             pRate,hRate=sample(screen(),now)
-            if pRate then pMax=math.max(pMax or 0,pRate) end
-            if hRate then hMax=math.max(hMax or 0,hRate) end
+            if pRate then state.peakPollen=math.max(state.peakPollen or 0,pRate) end
+            if hRate then state.peakHoney=math.max(state.peakHoney or 0,hRate) end
             if not state.minimized and state.activeTab=="farm" then
                 local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
                 local here=root and getAnyCurrentField(root)
@@ -4505,14 +4529,14 @@ local function setupQuests()
                 liveRate.Text="P/s "..fmt(pRate).."  H/s "..fmt(hRate)
                 rates[1].Text=fmt(pTime>0 and pTotal/pTime)
                 rates[2].Text=fmt(hTime>0 and hTotal/hTime)
-                rates[3].Text=fmt(pMax);rates[4].Text=fmt(hMax)
+                rates[3].Text=fmt(state.peakPollen);rates[4].Text=fmt(state.peakHoney)
             end
             task.wait(0.25)
         end
     end)
     task.spawn(function()
         while state.scriptEnabled do
-            if state.autoQuest or (not state.minimized and state.activeTab=="farm" and os.clock()>=(state.resumeUI or 0)) then
+            if state.autoQuest or next(chosen) or (not state.minimized and state.activeTab=="farm" and os.clock()>=(state.resumeUI or 0)) then
                 local ok,err=pcall(refresh)
                 if not ok then
                     state.questField=nil;turn=nil;note.Text="Chưa đọc được quest"
@@ -4806,13 +4830,13 @@ state.connect(UIS.InputBegan,function(i, gp)
 	elseif i.KeyCode == Enum.KeyCode.P then ui.dig(not state.digEnabled) end
 end)
 stage="Settings"
-local SETTINGS_FILE="bss_field_v2.json"
+local SETTINGS_FILE="bss_field_v3_"..tostring(player.UserId)..".json"
 local restoreFailed=false
 local function saveSettings(manual)
 	if restoreFailed and not manual then return false end
 	opt.hold=opt.hold or 0.18
 	if not writefile then return false end
-	local data={version=2,walkSpeed=state.walkSpeed,jumpPower=state.jumpPower,speedOn=state.speedOn,jumpOn=state.jumpOn,outsideOnly=state.outsideOnly==true,
+	local data={version=3,userId=player.UserId,autoQuest=state.autoQuest==true,peakPollen=state.peakPollen,peakHoney=state.peakHoney,walkSpeed=state.walkSpeed,jumpPower=state.jumpPower,speedOn=state.speedOn,jumpOn=state.jumpOn,outsideOnly=state.outsideOnly==true,
 		khoangcachpart=state.khoangcachpart,autoSp=autoSp,autoDig=state.digEnabled,
 		questChoices=table.clone(state.questChoices),selectedField=selectedFields[1],discovered=table.clone(catalog.extra),tokenPriority={},misc=table.clone(opt),panel=state.farmPanel}
 	for _,t in ipairs(ALL_TOKENS) do data.tokenPriority[t.id]=t.priority end
@@ -4828,11 +4852,12 @@ end
 local function loadSettings()
 	if not readfile or not isfile then return nil end
 	local ok,data=pcall(function()
-		local path=isfile(SETTINGS_FILE) and SETTINGS_FILE or "bss_settings.json"
+		local path=isfile(SETTINGS_FILE) and SETTINGS_FILE or (isfile("bss_field_v2.json") and "bss_field_v2.json" or "bss_settings.json")
 		if isfile(path) then return HttpService:JSONDecode(readfile(path)) end
 	end)
 	if not ok then error(data,0) end
 	if data~=nil and type(data)~="table" then error("Invalid settings",0) end
+	if data and data.userId and data.userId~=player.UserId then return nil end
 	return data
 end
 local function applySettings(data)
@@ -4859,6 +4884,13 @@ local function applySettings(data)
 	for k,commit in pairs(ui.boxes) do commit(misc[k]) end
 	setUseSpToggle(data.autoSp==true)
 	ui.dig(data.autoDig==true)
+    if data.userId==player.UserId and player.UserId then
+        if type(data.peakPollen)=="number" then state.peakPollen=math.max(state.peakPollen or 0,data.peakPollen) end
+        if type(data.peakHoney)=="number" then state.peakHoney=math.max(state.peakHoney or 0,data.peakHoney) end
+    end
+    state.restoringQuest=true
+    state.setQuest(data.autoQuest==true)
+    state.restoringQuest=false
     table.clear(state.questChoices)
     if type(data.questChoices)=="table" then
         for name,on in pairs(data.questChoices) do if type(name)=="string" and on==true then state.questChoices[name]=true end end
@@ -4942,7 +4974,7 @@ do
     state.syncMovement()
 	task.spawn(function()
 		while state.scriptEnabled do
-			task.wait(30)
+			task.wait(10)
 			if state.scriptEnabled and not restoreFailed and not saveSettings() then info.Text="Tự lưu thất bại" end
 		end
 	end)
@@ -5026,7 +5058,7 @@ do
             local on=not active[key]
             active[key]=on or nil
             TweenService:Create(track.Thumb,info,{Position=UDim2.fromOffset(on and 27 or 3,3)}):Play()
-            TweenService:Create(track,info,{BackgroundColor3=on and Color3.fromRGB(31,133,246) or Color3.fromRGB(68,82,102)}):Play()
+            TweenService:Create(track,info,{BackgroundColor3=on and Color3.fromRGB(0,180,80) or Color3.fromRGB(80,80,80)}):Play()
             state.refreshLocate()
         end)
     end
