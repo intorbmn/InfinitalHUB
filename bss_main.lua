@@ -3548,7 +3548,8 @@ local function setupQuests()
     local selected=metric(7,24,114,"Field đã chọn")
     local farming=metric(7,51,114,"Field đang farm",c(99,230,188))
     local current=metric(7,78,114,"Quest đang làm")
-    current.Size=u(114,35);current.TextWrapped=true;current.TextYAlignment=Enum.TextYAlignment.Top
+    local liveRate=label(stats,7,112,115,13,10,"P/s —  H/s —",muted)
+    current.Size=u(114,22);current.TextWrapped=true;current.TextYAlignment=Enum.TextYAlignment.Top
     local rates={}
     for i,k in ipairs({"Average pollen/sec","Average honey/sec","Highest pollen/sec","Highest honey/sec"}) do
         rates[i]=metric(131,24+(i-1)*25,104,k,i%2==1 and c(137,228,192) or c(255,207,104))
@@ -4443,30 +4444,51 @@ local function setupQuests()
             end
             return "999+ Qi"
         end
-        local function honey()
-            local v=coreStats:FindFirstChild("Honey") or coreStats:FindFirstChild("Money")
-            return v and tonumber(v.Value)
+        local function parseRate(text)
+            local digits,unit=text:lower():gsub(",",""):match("([%d%.]+)%s*([kmbt]?)%s*/%s*sec")
+            local value=tonumber(digits)
+            if value then return value*(({k=1e3,m=1e6,b=1e9,t=1e12})[unit] or 1) end
         end
-        local lastP,lastH,at=tonumber(pollenVal.Value),honey(),os.clock()
+        local bars,scanAt={},0
+        local function sample(root,now)
+            if not root or not root.Enabled then return end
+            if now>=scanAt then
+                scanAt=now+((bars[1] and bars[2]) and 10 or 2)
+                local mid=root.AbsoluteSize.X/2
+                for _,v in ipairs(root:GetDescendants()) do
+                    if not v:IsA("TextLabel") and not v:IsA("TextButton") then continue end
+                    local pos=v.AbsolutePosition
+                    if pos.Y< -60 or pos.Y>100 or math.abs(pos.X-mid)>370 then continue end
+                    if parseRate(v.ContentText) then
+                        local index=pos.X+v.AbsoluteSize.X/2<mid and 2 or 1
+                        bars[index]=v
+                    end
+                end
+            end
+            local function read(i)
+                local v=bars[i]
+                if not v or not v:IsDescendantOf(root) then bars[i]=nil;return nil end
+                local node=v
+                while node and node~=root do
+                    if node:IsA("GuiObject") and not node.Visible then return 0 end
+                    node=node.Parent
+                end
+                return parseRate(v.ContentText) or 0
+            end
+            return read(1),read(2)
+        end
+        local at=os.clock()
         local pRate,hRate,pMax,hMax
         local pTotal,hTotal,pTime,hTime=0,0,0,0
         while state.scriptEnabled do
             local now=os.clock()
             local elapsed=now-at
-            if elapsed>=1 then
-                local p,h=tonumber(pollenVal.Value),honey()
-                pRate=p and lastP and math.max(0,p-lastP)/elapsed
-                hRate=h and lastH and math.max(0,h-lastH)/elapsed
-                if pRate then
-                    pMax=math.max(pMax or 0,pRate)
-                    pTotal+=pRate*elapsed; pTime+=elapsed
-                end
-                if hRate then
-                    hMax=math.max(hMax or 0,hRate)
-                    hTotal+=hRate*elapsed; hTime+=elapsed
-                end
-                lastP,lastH,at=p,h,now
-            end
+            if pRate then pTotal+=pRate*elapsed; pTime+=elapsed end
+            if hRate then hTotal+=hRate*elapsed; hTime+=elapsed end
+            at=now
+            pRate,hRate=sample(screen(),now)
+            if pRate then pMax=math.max(pMax or 0,pRate) end
+            if hRate then hMax=math.max(hMax or 0,hRate) end
             if not state.minimized and state.activeTab=="farm" then
                 local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
                 local here=root and getAnyCurrentField(root)
@@ -4480,6 +4502,7 @@ local function setupQuests()
                 selected.Text=selectedFields[1] or "Chưa chọn"
                 farming.Text=field or "Không farm"
                 current.Text=doing and chosen[doing] and doing or "Không làm"
+                liveRate.Text="P/s "..fmt(pRate).."  H/s "..fmt(hRate)
                 rates[1].Text=fmt(pTime>0 and pTotal/pTime)
                 rates[2].Text=fmt(hTime>0 and hTotal/hTime)
                 rates[3].Text=fmt(pMax);rates[4].Text=fmt(hMax)
